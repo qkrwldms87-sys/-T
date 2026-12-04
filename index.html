@@ -43,7 +43,13 @@ label.chk{font-size:14px;color:var(--sub);display:flex;gap:6px;align-items:cente
 <main>
 <h1>단어 퀴즈</h1>
 
-<section id="setup" class="card">
+<section id="gate" class="card">
+  <p style="margin-top:0;font-weight:700;font-size:18px">지은샘과 함께하는 단어연습</p>
+  <input id="pw" type="password" class="spell" placeholder="비밀번호" autocomplete="off">
+  <button class="primary" id="pwgo">입장</button>
+  <p class="hint" id="pwmsg" style="margin-bottom:0"></p>
+</section>
+<section id="setup" class="card hide">
   <input id="sname" class="spell" placeholder="이름" autocomplete="off">
   <div id="books" class="row" style="justify-content:flex-start"></div>
   <div class="row" style="justify-content:flex-start"><button class="ghost" id="all">전체 선택</button><button class="ghost" id="none">선택 해제</button></div>
@@ -263,6 +269,12 @@ label.chk{font-size:14px;color:var(--sub);display:flex;gap:6px;align-items:cente
   $("all").onclick=function(){Object.keys(BOOKS[curBook]).forEach(function(d){sel[d]=true});drawDays();};
   $("none").onclick=function(){sel={};drawDays();};
   try{$("sname").value=localStorage.getItem("wordquiz-name")||"";}catch(e){}
+  var PH="a56671986e38f27fe10b49cba42435478fd670bfb70d24c523253cf9d5cece6b";
+  function sha(s){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)).then(function(h){return Array.prototype.map.call(new Uint8Array(h),function(x){return("0"+x.toString(16)).slice(-2)}).join("");});}
+  function unlock(){$("gate").classList.add("hide");show("setup");}
+  function tryPw(){if(!window.crypto||!crypto.subtle){$("pwmsg").textContent="이 브라우저에서는 사용할 수 없어요. Chrome이나 Safari로 열어 주세요.";return;}sha($("pw").value.trim()).then(function(h){if(h===PH){try{localStorage.setItem("wordquiz-ok",PH);}catch(e){}unlock();}else{$("pwmsg").textContent="비밀번호가 맞지 않아요.";}});}
+  $("pwgo").onclick=tryPw;$("pw").onkeydown=function(e){if(e.key==="Enter")tryPw();};
+  try{if(localStorage.getItem("wordquiz-ok")===PH)unlock();}catch(e){}
   $("copy").onclick=function(){var b=$("copy");function ok(){b.textContent="복사됨! 카톡에 붙여넣으세요";}function fb(){var ta=document.createElement("textarea");ta.value=rtext;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");ok();}catch(e){b.textContent="화면을 캡처해 보내주세요";}document.body.removeChild(ta);}try{navigator.clipboard.writeText(rtext).then(ok,fb);}catch(e){fb();}};
   drawDays();
   $("retry").onclick=function(){begin(words.slice(),wrong.slice())};
