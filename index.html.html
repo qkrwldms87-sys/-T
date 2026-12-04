@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>단어 퀴즈</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EEF2F6;--card:#fff;--ink:#14213D;--sub:#5B6780;--line:#D5DCE6;--hl:#FFD84D;--ok:#1F8A5B;--okbg:#DFF3E9;--no:#C8453B;--nobg:#FBE4E1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1626;--card:#1A2438;--ink:#EEF2F8;--sub:#9AA7C0;--line:#2D3A55;--hl:#E5B800;--ok:#5FD39B;--okbg:#17382B;--no:#FF8D83;--nobg:#40201D}}
+:root[data-theme="dark"]{--bg:#0F1626;--card:#1A2438;--ink:#EEF2F8;--sub:#9AA7C0;--line:#2D3A55;--hl:#E5B800;--ok:#5FD39B;--okbg:#17382B;--no:#FF8D83;--nobg:#40201D}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.5}
+main{max-width:520px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:22px;margin:4px 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+textarea{width:100%;min-height:200px;border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;font-size:15px;background:var(--bg);color:var(--ink);resize:vertical}
+.hint{color:var(--sub);font-size:13px;margin:8px 0 14px}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.primary{width:100%;padding:14px;background:var(--ink);color:var(--bg);font-weight:700;font-size:16px}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);padding:10px 14px;font-size:14px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap}
+label.chk{font-size:14px;color:var(--sub);display:flex;gap:6px;align-items:center}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;background:var(--hl);width:0;transition:width .25s}
+.word{font-size:clamp(26px,8.5vw,40px);font-weight:700;text-align:center;margin:18px auto 6px;max-width:100%;overflow-wrap:anywhere;background:linear-gradient(transparent 62%,var(--hl) 62%,var(--hl) 92%,transparent 92%);width:fit-content;padding:0 6px}
+.speak{display:block;margin:10px auto 18px;padding:10px 18px;background:var(--bg);border:1px solid var(--line);color:var(--ink)}
+.opt{display:block;width:100%;text-align:left;padding:14px;margin-bottom:10px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:16px}
+.opt.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok);font-weight:700}
+.opt.no{background:var(--nobg);border-color:var(--no);color:var(--no)}
+.opt:disabled{cursor:default}
+.score{font-size:48px;font-weight:700;text-align:center;margin:10px 0}
+.wrong li{margin-bottom:6px}
+.days{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:12px}.day{padding:8px 0;font-size:13px;background:var(--bg);border:1px solid var(--line);color:var(--ink);text-align:center}.day.on{background:var(--hl);border-color:var(--hl);color:#14213D;font-weight:700}.day:disabled{opacity:.35;cursor:default}
+.spell{width:100%;padding:14px;font:inherit;font-size:18px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin-bottom:10px}.fb{margin-top:10px;font-weight:700;text-align:center;font-size:18px}.fb.ok{color:var(--ok)}.fb.no{color:var(--no)}
+.rc{white-space:pre-line;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;font-size:14px;line-height:1.6}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>단어 퀴즈</h1>
+
+<section id="setup" class="card">
+  <input id="sname" class="spell" placeholder="이름" autocomplete="off">
+  <div id="books" class="row" style="justify-content:flex-start"></div>
+  <div class="row" style="justify-content:flex-start"><button class="ghost" id="all">전체 선택</button><button class="ghost" id="none">선택 해제</button></div>
+  <div id="days" class="days"></div>
+  <details id="cust" style="margin-bottom:12px"><summary class="hint" style="cursor:pointer">내 단어 직접 입력하기</summary><textarea id="list" aria-label="단어 목록" placeholder="apple, 사과&#10;borrow, 빌리다"></textarea>
+  <p class="hint">한 줄에 하나씩 “영어단어, 뜻”으로 입력하세요. 쉼표나 탭으로 구분하고, 엑셀에서 복사해 붙여넣어도 됩니다. 이 칸을 열어 두면 위에서 고른 Day 대신 입력한 단어로 시험을 봅니다.</p></details>
+  <div class="row">
+    <label class="chk"><input type="checkbox" id="auto" checked> 문제마다 소리 자동 재생</label>
+    <label class="chk"><input type="checkbox" id="shuf" checked> 순서 섞기</label>
+    <label class="chk">문항 수 <select id="cnt"><option value="0">전체</option><option value="10">10</option><option value="20" selected>20</option><option value="40">40</option></select></label>
+  </div>
+  <button class="primary" id="start">퀴즈 시작</button>
+</section>
+
+<section id="quiz" class="card hide">
+  <div class="row"><span id="prog" class="hint" style="margin:0"></span><button class="ghost" id="quit">그만하기</button></div>
+  <div class="bar"><i id="barfill"></i></div>
+  <div class="word" id="q"></div>
+  <button class="ghost speak" id="say">🔊 다시 듣기</button>
+  <p class="hint hide" id="ttsnote" style="text-align:center"></p>
+  <div id="opts"></div>
+</section>
+
+<section id="result" class="card hide">
+  <div class="score" id="score"></div>
+  <div class="rc" id="rcard"></div>
+  <button class="ghost" id="copy" style="width:100%;margin-bottom:10px">결과 복사하기</button>
+  <div id="wrongbox" class="hide">
+    <p><b>틀린 단어</b></p>
+    <ul class="wrong" id="wrong"></ul>
+    <button class="primary" id="retry" style="margin-bottom:10px">틀린 단어만 다시 풀기</button>
+  </div>
+  <button class="ghost" id="again" style="width:100%">처음으로</button>
+</section>
+</main>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var words=[],order=[],idx=0,score=0,wrong=[],locked=false,spell=false,info="",rtext="";
+  var KEY="wordquiz-list";
+  var BOOKS={"워드마스터 수능 2000":{
+1:"provide 제공하다|develop 발달하다, 개발하다|cultural 문화의|inform 알리다|social 사회의|improve 향상시키다|individual 개인, 개인의|require 요구하다|volunteer 자원봉사자, 자원하다|behave 행동하다|amount 양, 총액|relationship 관계|employ 고용하다|attitude 태도|research 연구, 조사|audience 청중, 관객|challenge 도전, 이의를 제기하다|influence 영향력, 감화시키다|material 재료, 물질, 물질적인|opportunity 기회|environment 환경|expense 비용|local 지역의|involve 수반하다, 관련시키다|stress 스트레스, 압박, 강조하다|therefore 그러므로|contain 함유하다, 포함하다|average 평균, 평균의|ride 타다|encourage 격려하다|determine 결심하다, 알아내다|international 국제적인|consume 소비하다|impress 깊은 인상을 주다|object 물건, 반대하다|available 이용 가능한|positive 긍정적인|recognize 인식하다|commodity 상품|comfort 편안함, 위로하다",
+2:"emotion 감정|amaze 놀라게 하다|reduce 줄이다|discover 발견하다|decide 결정하다|benefit 이익, 혜택, 이익을 얻다|affect 영향을 미치다|level 수준, 평평한|chemistry 화학|immediate 즉각적인|thus 이렇게, 따라서|proper 적절한|performance 공연, 성과|essence 본질|economic 경제의|cell 세포|focus 초점, 중심, 집중하다|issue 문제, 쟁점, 발행하다|participate 참가하다|demand 수요, 요구, 요구하다|occur 발생하다|complex 복잡한, 복합 건물|define 정의하다|proud 자랑스러운|aware 알고 있는|contact 접촉, 연락, 연락하다|profession 직업|detail 세부 사항|approach 접근하다, 접근법|career 경력, 이력|package 꾸러미, 포장하다|disappear 사라지다|novel 소설, 새로운|secure 안전한, 확보하다|function 기능, 기능하다|despite ~에도 불구하고|background 배경|solution 해결책|generate 발생시키다|eventually 결국",
+3:"decrease 감소하다|recycle 재활용하다|desire 욕구, 바라다|balance 균형, 균형을 맞추다|negative 부정적인|follow 따르다|account 계좌, 설명, 차지하다|publish 출판하다|occasion 경우, 행사|replace 대체하다|constant 끊임없는, 일정한|expert 전문가|term 용어, 기간, (terms) 조건|relieve 덜어주다, 완화하다|describe 묘사하다|congratulate 축하하다|due ~때문에, 예정된|equipment 장비|biology 생물학|imagine 상상하다|compose 구성하다, 작곡하다|genius 천재|reflect 반영하다, 반사하다|cause 원인, 야기하다|frequent 잦은|factor 요인|extreme 극단적인|tend 경향이 있다|politics 정치|insist 주장하다|extend 연장하다, 확장하다|lonely 외로운|habitat 서식지|mental 정신의|steady 꾸준한|exchange 교환하다, 교환|active 활동적인|species 종|athletic 운동의|dental 치아의",
+4:"delight 기쁨, 기쁘게 하다|confident 자신 있는|gradually 점차|shadow 그림자|access 접근, 접속, 접근하다|announce 발표하다|allow 허락하다|firm 확고한, 회사|vary 달라지다|injure 부상을 입히다|permit 허가하다|response 반응|increase 증가하다|electricity 전기|disabled 장애를 가진|lack 부족, ~이 부족하다|possibility 가능성|concentrate 집중하다|emphasize 강조하다|astronomy 천문학|flood 홍수|fuel 연료|manufacture 제조하다|movement 움직임, 운동|capable ~할 수 있는, 유능한|combine 결합하다|gene 유전자|threat 위협|victim 희생자|pressure 압력, 압박을 가하다|accompany 동반하다|frustrate 좌절시키다|construct 건설하다|launch 시작하다, 출시하다|commerce 상업|entertain 즐겁게 하다|predict 예측하다|apologize 사과하다|sight 시력, 광경|quantity 수량"
+,
+5:"conclude 결론짓다|donate 기부하다|personality 성격|struggle 투쟁하다, 애쓰다|advantage 이점|variety 다양성|enable 가능하게 하다|instruction 지시, 설명|assume 가정하다|attempt 시도하다, 시도|incredible 믿을 수 없는|feature 특징|confuse 혼란시키다|electronic 전자의|absorb 흡수하다|indicate 나타내다|analyze 분석하다|stock 재고, 주식, 채워 넣다|resident 거주자|labor 노동|remark 발언, 말하다|moral 도덕적인, 교훈|embarrassed 당황한|claim 주장하다, 주장|reasonable 합리적인|interrupt 방해하다, 중단시키다|limit 한계, 제한하다|creature 생명체|heal 치유하다|establish 설립하다|revolution 혁명|criticize 비난하다, 비평하다|convince 확신시키다|efficient 효율적인|stranger 낯선 사람|tide 조수, 밀물과 썰물|obtain 얻다|assist 돕다|disaster 재난|terrific 아주 멋진",
+6:"specific 구체적인, 특정한|react 반응하다|independent 독립적인|theory 이론|qualify 자격을 얻다|consider 고려하다|recall 회상하다, 기억해 내다|risk 위험, 위험을 무릅쓰다|treatment 치료, 대우|engage 참여시키다, 사로잡다|motivate 동기를 부여하다|clue 단서|resource 자원|probable 있을 법한|depress 우울하게 하다|fascinate 매료시키다|violent 폭력적인|alarm 경보, 불안하게 하다|edge 가장자리, 우위|deserve ~할 자격이 있다|route 경로|psychology 심리학|passion 열정|import 수입하다, 수입(품)|purchase 구입하다, 구입(품)|conscience 양심|pose 자세를 취하다, 제기하다|length 길이|severe 심각한, 가혹한|decade 십 년|occupy 차지하다|acquire 습득하다|interact 상호작용하다|brief 간단한, 간략히 알리다|observe 관찰하다|poetry 시|salary 급여|grain 곡물|skip 건너뛰다|meaningful 의미 있는",
+7:"survival 생존|comment 논평, 의견, 논평하다|leap 뛰다, 도약|plain 평범한, 분명한, 평원|typical 전형적인|mere 단지 ~에 불과한|mechanic 정비공|mood 기분|approve 승인하다|rural 시골의|finance 재정, 자금, 자금을 대다|seek 찾다, 추구하다|operation 수술, 작동, 운영|crime 범죄|awful 끔찍한|series 연속, 시리즈|exhausted 지친|absolute 절대적인|surround 둘러싸다|display 전시하다, 전시, 표시|policy 정책|mass 덩어리, 대량의, 대중|committee 위원회|accurate 정확한|arrange 배열하다, 마련하다|facility 시설|consult 상담하다|refer 언급하다, 참조하다|attach 붙이다|recover 회복하다|reward 보상, 보상하다|enormous 거대한|domestic 국내의, 가정의|wealth 부|elementary 초보의, 초등의|gap 틈, 격차|except ~을 제외하고|journey 여행|survey 조사, 조사하다|downtown 시내",
+8:"previous 이전의|produce 생산하다, 농산물|remain 남다|entitle 자격을 주다|slight 약간의|include 포함하다|delay 지연시키다, 지연|file 파일, 서류철, (소송 등을) 제기하다|ethic 윤리|instant 즉각적인, 순간|reveal 드러내다|suppose 추측하다|leisure 여가|urban 도시의|witness 목격하다, 목격자|admit 인정하다|muscle 근육|device 장치|borrow 빌리다|owe 빚지고 있다|intend 의도하다|aspect 측면|potential 잠재력, 잠재적인|award 상|preserve 보존하다|spot 장소, 발견하다|underground 지하의|consequence 결과|target 목표|spark 불꽃, 촉발하다|accomplish 성취하다|adopt 채택하다, 입양하다|unique 독특한|slip 미끄러지다, 실수|civilization 문명|row 줄, 열|horizon 수평선|atmosphere 대기, 분위기|label 상표, 라벨, 라벨을 붙이다|decorate 장식하다",
+9:"identify 확인하다|standard 기준, 표준의|scale 규모, 저울|evident 분명한|seldom 좀처럼 ~않는|secretary 비서|basis 기초|automatic 자동의|region 지역|empower 권한을 주다|addict 중독자|disappoint 실망시키다|artificial 인공의|possess 소유하다|rid 제거하다|realistic 현실적인|encounter 마주치다|differ 다르다|principle 원리, 원칙|memorize 암기하다|physics 물리학|evaluate 평가하다|tremendous 엄청난|application 지원, 적용|vote 투표, 투표하다|spread 퍼지다|impact 영향, 충격, 영향을 미치다|cooperate 협력하다|emit 내뿜다|request 요청, 요청하다|guarantee 보장하다|resist 저항하다|fulfill 이행하다, 충족시키다|stink 악취가 나다|grant 승인하다, 보조금|rely 의지하다|permanent 영구적인|emergency 비상 사태|substance 물질|theme 주제",
+10:"hesitate 망설이다|location 위치|restrict 제한하다|organism 유기체|interpret 해석하다|offer 제안하다, 제안|distribute 분배하다|rainforest 열대 우림|circumstance 상황|resolve 해결하다, 결심하다|suitable 적합한|curve 곡선|annoy 짜증나게 하다|frighten 겁먹게 하다|estimate 추정하다, 추정(치)|refuse 거절하다|adventure 모험|entrance 입구|persuade 설득하다|perceive 인지하다|recite 암송하다|rub 문지르다|cabin 오두막, 객실|gear 장비, 기어|ray 광선|release 풀어 주다, 출시하다|rank 등급, 순위|symphony 교향곡|envy 부러워하다|corporate 기업의|alternative 대안, 대안의|retire 은퇴하다|appeal 호소하다, 매력|identical 동일한|investment 투자|autograph 사인|slave 노예|harm 해, 해치다|authority 권위, 당국|innocence 무죄, 순진",
+11:"receive 받다|infant 유아|calculate 계산하다|charity 자선|accept 받아들이다|depend 의존하다|whereas 반면에|broad 넓은|treat 대하다, 치료하다|ignorant 무지한|pure 순수한|extinct 멸종된|household 가정|refund 환불|continue 계속하다|institute 기관, 도입하다|lately 최근에|ashamed 부끄러운|dense 밀집한|rescue 구조하다, 구조|destination 목적지|expand 확장하다|compete 경쟁하다|evolution 진화|hire 채용하다|genuine 진짜의|status 지위|military 군사의|logic 논리|gravity 중력|isolate 고립시키다|commit 저지르다, 헌신하다|sum 합계, (sum up) 요약하다|conserve 아끼다, 보호하다|concept 개념|swing 흔들리다|sensible 분별 있는|marriage 결혼|reproduce 번식하다, 복제하다|tone 어조, 색조",
+12:"cancel 취소하다|return 돌아오다, 반납하다, 귀환, 수익|invitation 초대|precise 정밀한|formal 공식적인|apparent 명백한, 겉보기의|departure 출발|visual 시각의|current 현재의, 흐름|agriculture 농업|leak 새다, 누출|portion 부분|trend 경향|particle 입자|rite 의식|distinct 뚜렷한|component 구성 요소|poverty 가난|sculpture 조각|descend 내려가다|universal 보편적인|surface 표면|eager 열망하는|legal 합법적인|annual 연례의|trap 덫, 가두다|demonstrate 증명하다, 시연하다|companion 동반자|democracy 민주주의|mature 성숙한|brilliant 훌륭한, 눈부신|faith 믿음|aim 겨냥하다, 목적|spare 여분의, 아끼다|transfer 옮기다, 환승하다|oppose 반대하다|desperate 절망적인|remote 외딴, 먼|offend 불쾌하게 하다|awake 깨어 있는"
+,
+13:"option 선택(권)|insight 통찰력|achieve 달성하다|civil 시민의|pause 잠시 멈추다|prove 증명하다|lecture 강의|minor 사소한, 미성년자|duty 의무|vigor 활력|organize 조직하다, 정리하다|chief 주된, 우두머리|complicated 까다로운, 복잡한|digest 소화하다|shortage 품귀, 결핍|laboratory 실험실|stream 시내, 흐름, 흐르다|forbid 금하다|laundry 세탁물|transform 변형시키다|discipline 훈련, 규율|generous 관대한, 너그러운|ultimate 궁극적인|thrive 번성하다|fiction 소설, 허구|bet 내기, 돈을 걸다|royal 왕실의|ruin 망치다, 폐허|worship 숭배하다|evil 사악한|scarce 부족한, 드문|afterward 나중에|client 고객|insure 보험에 가입하다|fancy 화려한, 공상|surgery 수술|assign 배정하다|regulate 규제하다|mindset 사고방식|utility 유용성, 공공 설비",
+14:"necessity 필요성, 필수품|yield 산출하다, 양보하다|decline 감소하다, 거절하다|apply 적용하다, 지원하다|aside 옆으로|contemporary 동시대의, 현대의|bless 축복하다|explain 설명하다|prior 사전의, 우선하는|tolerate 참다, 용인하다|measure 측정하다, 조치|abstract 추상적인|cottage 시골 별장|correct 올바른, 정정하다|confirm 확정하다, 확인해 주다|imitate 모방하다|prey 먹이, 희생물|defeat 패배시키다|illustrate 삽화를 넣다, 예증하다|fuse 융합하다, 퓨즈|pupil 학생, 눈동자|intellect 지력|spice 향신료|tempt 유혹하다|inspire 영감을 주다|dine 식사하다|literally 말 그대로|appropriate 알맞은, 책정하다|resort 휴양지, 의지하다|grab 움켜잡다|propose 청혼하다, 제안하다|wreck 난파시키다, 잔해|document 문서, 기록하다|suspect 의심하다|alien 외계인, 낯선|prohibit 금지하다|install 설치하다|triumph 승리|scholarship 장학금, 학문|execute 실행하다, 처형하다",
+15:"ensure 확실히 하다|receipt 영수증|defect 결함|trait 특성|modest 겸손한|virtual 가상의|compare 비교하다|address 주소, 연설하다|inner 내부의|contrary 반대의|split 쪼개다, 분열|supervise 감독하다|inhabit 거주하다|appear 나타나다|commute 통근하다|earthquake 지진|enroll 입학하다, 등록하다|debate 토론하다|abandon 버리다|conquer 정복하다|nevertheless 그럼에도 불구하고|seal 봉인하다, 물개|greed 탐욕|contract 계약, 수축하다|nutrition 영양|retail 소매|prejudice 편견|register 기록부, 등록하다|agency 대리점, 기관|nurture 양육하다|priest 사제|elegant 우아한|impose 부과하다|arise 생기다|attack 공격하다|masterpiece 걸작|harsh 가혹한|drought 가뭄|criteria (판단) 기준|extraordinary 비범한",
+16:"general 일반적인, 장군|spill 쏟다|usual 평소의|routine 일상, 틀에 박힌|eliminate 없애다, 제거하다|deny 부인하다|scream 비명 지르다|sensitive 민감한|swallow 삼키다|glare 노려보다|tragic 비극적인|deprive 빼앗다|conscious 의식하는|interfere 간섭하다|temporary 일시적인|council 의회|adolescent 청소년|associate 연관 짓다, 동료|arctic 북극의|capture 포획하다|dilute 희석하다|figure 수치, 인물, (figure out) 알아내다|dim 어두운, 흐릿한|neighbor 이웃|crew 승무원, 팀|barrier 장벽|tradition 전통|pedestrian 보행자|glance 힐끗 보다|irritate 자극하다, 짜증나게 하다|cruel 잔인한|fold 접다|trial 재판, 시험|tribe 부족|profound 깊은, 심오한|distinguish 구별하다|errand 심부름|welfare 복지|statement 진술, 성명|prevail 우세하다, 만연하다",
+17:"widespread 널리 퍼진|result 결과, 결과로 생기다|fade 희미해지다|progress 진전, 진행하다|weapon 무기|drastic 과감한, 급격한|reinforcement 강화, 증원|wonder 궁금해하다, 경이|pile 더미|protect 보호하다|infection 감염|stiffen 뻣뻣해지다|endanger 위험에 빠뜨리다|adjust 조정하다|peer 또래, 응시하다|renew 갱신하다|germ 세균|atom 원자|realize 깨닫다|enrich 풍부하게 하다|noble 고귀한|repair 수리하다|candidate 후보자|ideal 이상적인|crop 농작물|ethnic 민족의|foretell 예언하다|wholesale 도매|debt 빚|representative 대표자|shift 바꾸다, 이동|fame 명성|strict 엄격한|appliance 가전제품|furthermore 게다가|command 명령하다, 명령, 지휘|ecosystem 생태계|excess 초과|oral 구두의, 입의|drift 표류하다",
+18:"solar 태양의|outstanding 뛰어난|mislead 오도하다|dedicate 바치다|crush 으스러뜨리다|sink 가라앉다|entire 전체의|confront 맞서다|beard 턱수염|haste 서두름|initial 처음의|destiny 운명|hardship 고난|escape 탈출하다|valid 유효한|dispose 처분하다, 배치하다|exist 존재하다|optimal 최적의|hydrogen 수소|perspective 관점|thread 실|dynasty 왕조|scatter 흩뿌리다|gamble 도박하다|temper 성질|undoubtedly 의심할 여지없이|raft 뗏목|minimal 최소의|soak 적시다|craft 공예, 기술|cease 중단하다|review 검토하다, 검토|ceiling 천장|unify 통합하다|combat 전투|bump 부딪치다|primary 주된, 초등의|genre 장르|erase 지우다|doom 파멸, 운명",
+19:"vital 필수적인, 활력의|incident 사건|session 회의, 기간|obvious 명백한|moderate 적당한, 온건한|budget 예산|graze 풀을 뜯다|fragile 깨지기 쉬운|myth 신화|ingredient 재료|indifferent 무관심한|strain 긴장, 부담, 혹사하다|nutrient 영양소|dismiss 해고하다, 묵살하다|geometry 기하학|glacier 빙하|urge 촉구하다|celebrity 유명 인사|antique 골동품|profit 이익, 이익을 얻다|sphere 구체, 영역|inherit 물려받다|editorial 사설|crawl 기어가다|scratch 긁다|diabetes 당뇨병|congestion 혼잡|constitute 이루다, 구성하다|flow 흐르다, 흐름|investigate 조사하다|barter 물물교환하다|circular 원형의|chilly 쌀쌀한|ancestor 조상|fierce 사나운|vague 모호한|rough 거친|content 내용, 만족하는|obstacle 장애물|disgrace 불명예",
+20:"abolish 폐지하다|assure 장담하다|form 형태, 형성하다|gender 성별|innovation 혁신|opponent 상대|present 선물, 현재의, 제시하다|fertile 비옥한|emperor 황제|dwell 살다|chore 허드렛일|grateful 감사하는|fossil 화석|glitter 반짝이다|miserable 비참한|portray 초상을 그리다, 묘사하다|protein 단백질|backward 뒤쪽으로|translate 번역하다|refresh 상쾌하게 하다|tissue 조직, 휴지|lord 영주|remove 치우다, 이동시키다|scan 훑어보다, 스캔하다|pottery 도자기|layer 층|property 재산, 특성|justify 정당화하다|polish 닦다|flavor 풍미|ceremony 의식|relate 연관시키다, 이야기하다|strive 노력하다|radiant 빛나는|exclaim 외치다|asset 자산|decay 부패하다|administer 관리하다|wage 임금|subscribe 구독하다"
+,
+21:"merit 장점|dwindle 점점 줄어들다|conference 회의|accuse 비난하다, 고발하다|enhance 높이다|intimate 친밀한|reception 환영회, 수신|overwhelm 압도하다|coincidence 우연의 일치|majesty 위엄|shrug 어깨를 으쓱하다|vicious 악랄한|cherish 소중히 여기다|eternal 영원한|shrink 오그라들다, 움츠리다|colleague 동료|transmit 전송하다|discard 폐기하다|copper 구리|orbit 궤도|famine 기근|pill 알약|immune 면역의|raw 날것의|superior 우수한|string 끈|cope 대처하다|loan 대출|obedient 순종하는|procedure 절차|bond 유대, 결합|angle 각도|subtle 미묘한|depict 그리다, 묘사하다|radical 급진적인, 근본적인|caution 조심, 경고|persist 지속하다, 고집하다|reverse 뒤바꾸다, 반대|stuff 물건, 채워 넣다|therapy 치료법",
+22:"skeleton 뼈대, 해골|strategy 전략|attract 끌어들이다|hence 이런 이유로|architecture 건축|handle 다루다|wilderness 황야|category 범주|funeral 장례식|prefer 선호하다|outcome 성과, 결말|humiliation 굴욕|ban 법으로 금하다|flush 붉어지다, 물을 내리다|omit 생략하다|despair 절망|alert 경계하는|compact 소형의, 조밀한|likewise 마찬가지로|astonish 깜짝 놀라게 하다|panic 공황|optimistic 낙관적인|murder 살인|fundamental 근본적인|loyal 충성스러운|humid 습한|pretend ~인 척하다|graduate 졸업하다|delicate 섬세한|inflate 부풀리다|adequate 충분한, 적절한|physician 내과 의사|joint 관절, 공동의|via ~을 통해|passage 통로, 구절|vessel 그릇, 선박|restore 복원하다|passive 수동적인|marble 대리석|classify 분류하다",
+23:"prepare 준비하다|transaction 거래|sufficient 충분한|stable 안정된|concern 걱정, 관련되다|sympathy 동정|principal 교장, 주요한|by-product 부산물|anxiety 불안|edible 먹을 수 있는|federal 연방의|suffer 고통받다|casual 격식 없는|tablet 알약, 태블릿|trade 무역|liquid 액체|characteristic 특징|anticipate 예상하다|outlook 전망|desert 사막, 버리다|infinite 무한한|roam 돌아다니다|decent 괜찮은|behalf 이익, 대신|distortion 왜곡|bud 싹, 꽃봉오리|symbolic 상징적인|municipal 시의|phenomenon 현상|devote 헌신하다|peasant 소작농|diminish 감소시키다, 축소하다|jealous 질투하는|exclude 제외하다|flexible 유연한|tenant 세입자|worthwhile 가치 있는|pavement 인도, 포장도로|nominate 지명하다|sacred 신성한",
+24:"support 지지하다, 지지, 지원|revise 수정하다|suggest 넌지시 말하다, 제안하다|control 통제하다, 통제|mammal 포유동물|internal 체내의, 국내의|resent 분개하다|abrupt 갑작스러운|diverse 다양한|refine 정제하다|dynamic 역동적인|nerve 신경|prompt 즉각적인, 촉구하다|suspend 일시 중단하다|industry 산업|iceberg 빙산|monetary 화폐의|judge 판단하다, 판사|gloom 우울|distraction 주의 산만|collapse 붕괴하다|trigger 방아쇠, 촉발하다|martial 군대의|monologue 독백|deliberate 고의의, 신중한|plot 줄거리, 음모|rod 막대|partial 부분적인|mutual 상호의|priceless 매우 귀중한|fate 숙명|pursue 추구하다|Atlantic 대서양|weird 이상한|booth 부스|prescribe 처방하다|erupt 분출하다|insult 모욕하다|gaze 응시하다|supreme 최고의",
+25:"context 맥락|complete 완전한, 완료하다|race 경주, 인종|dominate 지배하다|vehicle 탈것|complain 불평하다|brochure 안내 책자|force 힘, 강요하다|nest 둥지|gain 얻다, 증가, 이득|curriculum 교육 과정|sew 바느질하다|masculine 남성적인|frown 얼굴을 찡그리다|astound 크게 놀라게 하다|dictator 독재자|assessment 평가|crucial 결정적인|paralysis 마비|deck 갑판|cheer 환호하다|carve 조각하다|tease 놀리다|aggressive 공격적인|cure 치료제, 치료하다|attribute ~의 탓으로 돌리다, 속성|foster 기르다, 촉진하다|psychologist 심리학자|postpone 연기하다|rob 강탈하다|abuse 학대, 남용|bystander 구경꾼|breakdown 고장, 붕괴|disguise 변장하다|blueprint 청사진|rear 뒤쪽, 기르다|output 생산량|sermon 설교|sprout 싹이 트다|tin 주석, 통조림 깡통",
+26:"reform 개혁하다|deal 다루다, 거래|recruit 모집하다|maintain 유지하다|workshop 워크숍, 작업장|patient 환자, 참을성 있는|convention 관습, 대회|devastate 황폐화시키다|reap 수확하다|overlook 간과하다|deliver 배달하다|reject 거부하다|nourish 영양분을 공급하다|bay 만|stun 기절시키다|particular 특정한|bulletin 게시판, 소식지|fluid 유체|affair 일, 사건|dawn 새벽|hostile 적대적인|contend 주장하다, 겨루다|respect 존경하다, 존경, 측면|await 기다리다|concrete 콘크리트, 구체적인|satisfy 만족시키다|literate 읽고 쓸 줄 아는|variable 변하기 쉬운|lease 임대하다|rule 규칙, 지배하다|perseverance 인내|fatal 치명적인|substitute 대체하다|invert 뒤집다|tension 긴장|reign 통치하다|crack 갈라지다|startle 움찔 놀라게 하다|discourage 낙담시키다|compensate 보상하다",
+27:"convert 전환하다|strike 치다, 파업|suppress 억압하다|core 핵심, 핵심의|contribute 기여하다|spear 창|renowned 유명한|era 시대|withdraw 철수하다, 인출하다|separate 분리하다, 별개의|dignity 존엄|notify 통지하다|animate 생기를 불어넣다|prevent 막다|bilingual 이중 언어의|mischief 장난|discriminate 차별하다, 구별하다|exemplify 예를 들다|adhere 고수하다, 달라붙다|superb 훌륭한|peculiar 독특한, 이상한|sake 이익, 목적|choke 숨이 막히다|folktale 민담|simultaneously 동시에|range 범위, (범위가) ~에 이르다|groom 신랑, 손질하다|supernatural 초자연적인|tender 부드러운, 다정한|instinct 본능|gigantic 엄청나게 큰|meditate 명상하다|mow 베다|evolve 진화하다|chase 쫓다|afflict 괴롭히다|empirical 경험에 근거한|coherent 일관성 있는|intolerable 참을 수 없는|fountain 분수",
+28:"bold 대담한|compliment 칭찬|summit 정상|troop 군대, 무리|alter 바꾸다|conceive 생각해 내다, 임신하다|durability 내구성|destroy 파괴하다|shallow 얕은|face 직면하다, 얼굴|promote 촉진하다, 승진시키다|weep 울다|grasp 움켜쥐다, 이해하다|overall 전반적인|superstition 미신|colony 식민지|absurd 터무니없는|conduct 수행하다, 행동|dormitory 기숙사|prone ~하기 쉬운|conceal 숨기다|retreat 후퇴하다|compulsive 강박적인|clinic 진료소|banner 현수막|formulate 공식화하다|vow 맹세|malnutrition 영양실조|heritage 유산|undergo 겪다|boast 자랑하다|neutral 중립적인|stain 얼룩|incentive 장려책|float 뜨다|tendency 성향|applause 박수|wrestle 씨름하다|sensation 감각|Confucian 유교의"
+,
+29:"draft 초안, 초안을 작성하다|crude 천연 그대로의, 조잡한|supplement 보충하다, 보충제|velocity 속도|tame 길들이다|adapt 적응하다|manage 관리하다, 간신히 해내다|dismay 실망, 경악|diagnose 진단하다|molecule 분자|reservoir 저수지|conform 따르다, 순응하다|spacious 널척한|weave 짜다|boundary 경계|motive 동기|tangible 만질 수 있는|prominent 두드러진|rigid 엄격한, 뻣뻣한|archaeology 고고학|subtract 빼다|breed 번식시키다, 품종|utmost 최대한의|proficient 능숙한|accumulate 축적하다|embody 구현하다|equity 공정성, 자기자본|violate 위반하다|ambitious 야심 있는|intact 온전한|impulse 충동|attend 참석하다|trim 다듬다|navigate 항해하다|remedy 치료법, 해결책|consist 이루어져 있다|imprint 각인하다|modify 변경하다, 완화하다|confine 가두다, 한정하다|dispatch 보내다, 파견하다",
+30:"diameter 지름|anecdote 일화|spatial 공간의|blame 비난하다, 책임|geology 지질학|pledge 서약|cost 비용이 들다, 비용|earn 벌다|detect 감지하다|temperate 온화한|soar 치솟다|mock 조롱하다|disclose 공개하다|exhibit 전시하다|symptom 증상|invent 발명하다|awkward 어색한|grind 갈다|expose 노출시키다|closet 벽장|damp 축축한|script 대본|signify 의미하다|discuss 논의하다|sibling 형제자매|lay 놓다|surveillance 감시|discharge 배출하다, 퇴원시키다|thorough 철저한|undertake 착수하다|panel 패널, 토론단|linguistic 언어의|flourish 번창하다|feed 먹이를 주다|sophomore 2학년생|remind 상기시키다|sole 유일한|pillar 기둥|explode 폭발하다|illusion 착각",
+31:"regret 후회하다|submit 제출하다|divine 신성한|revenue 수익|corrupt 부패한|mention 언급하다|factual 사실의|swamp 늪|expedition 탐험|abnormal 비정상적인|storage 저장|revive 되살아나다|equator 적도|motion 움직임, 동작|patent 특허|virtue 미덕|arithmetic 산수|consistent 한결같은|cognitive 인지의|hinder 방해하다|humble 비천한, 겸손한|bounce 튀다|imprison 투옥하다|enlist 입대하다|carbon 탄소|upcoming 다가오는|trace 흔적, 추적하다|pulse 맥박|locate 위치를 찾다|controversy 논란|flattery 아첨|regard 간주하다|convenience 편리|hygiene 위생|rush 서두르다, 서두름|contaminate 오염시키다|external 외부의|herd 무리|allocate 할당하다|gorgeous 화려한",
+32:"confess 고백하다|subjective 주관적인|trivial 사소한|acknowledge 시인하다, 감사를 표하다|accord 일치, 부여하다|immense 막대한|extract 추출하다|sewage 하수|reconciliation 화해|explore 탐험하다|warrant 정당화하다, 영장|complement 보완하다|ceramic 도자기의|license 면허|emerge 드러나다, 출현하다|halt 멈추다|pierce 뚫다|ponder 고고이 생각하다|burglar 도둥|stroke 뇌졸중, 쓰다듬다|lottery 복권|certificate 증명서|transplant 이식하다|cluster 무리, 송이|plea 간청|derive 유래하다|plague 전염병|ultrasound 초음파|deluxe 고급의|convey 전달하다|depth 깊이|evaporate 증발하다|lame 절둥발이의|intelligence 지능|sour 신|repetitive 반복적인|oppress 압제하다|leftover 남은 음식|embrace 포옹하다, 받아들이다|blade 칼날",
+33:"abundant 풍부한|duplicate 복제하다|spoil 망치다, 상하다|altitude 고도|glimpse 흔끗 봄|blend 섞다|swell 부풀다|grief 슬픔|beverage 음료|warrior 전사|shrub 관목|slice 조각|exotic 이국적인|arrogant 거만한|vanish 자취를 감추다|outbreak 발발|accommodate 수용하다|cozy 아늑한|recommend 추천하다|auction 경매|obsess 집착하게 하다|suitor 구혼자|rational 이성적인|discreet 신중한|pioneer 개척자|assert 단언하다|undo 원상태로 돌리다|inevitable 불가피한|elaborate 정교한|toss 던지다|retain 보유하다|maximize 극대화하다|buildup 증강|machinery 기계류|sacrifice 희생|auditorium 강당|linger 오래 머물다|neglect 무시하다, 방치하다|feedback 피드백|radioactive 방사성의",
+34:"impair 손상시키다|metaphor 은유|predominant 우세한|bruise 멍|attorney 변호사|sanitation 위생 시설|heredity 유전|naive 순진한|shed 흘리다, 벗다|metropolitan 대도시의|shield 방패, 보호하다|ecology 생태학|coverage 보도, 적용 범위|expel 쪼아내다|plow 쟁기, 갈다|prolong 늘이다|fluent 유창한|margin 여백, 차이|induce 유도하다|interior 내부, 실내|ornament 장식품|probe 조사하다|vibrate 진동하다|speculate 투기하다, 추측하다|versus ~대|pregnant 임신한|epidemic 유행병|precede ~에 선행하다|breathtaking 숭이 막히는|foundation 토대, 재단|stimulate 자극하다|fabric 직물|overturn 뒤집다|ripe 익은|framework 틀|urgent 긴급한|settle 정착하다, 해결하다|conflict 갈등, 충돌하다|vapor 증기|tuition 수업료",
+35:"literature 문학|compound 화합물, 복합의|quote 인용하다|inhale 들이마시다|prospect 전망, 가망|anchor 닻|asymmetry 비대칭|loop 고리|withstand 견딘다|implement 시행하다|anonymous 익명의|collide 충돌하다|memorial 기념비, 추모의|vacant 비어 있는|technical 기술적인|thrill 전율|wander 헤매다|proportion 비율|antibiotic 항생제|overtake 앞지르다|resemble 닮다|orchard 과수원|compassion 연민|preoccupation 몰두|paste 풀, 붙이다|provoke 도발하다|wicked 못된|sprain 삼다|sequence 순서|stool 등받이 없는 의자|disrupt 방해하다, 붕괴시키다|solitary 고독한, 혼자 하는|bury 묻다|rust 녹|fad 일시적 유행|referee 심판|sector 부문|boost 북돋우다|gymnastics 체조|gross 총, 역겹다",
+36:"last 지속되다, 마지막의|tariff 관세|beloved 사랑받는|lyric 서정시, 가사|yeast 효모|skyscraper 고층 건물|inquire 묻다|spade 삽|vacuum 진공|migrate 이주하다|spectacle 장관|surplus 잉여|simulate 모의 실험하다|integration 통합|hypothesis 가설|affirm 확언하다|fortress 요새|reed 갈대|cue 신호|mole 두더지, 점|divide 나누다|inborn 타고난|overlap 겹치다|fatigue 피로|clone 복제|peel 껍질을 벗기다|ease 쉽움, 완화하다|overcome 극복하다|fund 기금, 자금을 대다|bias 편향|vaccine 백신|tread 밟다|vomit 토하다|prophecy 예언|correspond 일치하다, 편지를 주고받다|cling 달라붙다|mutation 돌연변이|obscure 불분명한, 가리다|tyrant 폭군|odd 이상한, 홀수의"
+,
+37:"intriguing 흥미로운|constrict 수축시키다|bundle 묶음|enclose 둘러싸다, 동봉하다|insert 삽입하다|keen 열렴한, 예리한|restrain 억제하다|aid 원조, 돕다|reputation 평판|measurement 측정|originate 비롯되다|flour 밀가루|manipulate 조종하다|experiment 실험|patriot 애국자|interchange 교환|intuitive 직관적인|garment 의복|spontaneous 자발적인|vertical 수직의|testify 증언하다|mentor 멘토|vivid 생생한|pasture 목초지|crust 껍질, 딱딱한 표면|comprehend 이해하다|plunge 뛰어들다|nasty 불쾌한|appreciate 진가를 알다, 감사하다|strip 벗기다, 가늘고 긴 조각|deed 행위|skinny 깡마른|grill 굽다|canal 운하|curse 저주|adverse 불리한|censorship 검열|leverage 영향력, 지렑대 작용|appetite 식욕|flaw 흥",
+38:"outgoing 외향적인|verbal 언어의, 구두의|liberate 해방시키다|academic 학문의|advance 전진하다, 발전|contemplate 숙고하다|underlying 기저에 있는|segregation 분리, 차별|stem 줄기, 비롯되다|irrigation 관개|consecutive 연속적인|superficial 피상적인|refuge 피난처|swear 맹세하다|allergy 알레르기|norm 규범|endeavor 노력하다|erect 세우다|feminine 여성적인|drowsy 졸린|inspect 점검하다|carriage 마차|primitive 원시적인|compress 압축하다|steep 가파른|cemetery 공동묘지|transport 수송하다, 수송, 교통|exaggerate 과장하다|random 무작위의|feast 잔치|commemorate 기념하다|govern 통치하다|multitask 다중 작업을 하다|toxic 유독한|stare 빤히 쏘아보다|chronic 만성적인|designate 지정하다|dramatic 극적인|intense 강렬한|propaganda 선전",
+39:"numerous 수많은|shiver 오싹 떨다|retarded 지체된|belonging 소속, 소유물|improvise 즉흥적으로 하다|executive 임원, 경영의|chaos 혼돈|microscope 현미경|ongoing 진행 중인|vulnerable 취약한|implication 함축, 영향|alley 골목|authentic 진본의, 정통의|compel 억지로 ~하게 하다|transition 전환|mobility 이동성|incline 기울다, ~하는 경향이 있다|attain 이르다, 획득하다|innate 선천적인|ingenuity 독창성|upset 속상하게 하다, 속상한|stretch 늘이다|seize 붙잡다|screw 나사|shelter 보호소|province 지방, 도|coordinate 조정하다|deficient 결핍된|privilege 특권|preview 미리 보기|slogan 구호|savage 야만적인|throughout ~ 도처에|outlaw 불법화하다|squeeze 짜다|breakthrough 돌파구|consent 동의|orphan 고아|negotiate 협상하다|nuisance 골칫거리",
+40:"recipe 조리법|deceive 속이다|sweep 쓸다|profile 윤곽, 인물 소개|enterprise 기업, 진취성|successive 잇따른|paradox 역설|surpass 능가하다|correlation 상관관계|magnitude 규모, 중요성|aesthetics 미학|earnest 진지한|tremble 몸을 떨다, 흔들리다|slaughter 도살|surrender 항복하다|philosophy 철학|deplete 고갈시키다|admire 감탄하다|starvation 괶주림|summon 소환하다|afford ~할 여유가 있다|blunt 무딘, 직설적인|sprint 전력 질주|passerby 행인|tense 긴장한, 시제|boil 끓다|timber 목재|collaborate 공동으로 작업하다|stance 입장|blow 불다, 강타|ballot 투표용지|resilience 회복력|acquaintance 지인|amplify 증폭시키다|contradict 반박하다|burst 터지다|cast 던지다, 배역을 정하다|falsify 위조하다|psychic 초능력의|paddle 노, 노를 저어다",
+41:"steer 조종하다|affection 애정|bid 입찰하다, 명령하다|compost 퇴비|temperament 기질|rent 임대료, 빌리다|shred 갈가리 찢다|unpredictable 예측할 수 없는|tribute 헌사, 공물|artery 동맥|inherent 내재된|harass 집요하게 괴롭히다|narrative 이야기, 서술|assemble 모으다, 조립하다|spike 급증, 뿔족한 것|sneak 몰래 가다|sophisticated 정교한, 세련된|territory 영토|enlightenment 계모|cosmetic 화장품, 격대레의|gracious 우아한, 자비로운|aspire 열망하다|obstruct 방해하다|patrol 순찰하다|accelerate 가속하다|heatstroke 열사병|oval 타원형의|veteran 베테랑, 참전 용사|trail 자국, 오솔길|vocation 천직|vegetarian 채식주의자|decode 해독하다|fellow 동료, 녀석|mandate 명령, 위임 통치|perish 죽다, 소멸하다|inseparable 떼어놓을 수 없는|domain 영역|statesman 정치가|connotation 함축된 의미|stereotype 고정관념",
+42:"hollow 속이 빈|structural 구조적인|mortgage 주택 담보 대출|inject 주입하다|crisis 위기|painkiller 진통제|illuminate 비추다, 밝히다|mimic 흉내 내다|unearth 발굴하다|wail 울부짖다|lessen 덜다|stride 성큼성큼 걷다|applicant 지원자|disprove 반증하다|disturb 어지럽히다, 불안하게 하다|hemisphere 반구|recur 되풀이되다|elastic 탄력 있는|counterpart 상대방|stubborn 완고한|suicide 자살|lure 꾸어내다, 미끼|indigenous 토착의|morale 사기|examine 검사하다|compromise 타협, 타협하다|yearn 갈망하다|precaution 예방책|torture 고문|entrust 맡기다|sway 흔들리다|religious 종교적인|obligation 책무|pest 해충|foremost 가장 중요한|incorporate 통합하다, 포함하다|regime 정권|terminate 끝내다|rebel 반역자, 반항하다|meanwhile 그동안에",
+43:"folklore 민속|vast 광대한|preliminary 예비의|theft 절도|proliferation 급증, 확산|amend 개정하다|recess 휴회, 휴식|exploit 이용하다, 착취하다|autonomy 자율성|outfit 의상 한 벌|mourn 애도하다|evoke 불러일으키다|burden 부담|latitude 위도|patch 조각, 헝좊|maternal 어머니의|pharmacy 약국|marine 바다의|prestigious 명망 있는|friction 마찰|defend 방어하다|fraud 사기|easygoing 느긋한|insomnia 불면증|intermediate 중급의|shatter 산산이 부수다|paradigm 패러다임|charge 요금, 청구하다|rapid 빠른|premature 시기상조의|pollute 더럽히다|altruism 이타주의|fiber 섬유|irony 아이러니|spectator 관중|medieval 중세의|analogy 유추|snatch 낙아채다|anthropology 인류학|outline 개요",
+44:"equivalent 동등한|composure 침착|incurable 불치의|parallel 평행의|indulge 탐닐하다|meadow 초원|venture 모험, 벤처 기업|deflect 방향을 돌리다|adorable 사랑스러운|complacent 현실에 안주하는|explicit 분명히 드러난, 노골적인|sturdy 튀튼한|primate 영장류|patron 후원자, 단골|endure 참아내다|manifest 분명한, 나타내다|imperial 제국의|duration 지속 기간|populate ~에 살다, 인구를 이루다|frugal 검소한|aristocrat 귀족|rejoice 크게 기빠하다|comprise ~로 이루어지다|textile 섬유 제품|lurk 숨어 있다|humanity 인류, 인간성|approximate 대략의|revenge 복수|sarcastic 비꼬는|terrain 지형|toll 통행료, 사상자 수|warfare 전쟁|mortal 죽을 운명의|spouse 배우자|crispy 바삭한|statistical 통계적인|rubbish 쓰레기|stimulus 자극|clumsy 서투른|subsequent 그 다음의"
+,
+45:"relevant 관련 있는|predator 포식자|drain 배수하다, 소모시키다|countless 셀 수 없이 많은|condense 응축하다|post 게시하다, 우편|poise 침착, 균형 잡다|disciple 제자|gust 돌풍|collective 집단적인|scope 영역, 시야|compatible 호환되는|border 국경|frontier 국경 지대, 최전선|withhold 보류하다|verdict 평결|stall 가판대, 멈추다|apparatus 기구|hail 우박, 환호하다|outburst 폭발, 분출|vanity 허영|firsthand 직접의|obesity 비만|dilemma 딜레마|render ~이 되게 하다, 제공하다|indispensable 없어서는 안 될|outdated 구식의|bother 신경 쓰이게 하다|counteract 대응하다, 중화하다|static 정적인|sustain 지탱하다, 유지하다|posture 자세|discourse 담론|bribe 뇌물|juggle 저글링하다|perspiration 땀|retention 보유, 유지|outrage 격분|distress 고통, 괴로움|nursery 육아실, 묘목장",
+46:"encircle 에워싸다|notion 개념, 생각|disgust 혐오감, 역겹게 하다|fragment 조각|oversee 감시하다, 총괄하다|creep 기어가다|clarify 명확히 하다|contagious 전염성의|deterioration 악화|currency 통화|janitor 건물 관리인|blush 얼굴을 붉히다|intervene 개입하다|nomad 유목민|cuisine 요리|dare 감히 ~하다|solvent 용매, 지불 능력이 있는|cultivate 경작하다, 기르다|ascent 상승|advocate 옹호하다, 옹호자|spur 박차, 자극하다|discern 알아차리다|scheme 계획, 책략|weigh 무게를 달다, 따져보다|publicity 홍보|declare 선언하다|brisk 활발한, 상쾌한|exile 추방, 망명|whisper 속삭이다|unanimous 만장일치의|deviation 일탈|dissolve 녹이다|constraint 제약|itch 가려움|fling 내던지다|delude 착각하게 하다|dehydrate 탈수시키다|underneath ~의 밑에|metabolism 신진대사|appoint 임명하다",
+47:"pinch 꼬집다|punctual 시간을 엄수하는|arbitrary 임의의|catastrophe 대참사|exert (힘을) 발휘하다|aviate 비행하다|headquarters 본부|rectangular 직사각형의|delegate 위임하다, 대표|elect 선출하다|thorn 가시|empathize 공감하다|expertise 전문 지식|renovate 개조하다|wrench 비틀다, 렌치|interval 간격|degrade 품위를 떨어뜨리다|retort 반박하다|shudder 몸서리치다|realm 왕국, 분야|segment 부분|coexist 공존하다|hospitality 환대|estate 사유지, 재산|displace 대체하다, 쎫아내다|cripple 불구로 만들다|drawback 단점|tactics 전술|dread 두려워하다|dispute 논쟁, 반박하다|console 위로하다|stack 쌓다, 더미|cynical 냉소적인|reprove 꾸짖다|verify 입증하다|engross 몰두하게 하다|bulk 대부분, 부피|despise 경멸하다|manuscript 원고|flee 도망치다",
+48:"prehistoric 선사 시대의|barrel 통|predecessor 전임자|alienate 소외시키다|proclaim 공포하다|subordinate 하급의, 부하|furnish 가구를 비치하다, 제공하다|fume 연기, 화를 내다|staple 주요 산물, 주된|dimension 차원|dispersal 분산|eloquent 웅변의|innermost 가장 깊은|hazardous 위험한|skull 두개골|detergent 세제|brutal 잔혹한|rash 성급한, 발진|bypass 우회하다|dispense 분배하다, 조제하다|tact 재치|monotonous 단조로운|perpetual 끊임없는|eligible 자격이 있는|legacy 물려받은 것|melancholy 우울|simplicity 단순함|hierarchy 계층|overload 과부하|enact 제정하다|burnout 극도의 피로|legitimate 정당한|shuffle 섞다|summarize 요약하다|eject 쫓아내다, 튀어나오게 하다|intersection 교차로|quest 탐구|linear 직선의|landslide 산사태|plausible 그럴듯한",
+49:"endow 부여하다, 기부하다|extrinsic 외적인|merge 합병하다|frantic 정신없는|moan 신음하다|merchandise 물품|respectively 각각|subdue 진압하다|conviction 확신, 유죄 판결|stout 통통한, 튀튼한|reckon 생각하다, 계산하다|enchant 매혹하다|entail 필연적으로 ~을 낙다|demolish 철거하다|degenerate 퇴화하다|sentiment 감정|offspring 자손|detest 못시 싫어하다|tackle 씨름하다, 태클하다|defy 거역하다|inference 추론|refraction 굴절|dusk 해질녁|detach 떼어내다|antagonist 적대자|thrust 밀다, 찌르다|creed 신조|equate 동일시하다|misplace 잘못 두다|auditory 청각의|missionary 선교사|cosmopolitan 세계적인|secondhand 중고의|multiple 다수의|embed 박다, 끼워 넣다|propel 추진하다|reptile 파충류|erosion 침식|feat 위업|utensil 도구, 식기",
+50:"penetrate 관통하다|intrude 침입하다|notable 주목할 만한|grumble 투덜대다|landfill 쓰레기 매립지|scrutiny 정밀 조사|reckless 무모한|synthetic 합성의|productive 생산적인|outset 시작|peril 위험|rage 분노|kidnap 납치하다|liable 책임이 있는|insane 제정신이 아닌|pitfall 함정|radius 반지름|hybrid 혼종|uncover 밝혀내다|limb 팔다리|setback 차질|prudent 분별 있는|solidify 굳히다|grudge 원한|transcend 초월하다|tangle 엉키다|subsidy 보조금|ambiguous 애매한|enthusiasm 열의|bankruptcy 파산|pollination 수분|prosper 번영하다|phase 단계|veterinarian 수의사|counterattack 반격|cumulative 누적되는|infrastructure 기반 시설|wound 상처|discrete 별개의|fluctuation 변동"
+/*NEXT*/}};
+  var curBook=Object.keys(BOOKS)[0],sel={};
+  function pickDays(){var out=[];Object.keys(sel).forEach(function(d){if(sel[d])BOOKS[curBook][d].split("|").forEach(function(s){var i=s.indexOf(" ");out.push({w:s.slice(0,i),m:s.slice(i+1)});});});return out;}
+  function drawDays(){var b=$("books");b.innerHTML="";Object.keys(BOOKS).forEach(function(k){var x=document.createElement("button");x.className="day"+(k===curBook?" on":"");x.style.padding="8px 12px";x.textContent=k;x.onclick=function(){curBook=k;sel={};drawDays();};b.appendChild(x);});var g=$("days");g.innerHTML="";for(var d=1;d<=50;d++){(function(d){var x=document.createElement("button");x.className="day"+(sel[d]?" on":"");x.textContent="Day "+d;x.disabled=!BOOKS[curBook][d];x.onclick=function(){sel[d]=!sel[d];x.classList.toggle("on",!!sel[d]);};g.appendChild(x);})(d);}}
+
+  try{var saved=localStorage.getItem(KEY);if(saved)$("list").value=saved;}catch(e){}
+  if(!$("list").value){$("list").value="apple, 사과\nborrow, 빌리다\nimprove, 향상시키다\nchoose, 선택하다\nexpensive, 비싼\nfamous, 유명한";}
+
+  function parse(t){
+    var out=[];
+    t.split(/\r?\n/).forEach(function(l){
+      l=l.trim();if(!l)return;
+      var m=l.match(/^([^,\t]+)[,\t]+(.+)$/);
+      if(m)out.push({w:m[1].trim(),m:m[2].trim()});
+    });
+    return out;
+  }
+  function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+  function show(id){["setup","quiz","result"].forEach(function(s){$(s).classList.toggle("hide",s!==id)});}
+
+  var noTts=!("speechSynthesis" in window)||typeof SpeechSynthesisUtterance==="undefined";
+  function note(m){var n=$("ttsnote");n.textContent=m;n.classList.toggle("hide",!m);}
+  function speak(t){
+    if(noTts){note("이 화면에서는 음성을 지원하지 않아요. 링크를 Safari나 Chrome에서 열어 보세요.");return;}
+    try{
+      if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();}
+      if(speechSynthesis.paused){speechSynthesis.resume();}
+      var u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=0.9;u.volume=1;
+      u.onstart=function(){note("");};
+      u.onerror=function(){note("음성 재생이 막혔어요. 🔊 버튼을 눌러 보거나 Safari나 Chrome에서 열어 보세요.");};
+      var v=speechSynthesis.getVoices().filter(function(x){return /^en/i.test(x.lang)});
+      if(v.length)u.voice=v.find(function(x){return /en-US/i.test(x.lang)})||v[0];
+      speechSynthesis.speak(u);
+    }catch(e){note("음성 재생에 실패했어요. Safari나 Chrome에서 열어 보세요.");}
+  }
+
+  function begin(list,qs){spell=!!qs;
+    words=list;if(qs){order=shuffle(qs);}else{order=$("shuf").checked?shuffle(list):list.slice();var c=+$("cnt").value;if(c&&c<order.length)order=order.slice(0,c);}
+    idx=0;score=0;wrong=[];show("quiz");next();
+  }
+
+  function next(){
+    if(idx>=order.length){return finish();}
+    locked=false;
+    var cur=order[idx];
+    if(spell){spellQ(cur);return;}
+    $("q").style.fontSize=cur.w.length>11?"clamp(22px,6.5vw,32px)":"";
+    $("q").textContent=cur.w;
+    $("prog").textContent=(idx+1)+" / "+order.length;
+    $("barfill").style.width=(idx/order.length*100)+"%";
+    var pool=shuffle(words.filter(function(x){return x.m!==cur.m})).slice(0,3);
+    var choices=shuffle(pool.concat([cur]));
+    var box=$("opts");box.innerHTML="";
+    choices.forEach(function(c){
+      var b=document.createElement("button");b.className="opt";b.textContent=c.m;
+      b.onclick=function(){pick(b,c,cur)};
+      box.appendChild(b);
+    });
+    if($("auto").checked)speak(cur.w);
+  }
+
+  function pick(btn,c,cur){
+    if(locked)return;locked=true;
+    var ok=c.m===cur.m;
+    if(ok){score++;btn.classList.add("ok");}
+    else{btn.classList.add("no");wrong.push(cur);
+      Array.prototype.forEach.call($("opts").children,function(o){if(o.textContent===cur.m)o.classList.add("ok");});}
+    Array.prototype.forEach.call($("opts").children,function(o){o.disabled=true;});
+    setTimeout(function(){idx++;next();},ok?700:1600);
+  }
+
+  function spellQ(cur){
+    $("prog").textContent="스펠링 "+(idx+1)+" / "+order.length;
+    $("barfill").style.width=(idx/order.length*100)+"%";
+    $("q").style.fontSize="28px";
+    $("q").textContent=cur.m;
+    var box=$("opts");box.innerHTML="";
+    var inp=document.createElement("input");inp.type="text";inp.className="spell";inp.autocomplete="off";inp.autocapitalize="off";inp.spellcheck=false;inp.placeholder="영어 단어를 입력하세요";
+    var go=document.createElement("button");go.className="primary";go.textContent="확인";
+    var fb=document.createElement("div");fb.className="fb";
+    function submit(){
+      if(locked)return;locked=true;
+      var ok=inp.value.trim().toLowerCase()===cur.w.toLowerCase();
+      inp.disabled=true;go.disabled=true;
+      if(ok){score++;fb.textContent="정답! "+cur.w;fb.className="fb ok";}
+      else{wrong.push(cur);fb.textContent="정답: "+cur.w;fb.className="fb no";speak(cur.w);}
+      setTimeout(function(){idx++;next();},ok?800:2200);
+    }
+    go.onclick=submit;
+    inp.onkeydown=function(e){if(e.key==="Enter")submit();};
+    box.appendChild(inp);box.appendChild(go);box.appendChild(fb);
+    inp.focus();
+  }
+  function finish(){
+    $("barfill").style.width="100%";
+    $("score").textContent=score+" / "+order.length;
+    var nm=$("sname").value.trim()||"(이름 없음)";var dt=new Date();
+    var tm=dt.getFullYear()+"."+(dt.getMonth()+1)+"."+dt.getDate()+" "+("0"+dt.getHours()).slice(-2)+":"+("0"+dt.getMinutes()).slice(-2);
+    rtext="[단어시험 결과]\n이름: "+nm+"\n범위: "+info+"\n방식: "+(spell?"스펠링":"객관식")+"\n점수: "+score+" / "+order.length+"\n일시: "+tm+(wrong.length?"\n틀린 단어: "+wrong.map(function(x){return x.w}).join(", "):"");
+    $("rcard").textContent=rtext;$("copy").textContent="결과 복사하기";
+    var w=$("wrong");w.innerHTML="";
+    wrong.forEach(function(x){var li=document.createElement("li");li.textContent=x.w+" — "+x.m;w.appendChild(li);});
+    $("retry").textContent="틀린 단어 "+wrong.length+"개 스펠링 시험 보기";
+    $("wrongbox").classList.toggle("hide",!wrong.length);
+    show("result");
+  }
+
+  $("start").onclick=function(){
+    try{localStorage.setItem("wordquiz-name",$("sname").value);}catch(e){}
+    info=$("cust").open?"직접 입력":curBook+" Day "+Object.keys(sel).filter(function(d){return sel[d]}).sort(function(a,b){return a-b}).join(", ");
+    var l=$("cust").open?parse($("list").value):pickDays();
+    if(l.length<4){alert($("cust").open?"단어를 4개 이상 입력해 주세요. (형식: 영어단어, 뜻)":"시험 볼 Day를 선택해 주세요.");return;}
+    try{localStorage.setItem(KEY,$("list").value);}catch(e){}
+    begin(l);
+  };
+  $("say").onclick=function(){speak(order[idx].w)};
+  $("quit").onclick=function(){try{speechSynthesis.cancel()}catch(e){};show("setup")};
+  $("again").onclick=function(){show("setup")};
+  $("all").onclick=function(){Object.keys(BOOKS[curBook]).forEach(function(d){sel[d]=true});drawDays();};
+  $("none").onclick=function(){sel={};drawDays();};
+  try{$("sname").value=localStorage.getItem("wordquiz-name")||"";}catch(e){}
+  $("copy").onclick=function(){var b=$("copy");function ok(){b.textContent="복사됨! 카톡에 붙여넣으세요";}function fb(){var ta=document.createElement("textarea");ta.value=rtext;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");ok();}catch(e){b.textContent="화면을 캡처해 보내주세요";}document.body.removeChild(ta);}try{navigator.clipboard.writeText(rtext).then(ok,fb);}catch(e){fb();}};
+  drawDays();
+  $("retry").onclick=function(){begin(words.slice(),wrong.slice())};
+  if("speechSynthesis" in window){speechSynthesis.getVoices();}
+})();
+</script>
+</body>
+</html>
