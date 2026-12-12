@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>회화연습</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EEF2F6;--card:#fff;--ink:#14213D;--sub:#5B6780;--line:#D5DCE6;--hl:#FFD84D;--ok:#1F8A5B;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1626;--card:#1A2438;--ink:#EEF2F8;--sub:#9AA7C0;--line:#2D3A55;--hl:#E5B800;--ok:#5FD39B}}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.5}
+main{max-width:520px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:22px;margin:4px 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:12px}
+.hint{color:var(--sub);font-size:13px;margin:8px 0 14px}
+.c{text-align:center}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.primary{width:100%;padding:14px;background:var(--ink);color:var(--bg);font-weight:700;font-size:16px;margin-bottom:10px}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);padding:10px 14px;font-size:14px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap}
+.chk{font-size:14px;color:var(--sub);display:flex;gap:6px;align-items:center}
+.inp{width:100%;padding:14px;font:inherit;font-size:18px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin-bottom:10px}
+textarea.inp{font-size:15px;min-height:140px;resize:vertical}
+.sets{display:grid;gap:8px;margin-bottom:12px}
+.set{padding:12px;text-align:left;background:var(--bg);border:1px solid var(--line);color:var(--ink);font-size:15px}
+.set.on{background:var(--hl);border-color:var(--hl);color:#14213D;font-weight:700}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;background:var(--hl);width:0;transition:width .25s}
+.lab{color:var(--sub);font-size:13px;margin:0}
+.ko{font-size:clamp(22px,6.5vw,30px);font-weight:700;text-align:center;margin:14px 0 8px;overflow-wrap:anywhere}
+.en{font-size:clamp(22px,6.5vw,30px);font-weight:700;text-align:center;margin:10px auto 8px;max-width:100%;overflow-wrap:anywhere;width:fit-content;padding:0 6px;background:linear-gradient(transparent 62%,var(--hl) 62%,var(--hl) 92%,transparent 92%)}
+.dots{display:flex;gap:10px;justify-content:center;margin:10px 0 4px}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);display:block}
+.dots i.on{background:var(--ok);border-color:var(--ok)}
+.big{font-size:40px;text-align:center;margin:10px 0}
+.hide{display:none}
+.tabs{display:flex;gap:6px;margin:8px 0 12px;flex-wrap:wrap}
+.tab{padding:9px 12px;background:var(--bg);border:1px solid var(--line);color:var(--ink);font-size:14px}
+.tab.on{background:var(--ink);color:var(--bg);font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<h1>지은샘과 함께하는 회화연습</h1>
+
+<section id="gate" class="card">
+  <p style="margin-top:0;font-weight:700;font-size:18px">지은샘과 함께하는 회화연습</p>
+  <input id="pw" type="password" class="inp" placeholder="비밀번호" autocomplete="off">
+  <button class="primary" id="pwgo">입장</button>
+  <p class="hint" id="pwmsg" style="margin-bottom:0"></p>
+</section>
+
+<section id="setup" class="card hide">
+  <p class="lab">연습할 주제를 고르세요 (여러 개 선택 가능)</p>
+  <div id="tabs" class="tabs"></div>
+  <div id="sets" class="sets"></div>
+  <p class="hint" id="selinfo" style="display:inline-block;margin-right:10px"></p><button class="ghost" id="clr" style="padding:6px 10px;font-size:13px">선택 모두 해제</button>
+  <details id="cust" style="margin-bottom:12px"><summary class="hint" style="cursor:pointer">내 문장 직접 입력하기</summary>
+    <textarea id="list" class="inp" aria-label="문장 목록" placeholder="나 컨디션이 안 좋아. = I’m not feeling well.&#10;머리가 너무 아파. = I have a terrible headache."></textarea>
+    <p class="hint">한 줄에 하나씩 “한국어 = 영어” 형식으로 입력하세요. 이 칸을 열어 두면 위에서 고른 세트 대신 입력한 문장으로 연습해요.</p>
+  </details>
+  <div class="row">
+    <label class="chk"><input type="checkbox" id="shuf"> 순서 섞기</label>
+    <label class="chk"><input type="checkbox" id="slow"> 천천히 읽기</label>
+  </div>
+  <button class="primary" id="start">연습 시작</button>
+</section>
+
+<section id="card" class="card hide">
+  <div class="row"><span id="prog" class="hint" style="margin:0"></span><button class="ghost" id="quit">그만하기</button></div>
+  <div class="bar"><i id="fill"></i></div>
+  <p class="lab c">우리말을 영어로 말해 보세요</p>
+  <div class="ko" id="ko"></div>
+  <div id="pre">
+    <p class="hint c">먼저 머릿속으로 영어 문장을 만들어 보세요. 준비가 되면 아래 버튼을 눌러요.</p>
+    <button class="primary" id="reveal">답 확인</button>
+  </div>
+  <div id="ans" class="hide">
+    <div class="en" id="en"></div>
+    <div class="dots" id="dots"><i></i><i></i><i></i></div>
+    <p class="hint c" id="rmsg">버튼을 누르면 3번 듣고 따라 읽어요.</p>
+    <button class="primary" id="r3">▶ 3번 같이 읽기</button>
+    <button class="ghost" id="again" style="width:100%;margin-bottom:10px">🔊 다시 듣기</button>
+  </div>
+  <p class="hint c hide" id="ttsnote"></p>
+  <div class="row" style="margin-bottom:0"><button class="ghost" id="prev">◀ 이전</button><button class="ghost" id="next">다음 ▶</button></div>
+</section>
+
+<section id="done" class="card hide">
+  <div class="big">🎉</div>
+  <p class="c" style="font-weight:700;font-size:18px" id="donemsg"></p>
+  <button class="primary" id="again2">같은 문장 다시 연습</button>
+  <button class="ghost" id="home" style="width:100%">처음으로</button>
+</section>
+</main>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var GROUPS=[{"g":"일상회화","sets":[{"n":"1. 첫 만남과 자기소개","p":[["만나서 반가워요.","Hi, it's nice to meet you."],["만나 뵙게 되어 반갑습니다.","It's a pleasure to meet you."],["어떻게 지내세요?","How are you doing?"],["잘 지내요?","How's it going?"],["제 소개를 할게요.","Let me introduce myself."],["제 이름은 ~예요.","My name is ~."],["저는 한국 출신이에요.","I'm from Korea."],["저는 교사로 일해요.","I work as a teacher."],["현재 ~에서 일하고 있어요.","I'm currently working at ~."],["무슨 일 하세요?","What do you do for a living?"],["어디 출신이에요?","Where are you from?"],["여기서 얼마나 사셨어요?","How long have you lived here?"],["여기는 무슨 일로 오셨어요?","What brings you here?"],["여가 시간에는 뭐 하세요?","What do you do in your free time?"],["우리 공통점이 많네요.","We have a lot in common."],["저도 그거 좋아해요.","I'm into that, too."],["정말요? 저도요!","No way! Me too!"],["저도 같은 생각이에요.","I feel the same way."],["인스타그램 하세요?","Do you have Instagram?"],["전화번호 알려주실래요?","Can I get your number?"],["계속 연락하고 지내요.","Let's keep in touch."],["나중에 문자할게요.","I'll text you later."],["언제 한번 같이 놀아요.","We should hang out sometime."],["언제 커피 한잔해요.","Let's grab coffee sometime."],["이야기 나눠서 좋았어요.","It was nice talking to you."]]},{"n":"2. 일상생활과 스몰토크","p":[["그동안 어떻게 지냈어요?","How have you been?"],["새로운 소식 있어요?","What's new?"],["모든 일이 잘돼 가요?","How's everything going?"],["별일 없어요.","Nothing special."],["보통 몇 시에 일어나요?","What time do you usually get up?"],["보통 7시쯤 일어나요.","I usually get up around seven."],["버스를 타고 출근해요.","I go to work by bus."],["보통 늦게 집에 와요.","I usually get home late."],["주말에 계획 있어요?","Do you have any plans for the weekend?"],["이번 주말에 뭐 할 거예요?","What are you up to this weekend?"],["집에 있을 계획이에요.","I'm planning to stay home."],["지난 주말에 뭐 했어요?","What did you do last weekend?"],["그냥 집에서 쉬었어요.","I just stayed home and relaxed."],["친구들과 외출했어요.","I went out with my friends."],["꽤 편안한 주말을 보냈어요.","I had a pretty relaxing weekend."],["요즘 정말 더워요.","It's been really hot lately."],["밖이 정말 추워요.","It's freezing outside."],["날씨가 점점 따뜻해지고 있어요.","The weather is getting warmer."],["외출하기 딱 좋은 날이에요.","It's a perfect day to go outside."],["정말요? 더 이야기해 주세요.","Really? Tell me more."],["좋네요!","That sounds nice!"],["그다음에는 어떻게 됐어요?","What happened next?"],["당신은요?","How about you?"]]},{"n":"3. 최근 있었던 일 이야기하기","p":[["최근에 일을 많이 하고 있어요.","Recently, I've been working a lot."],["요즘 꽤 바빴어요.","I've been pretty busy lately."],["일 때문에 바빴어요.","I've been busy with work."],["요즘 운동을 더 하려고 노력 중이에요.","These days, I'm trying to exercise more."],["쉴 시간이 별로 없었어요.","I haven't had much time to relax."],["며칠 전에 저녁을 먹으러 나갔어요.","The other day, I went out for dinner."],["며칠 전에 오랜 친구를 만났어요.","A few days ago, I met an old friend."],["TV를 보고 있었는데 그가 전화했어요.","I was just watching TV when he called."],["예상치 못한 일이 생겼어요.","Something unexpected happened."],["알고 보니 정말 좋았어요.","It turned out to be really good."],["여행하면서 정말 즐거웠어요.","I had a great time traveling."],["제가 가장 마음에 들었던 건 음식이었어요.","What I liked most was the food."],["가장 좋았던 것 중 하나는 경치였어요.","One of the best things was the scenery."],["꼭 다시 해보고 싶어요.","I'd definitely do it again."],["무슨 일이 있었는지 믿기 힘들 거예요.","You won't believe what happened."],["제 눈을 믿을 수 없었어요.","I couldn't believe my eyes."],["설상가상으로 비까지 오기 시작했어요.","To make things worse, it started raining."],["어떻게 해야 할지 전혀 몰랐어요.","I had no idea what to do."],["다행히 모든 일이 잘 해결됐어요.","Luckily, everything worked out."],["요즘 이직을 생각하고 있어요.","I've been thinking about changing my job lately."],["새로운 사업을 시작하기로 결정했어요.","I've decided to start a new business."],["이사하는 것을 고려하고 있어요.","I've been considering moving."],["그걸 해야 할지 잘 모르겠어요.","I'm not sure if I should do it."],["어떻게 해야 할지 알아보려고 노력 중이에요.","I'm trying to figure out what to do."],["그가 새 직장을 구했다고 들었어요.","I heard that he got a new job."],["듣자 하니 그 식당이 정말 좋대요.","Apparently, the restaurant is really good."],["친구가 결혼한다고 말해줬어요.","My friend told me that she was getting married."],["친구 말로는 가볼 만하대요.","According to my friend, it's worth visiting."]]},{"n":"4. 식당과 음식","p":[["두 명 예약하고 싶어요.","I'd like to make a reservation for two."],["이용 가능한 자리가 있나요?","Do you have a table available?"],["창가 자리로 부탁해요.","I'd like a table by the window."],["두 명 자리 부탁해요.","A table for two, please."],["이 자리 누가 앉아 있나요?","Is this seat taken?"],["야외에 앉아도 될까요?","Could we sit outside?"],["뭐 추천하세요?","What do you recommend?"],["가장 인기 있는 메뉴가 뭐예요?","What's your most popular dish?"],["여기 뭐가 맛있어요?","What's good here?"],["파스타로 할게요.","I'll have the pasta, please."],["버거 하나 주세요.","Can I get a burger?"],["메뉴판 볼 수 있을까요?","Could I see the menu?"],["양파 빼고 해주실 수 있나요?","Can I get this without onions?"],["이거 정말 맛있어요!","This is really good!"],["맛이 정말 좋아요.","It tastes amazing."],["조금 너무 짜요.","It's a little too salty."],["기대만큼 맛있지는 않아요.","It's not as good as I expected."],["여기 꼭 가보세요.","You should definitely try this place."],["근처에 좋은 식당을 알아요.","I know a great restaurant nearby."],["이곳은 파스타로 유명해요.","This place is famous for its pasta."],["제가 가장 좋아하는 식당 중 하나예요.","It's one of my favorite restaurants."],["실례지만 이거 주문하지 않았어요.","Excuse me, I didn't order this."],["제 음식이 아직 안 나왔어요.","My food hasn't arrived yet."],["이거 데워주실 수 있나요?","Could you heat this up?"],["계산서 주세요.","Could we get the bill, please?"],["계산을 나눠서 할 수 있을까요?","Can we split the bill?"],["제가 낼게요.","I'll pay for this."]]},{"n":"5. 쇼핑과 소비","p":[["재킷을 찾고 있어요.","I'm looking for a jacket."],["이거 검은색도 있나요?","Do you have this in black?"],["이거 어디에서 찾을 수 있나요?","Where can I find this?"],["이거 얼마예요?","How much is this?"],["이거 할인 중인가요?","Is this on sale?"],["할인되나요?","Is there any discount?"],["더 큰 사이즈 있나요?","Do you have this in a larger size?"],["더 작은 것 있나요?","Do you have a smaller one?"],["어떤 사이즈를 추천하세요?","What size do you recommend?"],["입어봐도 될까요?","Can I try this on?"],["탈의실이 어디예요?","Where's the fitting room?"],["저한테 맞지 않아요.","It doesn't fit me."],["이걸로 살게요.","I'll take it."],["그냥 구경 중이에요.","I'm just looking, thanks."],["생각해 볼게요.","I'll think about it."],["환불할 수 있나요?","Can I return this?"],["교환할 수 있나요?","Can I exchange this?"],["환불받고 싶어요.","I'd like a refund."]]},{"n":"6. 여행과 교통","p":[["체크인하고 싶어요.","I'd like to check in."],["여권 여기 있습니다.","Here's my passport."],["창가 자리로 받을 수 있을까요?","Can I have a window seat?"],["휴가차 왔어요.","I'm here on vacation."],["일주일 동안 머물 거예요.","I'm staying for a week."],["가족을 방문하러 왔어요.","I'm visiting my family."],["역에 어떻게 가나요?","How can I get to the station?"],["걸어갈 수 있는 거리인가요?","Is it within walking distance?"],["얼마나 걸리나요?","How long does it take?"],["몇 호선을 타야 하나요?","Which line should I take?"],["어디에서 내려야 하나요?","Where should I get off?"],["이 버스 시내로 가나요?","Does this bus go downtown?"],["이 주소로 가주세요.","Could you take me to this address?"],["비용이 얼마나 나올까요?","How much will it cost?"],["여기서 내려주세요.","Could you drop me off here?"],["Kim 이름으로 예약했어요.","I have a reservation under Kim."],["체크인하고 싶어요.","I'd like to check in."],["체크아웃은 몇 시인가요?","What time is check-out?"],["어디를 가보면 좋을까요?","What places should I visit?"],["근처에 재미있는 곳이 있나요?","Is there anything interesting nearby?"],["이곳은 무엇으로 유명한가요?","What's this place famous for?"],["여권을 잃어버린 것 같아요.","I seem to have lost my passport."],["제 짐이 도착하지 않았어요.","My luggage hasn't arrived."],["도움이 필요해요.","I need some help."]]},{"n":"7. 직장과 업무","p":[["저는 교사로 일해요.","I work as a teacher."],["작은 회사에서 일해요.","I work for a small company."],["여기서 5년째 일하고 있어요.","I've been working here for five years."],["제 업무는 주로 수업하는 거예요.","My job mainly involves teaching."],["팀 관리를 담당하고 있어요.","I'm responsible for managing the team."],["할 일이 많아요.","I have a lot of work to do."],["일은 잘돼 가요?","How's work going?"],["오늘 바빠요?","Are you busy today?"],["회의 어땠어요?","How was your meeting?"],["내일 시간 괜찮으세요?","Are you available tomorrow?"],["회의 일정을 잡을까요?","Can we schedule a meeting?"],["회의를 금요일로 옮길 수 있을까요?","Can we move the meeting to Friday?"],["다른 접근법을 시도해야 할 것 같아요.","I think we should try another approach."],["제 생각에는 좋은 생각이에요.","In my opinion, it's a good idea."],["무슨 말인지는 알겠지만 동의하지 않아요.","I see your point, but I disagree."],["저 좀 도와주실 수 있나요?","Could you give me a hand?"],["파일 보내주시겠어요?","Could you send me the file?"],["이것 좀 확인해 주시겠어요?","Would you mind checking this?"]]},{"n":"8. 취미와 여가","p":[["그림 그리는 걸 정말 좋아해요.","I'm really into drawing."],["책 읽는 걸 즐겨요.","I enjoy reading books."],["사진 촬영에 관심 있어요.","I'm interested in photography."],["요즘 운동하고 있어요.","I've been working out lately."],["일주일에 세 번 헬스장에 가요.","I go to the gym three times a week."],["몸을 관리하려고 노력 중이에요.","I'm trying to get in shape."],["최근에 재미있는 거 봤어요?","Have you seen anything good lately?"],["가장 좋아하는 영화가 뭐예요?","What's your favorite movie?"],["멈출 수가 없었어요.","I couldn't stop watching it."],["R&B를 정말 좋아해요.","I'm a big fan of R&B."],["어떤 음악을 들어요?","What kind of music do you listen to?"],["요즘 이 노래를 많이 듣고 있어요.","I've been listening to this song a lot."],["캐나다에 두 번 가봤어요.","I've been to Canada twice."],["거기에 가본 적이 없어요.","I've never been there before."],["잊을 수 없는 경험이었어요.","It was an unforgettable experience."],["한번 해볼래요?","Do you want to give it a try?"],["새로운 걸 해보는 게 어때요?","Why don't we try something new?"],["좋아요, 할래요.","I'm up for it."]]},{"n":"9. 감정과 의견 표현","p":[["오늘 기분이 좋아요.","I'm in a good mood today."],["기분이 조금 가라앉아 있어요.","I'm feeling a little down."],["완전히 지쳤어요.","I'm exhausted."],["요즘 스트레스를 많이 받고 있어요.","I've been under a lot of stress lately."],["혼자만의 시간이 필요해요.","I need some time to myself."],["그냥 좀 쉬어야겠어요.","I just need to relax."],["어떤 기분인지 알아요.","I know how you feel."],["정말 힘들었겠어요.","That must have been difficult."],["완전히 이해해요.","I totally understand."],["전적으로 동의해요.","I totally agree with you."],["저도 정확히 그렇게 생각해요.","That's exactly what I think."],["일리가 있네요.","You have a point."],["무슨 말인지는 알겠지만 동의하지 않아요.","I see your point, but I disagree."],["그건 잘 모르겠어요.","I'm not sure about that."],["저는 생각이 달라요.","I have a different opinion."],["어떻게 해야 할지 모르겠어요.","I don't know what to do."],["당신이라면 어떻게 하겠어요?","What would you do if you were me?"],["조언이 필요해요.","I need your advice."],["다 괜찮아질 거예요.","Everything will be okay."],["자신을 너무 몰아붙이지 마세요.","Don't be too hard on yourself."],["제가 곁에 있을게요.","I'm here for you."]]},{"n":"10. 약속과 사교 활동","p":[["언제 커피 한잔할래요?","Do you want to grab coffee sometime?"],["저희와 함께하실래요?","Would you like to join us?"],["이번 토요일에 시간 있어요?","Are you free this Saturday?"],["몇 시가 가장 편하세요?","What time works best for you?"],["7시는 어때요?","How about seven?"],["정오쯤 만나요.","Let's meet around noon."],["일정을 다시 잡을 수 있을까요?","Can we reschedule?"],["한 시간 늦출 수 있을까요?","Can we push it back an hour?"],["갑자기 일이 생겼어요.","Something came up."],["아쉽지만 참석하기 어려울 것 같아요.","I'm afraid I can't make it."],["약속을 취소해야 할 것 같아요.","I have to cancel our plans."],["갑작스럽게 알려드려 죄송해요.","I'm sorry for the short notice."],["초대해 줘서 고마워요.","Thanks for inviting me."],["서로 어떻게 아세요?","How do you know each other?"],["정말 즐거운 시간을 보내고 있어요.","I'm having a great time."]]},{"n":"11. 전화와 온라인 소통","p":[["여보세요, Sarah입니다.","Hello, this is Sarah."],["누구신가요?","Who's calling, please?"],["John과 통화할 수 있을까요?","May I speak to John?"],["지금 통화 괜찮으세요?","Is this a good time to talk?"],["나중에 다시 전화해도 될까요?","Can I call you back later?"],["조금 더 크게 말씀해 주시겠어요?","Could you speak a little louder?"],["잘 들리지 않아요.","I can't hear you clearly."],["다시 말씀해 주시겠어요?","Could you say that again?"],["나중에 문자할게요.","I'll text you later."],["답장이 늦어서 미안해요.","Sorry for the late reply."],["방금 메시지를 확인했어요.","I just saw your message."],["확인하고 다시 연락드릴게요.","Let me get back to you."]]},{"n":"12. 건강과 병원","p":[["몸이 별로 좋지 않아요.","I haven't been feeling well."],["조금 어지러워요.","I feel a little dizzy."],["두통이 있어요.","I have a headache."],["목이 아파요.","I have a sore throat."],["배가 아파요.","I have a stomachache."],["움직일 때 아파요.","It hurts when I move."],["진료 예약하고 싶어요.","I'd like to make an appointment."],["오늘 가능한 예약이 있나요?","Do you have any available appointments today?"],["어제 시작됐어요.","It started yesterday."],["3일 동안 통증이 있었어요.","I've had this pain for three days."],["통증이 있다가 없다가 해요.","The pain comes and goes."],["감기약 있나요?","Do you have anything for a cold?"],["얼마나 자주 복용해야 하나요?","How often should I take this?"],["식후에 복용해야 하나요?","Should I take this after meals?"],["더 건강하게 먹으려고 노력 중이에요.","I'm trying to eat healthier."],["잠을 더 자야 해요.","I need to get more sleep."],["규칙적으로 운동하고 있어요.","I've been exercising regularly."]]},{"n":"13. 문제 해결과 긴급 상황","p":[["도와주시겠어요?","Could you help me, please?"],["도움이 필요해요.","I need some assistance."],["이걸 어떻게 하는지 알려주시겠어요?","Could you show me how to do this?"],["지갑을 찾을 수 없어요.","I can't find my wallet."],["휴대폰을 잃어버렸어요.","I've lost my phone."],["제 가방 본 사람 있나요?","Has anyone seen my bag?"],["예약에 문제가 있어요.","There's a problem with my reservation."],["예약 내역이 없는 것 같아요.","My reservation seems to be missing."],["제가 말하려던 건 그게 아니에요.","That's not what I meant."],["설명해 드릴게요.","Let me explain."],["오해가 있었던 것 같아요.","I think there's been a misunderstanding."],["그 점에 대해 죄송합니다.","I'm sorry about that."],["일부러 그런 건 아니에요.","I didn't mean to do that."],["제 실수였어요.","It was my mistake."],["당장 도움이 필요해요.","I need help right away."],["구급차를 불러주세요.","Please call an ambulance."],["경찰을 불러주세요.","Please call the police."]]}]},{"g":"맥도날드 직원 실무","sets":[{"n":"1. 손님 맞이하기","p":[["안녕하세요! 무엇을 드릴까요?","Hi! What can I get for you?"],["맥도날드에 오신 걸 환영합니다!","Welcome to McDonald's!"],["주문하시겠어요?","Are you ready to order?"],["오늘 무엇을 드릴까요?","What would you like today?"],["무엇을 도와드릴까요?","What can I help you with?"]]},{"n":"2. 주문받기","p":[["무엇을 주문하시겠어요?","What would you like to order?"],["빅맥 세트로 하시겠어요?","Would you like a Big Mac meal?"],["어떤 사이즈로 드릴까요?","What size would you like?"],["세트로 하시겠어요?","Would you like that as a meal?"],["더 필요한 건 없으세요?","Anything else?"],["주문은 이게 전부인가요?","Is that everything?"],["감자튀김도 함께 드릴까요?","Would you like fries with that?"],["음료도 함께 드릴까요?","Do you want a drink with that?"]]},{"n":"3. 추가 메뉴 제안하기","p":[["감자튀김 추가하시겠어요?","Would you like to add fries?"],["라지로 업그레이드하시겠어요?","Would you like to upgrade to a large?"],["음료도 필요하신가요?","Would you like anything to drink?"],["신메뉴 버거 한번 드셔보시겠어요?","Would you like to try our new burger?"],["다른 것도 필요하신가요?","Can I get you anything else?"]]},{"n":"4. 옵션 및 세부 사항 확인하기","p":[["어떤 음료로 드릴까요?","What drink would you like?"],["콜라와 스프라이트 중 어떤 걸로 드릴까요?","Would you like Coke or Sprite?"],["레귤러인가요, 라지인가요?","Regular or large?"],["소스 필요하신가요?","Would you like any sauce?"],["케첩도 드릴까요?","Do you want ketchup with that?"],["매장에서 드시나요, 포장하시나요?","Would you like that for here or to go?"]]},{"n":"5. 주문 내용 다시 확인하기","p":[["주문을 다시 확인해 드릴게요.","Let me repeat your order."],["그러면 빅맥 세트 하나 맞으시죠?","So, that's one Big Mac meal."],["버거 하나와 감자튀김 두 개 맞으시죠?","That's one burger and two fries, right?"],["양파 빼달라고 하셨나요?","Did you say no onions?"],["맞으시죠?","Is that correct?"]]},{"n":"6. 가격 및 결제 금액 안내하기","p":[["5,000원입니다.","It's 5,000 won."],["5,000원입니다.","That's 5,000 won."],["버거는 4,000원입니다.","The burger is 4,000 won."],["개당 3,500원입니다.","It's 3,500 won each."],["총 17,500원입니다.","Your total is 17,500 won."],["총 17,500원입니다.","Your total comes to 17,500 won."],["17,500원입니다.","That'll be 17,500 won, please."],["총 17,500원 나왔습니다.","It comes to 17,500 won."],["1,000원 추가됩니다.","It'll be an extra 1,000 won."],["2,000원 더 추가됩니다.","That's 2,000 won more."],["라지로 변경하면 1,000원 추가됩니다.","Upgrading to a large is an extra 1,000 won."],["음료는 포함되어 있습니다.","The drink is included."],["세트에 감자튀김이 포함되어 있습니다.","Fries are included in the meal."],["20% 할인입니다.","It's 20% off."],["2,000원 할인받으실 수 있습니다.","You'll get a 2,000 won discount."],["할인 금액은 3,000원입니다.","The discount is 3,000 won."],["할인 적용 후 총 8,000원입니다.","Your total after the discount is 8,000 won."],["그래서 총액이 7,000원으로 내려갑니다.","That brings the total down to 7,000 won."],["거스름돈 여기 있습니다.","Here's your change."],["거스름돈은 3,000원입니다.","Your change is 3,000 won."],["20,000원을 지불하셨습니다.","You paid 20,000 won."],["아직 2,000원을 더 내셔야 합니다.","You still owe 2,000 won."]]},{"n":"7. 결제하기","p":[["어떻게 결제하시겠어요?","How would you like to pay?"],["현금인가요, 카드인가요?","Cash or card?"],["여기 카드 갖다 대시면 됩니다.","You can tap your card here."],["카드를 꽂아 주세요.","Please insert your card."],["영수증 여기 있습니다.","Here's your receipt."],["결제가 완료되었습니다.","Your payment is complete."]]},{"n":"8. 상품권 및 할인권 등록하기","p":[["상품권 가지고 계신가요?","Do you have a gift card?"],["상품권을 사용하시겠어요?","Would you like to use a gift card?"],["할인권 있으신가요?","Do you have a coupon?"],["할인 쿠폰 있으신가요?","Do you have any discount vouchers?"],["모바일 쿠폰 사용하시나요?","Are you using a mobile coupon?"],["상품권을 보여주시겠어요?","Could you show me your gift card?"],["상품권을 스캔하겠습니다.","Let me scan your gift card."],["바코드를 스캔해 주세요.","Please scan the barcode."],["상품권 번호를 입력하겠습니다.","I'll enter the gift card number."],["잔액을 확인하겠습니다.","Let me check the balance."],["상품권 적용이 완료되었습니다.","Your gift card has been applied."],["쿠폰을 스캔하겠습니다.","Let me scan your coupon."],["주문에 할인을 적용하겠습니다.","I'll apply the discount to your order."],["할인이 적용되었습니다.","The discount has been applied."],["이 쿠폰은 상품 한 개에 사용할 수 있습니다.","This coupon is valid for one item."],["이 쿠폰은 유효기간이 지났습니다.","This coupon has expired."],["다른 할인과 중복 적용할 수 없습니다.","This coupon cannot be combined with other offers."],["죄송하지만 쿠폰이 작동하지 않네요.","I'm sorry, but this coupon isn't working."],["이 쿠폰은 유효하지 않은 것 같습니다.","It looks like this coupon is invalid."],["이 할인은 특정 상품에만 적용됩니다.","This offer is only valid for certain items."],["이 쿠폰은 현재 주문에 적용되지 않습니다.","This coupon is not applicable to your order."],["유효기간을 확인해 주시겠어요?","Could you check the expiration date?"],["다시 스캔해 보겠습니다.","Let me try scanning it again."],["상품권에 5,000원이 남았습니다.","You have 5,000 won left on your gift card."],["남은 잔액은 3,000원입니다.","Your remaining balance is 3,000 won."],["나머지 금액을 결제하셔야 합니다.","You'll need to pay the remaining balance."],["나머지는 카드로 결제하셔도 됩니다.","You can pay the rest by card."]]},{"n":"9. 음식 전달하기","p":[["주문하신 음식은 곧 준비됩니다.","Your order will be ready shortly."],["주문하신 음식 나왔습니다.","Here's your order."],["25번 고객님!","Order number 25!"],["여기 있습니다.","Here you go."],["맛있게 드세요!","Enjoy your meal!"],["좋은 하루 보내세요!","Have a great day!"]]},{"n":"10. 주문 지연 안내하기","p":[["기다리게 해서 죄송합니다.","Sorry for the wait."],["주문하신 음식이 아직 준비 중입니다.","Your order is still being prepared."],["몇 분 안에 준비될 거예요.","It'll be ready in a few minutes."],["기다려 주셔서 감사합니다.","Thank you for your patience."],["지금 조금 바쁜 상황입니다.","We're a little busy right now."]]},{"n":"11. 고객 불만 응대하기","p":[["죄송합니다.","I'm sorry about that."],["확인해 드리겠습니다.","Let me check that for you."],["바로 해결해 드리겠습니다.","I'll get that fixed for you."],["영수증을 보여주시겠어요?","Would you mind showing me your receipt?"],["새것으로 가져다드릴게요.","Let me get you a new one."],["알려주셔서 감사합니다.","Thank you for letting us know."]]},{"n":"12. 환불 및 교환 처리하기","p":[["무엇을 도와드릴까요?","How can I help you?"],["환불을 원하시나요?","Would you like a refund?"],["이것을 반품하시겠어요?","Would you like to return this?"],["어떤 문제가 있는지 말씀해 주시겠어요?","Could you tell me what the problem is?"],["영수증을 보여주시겠어요?","May I see your receipt?"],["언제 구매하셨나요?","When did you purchase this?"],["환불 처리해 드리겠습니다.","Let me process your refund."],["제가 처리해 드리겠습니다.","I'll take care of that for you."],["환불 처리가 완료되었습니다.","Your refund has been processed."],["결제하셨던 수단으로 금액이 반환됩니다.","The money will be returned to your original payment method."],["영업일 기준 며칠 걸릴 수 있습니다.","It may take a few business days."],["환불 영수증입니다.","Here's your refund receipt."],["다른 상품으로 교환하시겠어요?","Would you like to exchange it for another one?"],["동일한 상품으로 드릴까요?","Would you like the same item?"],["대신 어떤 상품을 원하시나요?","What would you like instead?"],["교환해 드릴 상품을 가져오겠습니다.","Let me get you a replacement."],["새 상품으로 교환해 드리겠습니다.","I'll exchange it for a new one."],["해당 상품을 교체해 드릴 수 있습니다.","We can replace that for you."],["죄송하지만 환불이 어렵습니다.","I'm afraid we can't offer a refund."],["이 상품은 환불 대상이 아닙니다.","This item is not eligible for a refund."],["저희 환불 규정상 어렵습니다.","Our refund policy doesn't allow that."],["죄송하지만 이 상품은 교환이 어렵습니다.","I'm sorry, but we can't exchange this item."],["저희 규정을 설명해 드리겠습니다.","Let me explain our policy."],["기다려 주셔서 감사합니다.","Thank you for your patience."],["불편을 드려 죄송합니다.","Sorry for the inconvenience."],["더 도와드릴 일이 있을까요?","Is there anything else I can help you with?"],["이해해 주셔서 감사합니다.","Thank you for understanding."]]},{"n":"13. 매장 이용 안내하기","p":[["화장실은 저쪽에 있습니다.","The restroom is over there."],["카운터에서 음식을 받아 가시면 됩니다.","You can pick up your order at the counter."],["픽업 구역에서 기다려 주세요.","Please wait by the pickup area."],["무인 주문기는 저쪽에 있습니다.","The self-service kiosk is over there."],["저쪽에서 음료를 리필하실 수 있습니다.","You can refill your drink over there."]]}]},{"g":"만능 패턴·추가 연습","sets":[{"n":"만능 패턴 15개 (기본형)","p":[["~을 찾고 있어요.","I'm looking for ~."],["~에 관심 있어요.","I'm interested in ~."],["~에 익숙해요.","I'm used to ~."],["~할까 생각 중이에요.","I'm thinking of ~ing."],["차라리 ~하겠어요.","I'd rather ~."],["~하고 싶어요.","I feel like ~ing."],["~에 달려 있어요.","It depends on ~."],["~인지 잘 모르겠어요.","I'm not sure if ~."],["제가 ~해도 괜찮을까요?","Do you mind if I ~?"],["~해주시겠어요?","Would you mind ~ing?"],["우리 ~하는 게 어때요?","Why don't we ~?"],["~하는 건 어때요?","How about ~ing?"],["사실은 ~.","The thing is ~."],["알고 보니 ~.","It turns out ~."],["제가 알기로는 ~.","As far as I know, ~."]]},{"n":"만능 패턴 15개 (예문)","p":[["저는 새 직장을 찾고 있어요.","I'm looking for a new job."],["저는 사진 촬영에 관심이 있어요.","I'm interested in photography."],["저는 늦게까지 일하는 데 익숙해요.","I'm used to working late."],["여행을 갈까 생각 중이에요.","I'm thinking of traveling."],["차라리 집에 있을래요.","I'd rather stay home."],["피자가 먹고 싶어요.","I feel like eating pizza."],["날씨에 달려 있어요.","It depends on the weather."],["갈 수 있을지 잘 모르겠어요.","I'm not sure if I can go."],["여기 앉아도 괜찮을까요?","Do you mind if I sit here?"],["창문 좀 열어 주시겠어요?","Would you mind opening the window?"],["우리 점심 먹는 게 어때요?","Why don't we grab lunch?"],["쇼핑하러 가는 건 어때요?","How about going shopping?"],["사실은, 제가 너무 바빠요.","The thing is, I'm really busy."],["알고 보니 그가 맞았어요.","It turns out he was right."],["제가 알기로는 거기 문 닫았어요.","As far as I know, it's closed."]]},{"n":"이야기 연결 표현","p":[["먼저","First"],["그다음에","Then"],["그 후에","After that"],["결국","Eventually"],["결국에는","In the end"],["다행히","Luckily"],["안타깝게도","Unfortunately"]]},{"n":"맥도날드 손님 역할 표현","p":[["빅맥 세트 하나 주세요.","I'd like a Big Mac meal, please."],["콜라로 주세요.","I'll have a Coke."],["감자튀김은 라지로 바꿔 주세요.","Can I upgrade the fries to a large?"],["양파는 빼 주세요.","No onions, please."],["케첩 좀 더 주실 수 있나요?","Could I get some more ketchup?"],["여기서 먹을 거예요.","For here, please."],["포장해 주세요.","To go, please."],["카드로 계산할게요.","I'll pay by card."],["영수증 주세요.","Can I have the receipt, please?"],["이 쿠폰 쓸 수 있나요?","Can I use this coupon?"],["제 주문이 아직 안 나왔어요.","My order hasn't come out yet."],["이건 제가 주문한 게 아니에요.","This isn't what I ordered."]]},{"n":"직원 핵심 동사 10개","p":[["환불 처리해 드릴게요.","I'll process your refund."],["결제 금액을 환불해 드릴게요.","I'll refund the payment."],["다른 상품으로 교환해 드릴게요.","I'll exchange it for another item."],["새 상품으로 바꿔 드릴게요.","I'll replace it with a new one."],["바코드를 스캔할게요.","I'll scan the barcode."],["쿠폰을 적용해 드릴게요.","I'll apply the coupon."],["상품권을 사용 처리해 드릴게요.","I'll redeem the gift card."],["번호를 입력해 주세요.","Please enter the number."],["주문 내역을 확인해 볼게요.","Let me check your order."],["카드로 결제할게요.","I'll charge it to your card."]]},{"n":"가격·숫자 읽기 20개","p":[["6,500원","six thousand five hundred won"],["8,200원","eight thousand two hundred won"],["12,300원","twelve thousand three hundred won"],["17,500원","seventeen thousand five hundred won"],["19,900원","nineteen thousand nine hundred won"],["28,900원","twenty-eight thousand nine hundred won"],["32,600원","thirty-two thousand six hundred won"],["52,000원","fifty-two thousand won"],["103,500원","one hundred three thousand five hundred won"],["4,500원","four thousand five hundred won"],["7,900원","seven thousand nine hundred won"],["9,800원","nine thousand eight hundred won"],["11,000원","eleven thousand won"],["15,400원","fifteen thousand four hundred won"],["21,700원","twenty-one thousand seven hundred won"],["36,800원","thirty-six thousand eight hundred won"],["45,000원","forty-five thousand won"],["74,500원","seventy-four thousand five hundred won"],["99,000원","ninety-nine thousand won"],["150,000원","one hundred fifty thousand won"]]}]}];
+  var PH="a56671986e38f27fe10b49cba42435478fd670bfb70d24c523253cf9d5cece6b";
+  var cur=[],idx=0,revealed=false,runId=0,sel={},curG=0,lastList=[];
+  var noTts=!("speechSynthesis" in window)||typeof SpeechSynthesisUtterance==="undefined";
+
+  function show(id){["gate","setup","card","done"].forEach(function(s){$(s).classList.toggle("hide",s!==id)});}
+  function note(m){var n=$("ttsnote");n.textContent=m;n.classList.toggle("hide",!m);}
+  function stop(){runId++;try{if(!noTts)speechSynthesis.cancel();}catch(e){}}
+  function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+  function speak(t,done){
+    var fin=false;function end(){if(fin)return;fin=true;if(done)done();}
+    if(noTts){note("이 화면에서는 음성을 지원하지 않아요. Safari나 Chrome에서 열어 주세요.");setTimeout(end,1200);return;}
+    try{
+      if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();}
+      if(speechSynthesis.paused){speechSynthesis.resume();}
+      var u=new SpeechSynthesisUtterance(t.replace(/~/g," "));u.lang="en-US";u.rate=$("slow").checked?0.7:0.9;u.volume=1;
+      u.onstart=function(){note("");};
+      u.onend=end;
+      u.onerror=function(){note("음성 재생이 막혔어요. 🔊 버튼을 눌러 보거나 Safari나 Chrome에서 열어 보세요.");end();};
+      setTimeout(end,Math.max(4000,t.length*200));
+      speechSynthesis.speak(u);
+    }catch(e){note("음성 재생에 실패했어요. Safari나 Chrome에서 열어 주세요.");end();}
+  }
+
+  function setDots(n){Array.prototype.forEach.call($("dots").children,function(d,i){d.classList.toggle("on",i<n);});}
+
+  function render(){
+    stop();revealed=false;note("");
+    var p=cur[idx];
+    $("prog").textContent=(idx+1)+" / "+cur.length;
+    $("fill").style.width=(idx/cur.length*100)+"%";
+    $("ko").textContent=p[0];
+    $("en").textContent=p[1];
+    $("pre").classList.remove("hide");$("ans").classList.add("hide");
+    setDots(0);$("rmsg").textContent="버튼을 누르면 3번 듣고 따라 읽어요.";$("r3").disabled=false;
+    $("prev").disabled=idx===0;
+  }
+
+  function reveal(){
+    revealed=true;
+    $("pre").classList.add("hide");$("ans").classList.remove("hide");
+    speak(cur[idx][1]);
+  }
+
+  function readThree(){
+    var my=++runId,n=0,t=cur[idx][1];
+    var words=t.split(/\s+/).length,pause=Math.max(2800,words*650);
+    setDots(0);$("r3").disabled=true;
+    function round(){
+      if(my!==runId)return;
+      $("rmsg").textContent=(n+1)+"번째 · 잘 들어 보세요 🔊";
+      speak(t,function(){
+        if(my!==runId)return;
+        $("rmsg").textContent=(n+1)+"번째 · 소리 내어 따라 읽어 보세요 🎤";
+        setTimeout(function(){
+          if(my!==runId)return;
+          n++;setDots(n);
+          if(n<3){round();}
+          else{$("rmsg").textContent="잘했어요! 3번 읽기 완료 👏";$("r3").disabled=false;}
+        },pause);
+      });
+    }
+    round();
+  }
+
+  function go(d){
+    var ni=idx+d;
+    if(ni<0)return;
+    if(ni>=cur.length){stop();$("donemsg").textContent=cur.length+"문장 연습을 마쳤어요!";show("done");return;}
+    idx=ni;render();
+  }
+
+  function parseCustom(t){
+    var out=[];
+    t.split(/\r?\n/).forEach(function(l){
+      var i=l.indexOf("=");if(i<1)return;
+      var ko=l.slice(0,i).trim(),en=l.slice(i+1).trim();
+      if(ko&&en)out.push([ko,en]);
+    });
+    return out;
+  }
+
+  function chosen(){var o=[];GROUPS.forEach(function(g,gi){g.sets.forEach(function(s,si){if(sel[gi+"-"+si])o=o.concat(s.p);});});return o;}
+  function drawSets(){
+    var t=$("tabs");t.innerHTML="";
+    GROUPS.forEach(function(g,gi){
+      var x=document.createElement("button");x.className="tab"+(gi===curG?" on":"");x.textContent=g.g;
+      x.onclick=function(){curG=gi;drawSets();};t.appendChild(x);
+    });
+    var b=$("sets");b.innerHTML="";
+    GROUPS[curG].sets.forEach(function(s,si){
+      var k=curG+"-"+si;
+      var x=document.createElement("button");x.className="set"+(sel[k]?" on":"");
+      x.textContent=s.n+" ("+s.p.length+"문장)";
+      x.onclick=function(){sel[k]=!sel[k];drawSets();};
+      b.appendChild(x);
+    });
+    $("selinfo").textContent="선택한 문장: 총 "+chosen().length+"개";
+  }
+
+  function begin(list){
+    lastList=list;
+    cur=$("shuf").checked?shuffle(list):list.slice();
+    idx=0;show("card");render();
+  }
+
+  $("start").onclick=function(){
+    var l=$("cust").open?parseCustom($("list").value):chosen();
+    if(!l.length){alert($("cust").open?"문장을 입력해 주세요. (형식: 한국어 = 영어)":"연습할 주제를 선택해 주세요.");return;}
+    if($("cust").open){try{localStorage.setItem("speak-custom",$("list").value);}catch(e){}}
+    begin(l);
+  };
+  $("reveal").onclick=reveal;
+  $("r3").onclick=readThree;
+  $("again").onclick=function(){runId++;speak(cur[idx][1]);};
+  $("next").onclick=function(){go(1);};
+  $("prev").onclick=function(){go(-1);};
+  $("clr").onclick=function(){sel={};drawSets();};
+  $("quit").onclick=function(){stop();sel={};drawSets();show("setup");};
+  $("again2").onclick=function(){begin(lastList);};
+  $("home").onclick=function(){stop();sel={};drawSets();show("setup");};
+
+  try{var sv=localStorage.getItem("speak-custom");if(sv)$("list").value=sv;}catch(e){}
+  drawSets();
+
+  function sha(s){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)).then(function(h){return Array.prototype.map.call(new Uint8Array(h),function(x){return("0"+x.toString(16)).slice(-2)}).join("");});}
+  function unlock(){$("gate").classList.add("hide");show("setup");}
+  function tryPw(){
+    if(!window.crypto||!crypto.subtle){$("pwmsg").textContent="이 브라우저에서는 사용할 수 없어요. Chrome이나 Safari로 열어 주세요.";return;}
+    sha($("pw").value.trim()).then(function(h){
+      if(h===PH){try{localStorage.setItem("wordquiz-ok",PH);}catch(e){}unlock();}
+      else{$("pwmsg").textContent="비밀번호가 맞지 않아요.";}
+    });
+  }
+  $("pwgo").onclick=tryPw;$("pw").onkeydown=function(e){if(e.key==="Enter")tryPw();};
+  try{if(localStorage.getItem("wordquiz-ok")===PH)unlock();}catch(e){}
+})();
+</script>
+</body>
+</html>
