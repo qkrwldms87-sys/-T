@@ -3,7 +3,7 @@
  "short_name": "회화연습",
  "id": "./speaking.html",
  "start_url": "./speaking.html",
- "scope": "./",
+ "scope": "./speaking.html",
  "display": "standalone",
  "orientation": "portrait",
  "lang": "ko",

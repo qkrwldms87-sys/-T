@@ -3,7 +3,7 @@
  "short_name": "단어 퀴즈",
  "id": "./index.html",
  "start_url": "./index.html",
- "scope": "./",
+ "scope": "./index.html",
  "display": "standalone",
  "orientation": "portrait",
  "lang": "ko",
