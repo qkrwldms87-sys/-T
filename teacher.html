@@ -85,7 +85,7 @@ details.tp .chips{padding:0 12px 12px}
 <div id="app" class="hide">
   <div class="top">
     <h1>선생님 화면 <span class="muted" id="tname" style="font-size:15px;font-weight:400"></span></h1>
-    <div class="r"><a class="ghost" href="speaking.html" style="text-decoration:none;border-radius:10px">학생 앱 열기</a><button class="ghost" id="logout">로그아웃</button></div>
+    <div class="r"><a class="ghost hide" id="adminlink" href="admin.html" style="text-decoration:none;border-radius:10px">관리자</a><a class="ghost" id="stulink" href="speaking.html" style="text-decoration:none;border-radius:10px">학생 앱 열기</a><button class="ghost" id="logout">로그아웃</button></div>
   </div>
   <div class="tabs" id="tabs">
     <button class="tab on" data-p="stu">학생</button>
@@ -95,6 +95,17 @@ details.tp .chips{padding:0 12px 12px}
   </div>
 
   <!-- 학생 -->
+  <div id="expired" class="card hide" style="border-color:var(--no)"><b style="color:var(--no)">이용 기간이 끝났어요.</b> <span id="expmsg"></span> 학생 추가·숙제 내기가 멈췄고, 학생 앱에서는 연습할 수 없어요. 기록은 그대로 남아 있으니 연장하면 이어서 쓸 수 있어요.</div>
+  <section id="tinfo" class="card">
+    <div class="row">
+      <span class="muted" style="font-size:13px">학생용 링크</span><b id="slink" style="word-break:break-all;font-size:14px"></b><button class="ghost sm" id="slinkcopy">📋 복사</button>
+      <span class="sp"></span><span id="tperiod"></span>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <span class="muted" style="font-size:13px">학생 앱 제목</span><input id="ttitle" class="inp" style="flex:1;min-width:180px;padding:7px 10px" maxlength="40" placeholder="예: 지은샘과 함께하는 회화연습"><button class="ghost sm" id="ttitlesave">저장</button><span class="msg" id="ttitlemsg" style="margin:0"></span>
+    </div>
+  </section>
+
   <section id="p-stu" class="card">
     <div class="row" style="margin-bottom:10px"><h2 style="margin:0">학생</h2><span class="sp"></span><button class="ghost" id="reload">새로고침</button><button class="primary" id="addopen">+ 학생 추가</button></div>
     <div id="addbox" class="box hide">
@@ -238,12 +249,34 @@ details.tp .chips{padding:0 12px 12px}
       $("pw").value="";boot(r.data.user);
     },function(){$("login").disabled=false;msg("gmsg","인터넷 연결을 확인해 주세요.","bad");});
   }
+  function today(){return dkey(new Date());}
+  function active(){return !!ME&&(ME.is_admin||!ME.active_until||ME.active_until>=today());}
+  function base(){return location.href.replace(/[^\/]*([?#].*)?$/,"");}
+  function stuLink(){return base()+"speaking.html"+(ME&&ME.code?"?t="+ME.code:"");}
+  function shortId(s){var l=s.login_id||"";return ME&&ME.code&&l.indexOf(ME.code+".")===0?l.slice(ME.code.length+1):l;}
+  function drawInfo(){
+    $("adminlink").classList.toggle("hide",!ME.is_admin);
+    $("stulink").href=stuLink();$("slink").textContent=stuLink();
+    $("ttitle").value=ME.app_title||"";
+    var tp=$("tperiod");tp.innerHTML="";
+    if(ME.is_admin||!ME.active_until)tp.appendChild(el("span",{cls:"pill ok",text:"이용 기간: 무제한"}));
+    else{var n=Math.round((new Date(ME.active_until+"T12:00:00")-new Date(today()+"T12:00:00"))/864e5);
+      tp.appendChild(el("span",{cls:"pill "+(n<0?"no":n<=7?"warn":"ok"),text:"이용 기간: "+ME.active_until.slice(2).replace(/-/g,".")+(n<0?" (만료)":n===0?"까지 (오늘 만료)":"까지 · "+n+"일 남음")}));}
+    $("expired").classList.toggle("hide",active());
+    $("expmsg").textContent=ME.active_until?"("+ME.active_until+"까지)":"";
+  }
+  $("slinkcopy").onclick=function(){copy(stuLink(),$("slinkcopy"));};
+  $("ttitlesave").onclick=function(){
+    var t=$("ttitle").value.trim();
+    sb.rpc("teacher_set_title",{t:t}).then(function(r){chk(r);ME.app_title=t||null;msg("ttitlemsg","저장했어요 ✓","good");})
+      .catch(function(e){msg("ttitlemsg",/function|schema cache/i.test(errText(e))?"4_multi_teacher.sql을 먼저 실행해 주세요.":errText(e),"bad");});
+  };
   function boot(user){
     msg("gmsg","불러오는 중…");
     sb.from("profiles").select("*").eq("id",user.id).maybeSingle().then(function(r){
       var p=chk(r);
       if(!p||p.role!=="teacher"){sb.auth.signOut();throw new Error("선생님 계정이 아니에요. 설치 안내서의 '선생님 계정 지정' 단계를 확인해 주세요.");}
-      ME=p;$("tname").textContent=p.name?"· "+p.name:"";
+      ME=p;$("tname").textContent=p.name?"· "+p.name:"";drawInfo();
       return fetchAll(function(a,b){return sb.from("sentences").select("id,grp,sec,topic,sub,ko,en,story").order("id").range(a,b);});
     }).then(function(rows){
       buildTree(rows);
@@ -294,7 +327,7 @@ details.tp .chips{padding:0 12px 12px}
       var st=streak(s.days),rate=s.blank_tot?Math.round(s.blank_ok/s.blank_tot*100):null;
       var rp=rate===null?el("span",{cls:"muted",text:"–"}):el("span",{cls:"pill "+(rate>=80?"ok":rate>=60?"warn":"no"),text:rate+"% ("+s.blank_ok+"/"+s.blank_tot+")"});
       var tr=el("tr",{cls:"click"+(curDetail&&curDetail.id===s.id?" sel":"")},[
-        el("td",null,[el("b",{text:s.name||"(이름 없음)"})," ",el("span",{cls:"muted",text:s.login_id||""})]),
+        el("td",null,[el("b",{text:s.name||"(이름 없음)"})," ",el("span",{cls:"muted",text:shortId(s)})]),
         el("td",{cls:"num",text:st?"🔥 "+st+"일":"–"}),
         el("td",{cls:"num",text:ago(s.last_at)}),
         el("td",{cls:"num",text:String(s.week_n||0)}),
@@ -313,23 +346,24 @@ details.tp .chips{padding:0 12px 12px}
   $("addgo").onclick=function(){
     var name=$("nname").value.trim(),id=$("nid").value.trim().toLowerCase(),pw=$("npw").value;
     if(!name){msg("addmsg","이름을 입력해 주세요.","bad");return;}
-    if(!/^[a-z0-9][a-z0-9_.-]{2,19}$/.test(id)){msg("addmsg","아이디는 영어 소문자·숫자로 3~20자로 만들어 주세요.","bad");return;}
+    if(!/^[a-z0-9][a-z0-9_-]{2,19}$/.test(id)){msg("addmsg","아이디는 영어 소문자·숫자로 3~20자로 만들어 주세요. (점(.)은 쓸 수 없어요)","bad");return;}
+    if(!active()){msg("addmsg","이용 기간이 끝나서 학생을 추가할 수 없어요.","bad");return;}
+    var full=ME.code?ME.code+"."+id:id;
     if(pw.length<6){msg("addmsg","비밀번호는 6자 이상이어야 해요.","bad");return;}
     if(!CFG.ID_EMAIL||CFG.ID_EMAIL.indexOf("{id}")<0||/선생님메일/.test(CFG.ID_EMAIL)){msg("addmsg","config.js의 ID_EMAIL을 먼저 설정해 주세요.","bad");return;}
     $("addgo").disabled=true;$("credbox").classList.add("hide");msg("addmsg","만드는 중…");
     var tmp=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:"speak-signup-tmp"}});
-    tmp.auth.signUp({email:idEmail(id),password:pw}).then(function(r){
+    tmp.auth.signUp({email:idEmail(full),password:pw}).then(function(r){
       if(r.error){if(/already|registered|exists/i.test(r.error.message))throw new Error("이미 있는 아이디예요. 다른 아이디로 만들어 주세요.");throw r.error;}
       var u=r.data&&r.data.user;
       if(!u||(u.identities&&u.identities.length===0))throw new Error("이미 있는 아이디예요. 다른 아이디로 만들어 주세요.");
       if(!r.data.session)throw new Error("계정은 만들어졌지만 이메일 확인이 켜져 있어서 학생이 로그인할 수 없어요. 설치 안내서대로 'Confirm email'을 끈 뒤, 이 학생은 Supabase에서 지우고 다시 만들어 주세요.");
       try{tmp.auth.signOut();}catch(e){}
-      return sb.from("profiles").insert({id:u.id,role:"student",teacher_id:ME.id,login_id:id,name:name});
+      return sb.from("profiles").insert({id:u.id,role:"student",teacher_id:ME.id,login_id:full,name:name});
     }).then(function(r){
       chk(r);
       $("addgo").disabled=false;msg("addmsg","만들었어요!","good");
-      var url=location.href.replace(/teacher\.html.*$/,"speaking.html");
-      $("cred").textContent="회화연습 앱\n주소: "+url+"\n아이디: "+id+"\n비밀번호: "+pw;
+      $("cred").textContent=(ME.app_title||"회화연습 앱")+"\n주소: "+stuLink()+"\n아이디: "+id+"\n비밀번호: "+pw+"\n(꼭 위 주소로 들어가서 로그인해 주세요)";
       $("credbox").classList.remove("hide");
       $("nname").value="";$("nid").value="";genPw();loadStudents();
     }).catch(function(e){$("addgo").disabled=false;msg("addmsg",errText(e),"bad");});
@@ -338,7 +372,7 @@ details.tp .chips{padding:0 12px 12px}
 
   function openDetail(s){
     curDetail=s;$("p-detail").classList.remove("hide");drawStudents();
-    $("dname").textContent=(s.name||"(이름 없음)")+" · "+(s.login_id||"");msg("dmsg","");
+    $("dname").textContent=(s.name||"(이름 없음)")+" · "+shortId(s);msg("dmsg","");
     $("dsess").innerHTML='<p class="hint">불러오는 중…</p>';$("dnotes").innerHTML="";
     Promise.all([
       sb.from("sessions").select("created_at,mode,n,ok,tot,label").eq("user_id",s.id).order("created_at",{ascending:false}).range(0,29),
@@ -367,7 +401,7 @@ details.tp .chips{padding:0 12px 12px}
   $("dclose").onclick=function(){curDetail=null;$("p-detail").classList.add("hide");drawStudents();};
   $("drename").onclick=function(){
     var s=curDetail;if(!s)return;var n=prompt("새 이름",s.name||"");if(n===null)return;n=n.trim().slice(0,20);if(!n)return;
-    sb.from("profiles").update({name:n}).eq("id",s.id).then(function(r){chk(r);s.name=n;$("dname").textContent=n+" · "+(s.login_id||"");msg("dmsg","이름을 바꿨어요.","good");loadStudents();}).catch(function(e){msg("dmsg",errText(e),"bad");});
+    sb.from("profiles").update({name:n}).eq("id",s.id).then(function(r){chk(r);s.name=n;$("dname").textContent=n+" · "+shortId(s);msg("dmsg","이름을 바꿨어요.","good");loadStudents();}).catch(function(e){msg("dmsg",errText(e),"bad");});
   };
   $("dpw").onclick=function(){
     var s=curDetail;if(!s)return;var p=prompt(s.name+" 학생의 새 비밀번호 (6자 이상)","");if(p===null)return;
@@ -466,6 +500,7 @@ details.tp .chips{padding:0 12px 12px}
     var ids=Object.keys(aSel).map(Number).sort(function(a,b){return a-b;});
     var title=$("atitle").value.trim();
     if(!title){msg("amsg","제목을 입력해 주세요.","bad");return;}
+    if(!active()){msg("amsg","이용 기간이 끝나서 숙제를 낼 수 없어요.","bad");return;}
     if(!ids.length){msg("amsg","범위를 골라 주세요.","bad");return;}
     var row={teacher_id:ME.id,title:title,mode:$("amode").value,sentence_ids:ids,due_date:$("adue").value||null,student_ids:null};
     if($("atarget").value==="pick"){

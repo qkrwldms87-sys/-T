@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>회화연습 · 관리자</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F7EFE7;--card:#FFFDFA;--ink:#3A2A26;--sub:#7E675E;--line:#E6D8CC;--line2:#D2BFB1;--pri:#BC5B46;--prit:#FFFFFF;--hl:#FFD84D;--ok:#1F8A5B;--no:#B02A47;--warn:#B7791F}
+@media (prefers-color-scheme:dark){:root{--bg:#1C1513;--card:#271D1A;--ink:#F1E6DE;--sub:#B79F94;--line:#41312C;--line2:#6A5249;--pri:#DB8873;--prit:#2A1410;--hl:#E5B800;--ok:#5FD39B;--no:#F27A93;--warn:#E7B35A}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.5;word-break:keep-all}
+main{max-width:980px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:21px;margin:0}
+h2{font-size:17px;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:12px}
+.hint{color:var(--sub);font-size:13px;margin:6px 0}
+.hide{display:none!important}
+button,select,input,textarea{font:inherit}
+button{cursor:pointer;border:0;border-radius:10px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.primary{padding:11px 18px;background:var(--pri);color:var(--prit);font-weight:700;font-size:15px}
+.ghost{background:transparent;border:1px solid var(--line2);color:var(--ink);padding:8px 12px;font-size:14px}
+.danger{background:transparent;border:1px solid var(--no);color:var(--no);padding:8px 12px;font-size:14px}
+.sm{padding:5px 9px;font-size:13px}
+.inp{width:100%;padding:10px 12px;font-size:15px;border:1px solid var(--line2);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea.inp{min-height:60px;resize:vertical}
+label.f{display:block;font-size:13px;color:var(--sub);margin:0 0 4px}
+.grid{display:grid;gap:10px}
+.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:2fr 1fr 1fr 1fr}
+@media (max-width:700px){.g3,.g4{grid-template-columns:1fr}}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.top .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;scrollbar-width:none}
+.tab{flex:0 0 auto;white-space:nowrap;padding:9px 16px;background:transparent;border:1px solid var(--line2);color:var(--ink);font-size:15px;border-radius:999px}
+.tab.on{background:var(--ink);color:var(--bg);font-weight:700}
+.badge{display:inline-block;background:var(--no);color:#fff;border-radius:10px;padding:0 7px;font-size:12px;font-weight:700;margin-left:6px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-weight:500;color:var(--sub);font-size:12px;padding:6px 8px;border-bottom:1px solid var(--line2);white-space:nowrap}
+.tbl td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr.click{cursor:pointer}.tbl tr.click:hover td{background:var(--bg)}
+.tbl tr.sel td{background:var(--bg)}
+.num{text-align:right;white-space:nowrap}
+.muted{color:var(--sub)}
+.pill{display:inline-block;padding:1px 8px;border-radius:9px;font-size:12px;border:1px solid var(--line2);color:var(--sub);white-space:nowrap}
+.pill.ok{border-color:var(--ok);color:var(--ok)}.pill.no{border-color:var(--no);color:var(--no)}.pill.warn{border-color:var(--warn);color:var(--warn)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.box{border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0;background:var(--bg)}
+.ko{font-weight:700}.en{color:var(--sub);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:6px 10px;font-size:13px;background:var(--card);border:1px solid var(--line2);color:var(--ink);border-radius:999px}
+.chip.on{background:var(--hl);border-color:var(--hl);color:#14213D;font-weight:700}
+.chip.part{border-color:var(--hl);border-width:2px}
+details.tp{border:1px solid var(--line);border-radius:10px;background:var(--card);margin-bottom:6px}
+details.tp>summary{padding:9px 12px;cursor:pointer;font-size:14px;display:flex;justify-content:space-between;gap:8px}
+details.tp .chips{padding:0 12px 12px}
+.sec{font-size:13px;font-weight:700;color:var(--sub);margin:12px 0 6px}
+.rec{border-top:1px solid var(--line);padding:12px 0}
+.rec:first-child{border-top:0}
+.rec audio{width:100%;max-width:360px;height:36px}
+.new{color:var(--no);font-weight:700;font-size:12px}
+.msg{font-size:14px;margin:8px 0;min-height:1.2em}
+.msg.bad{color:var(--no)}.msg.good{color:var(--ok)}
+.cred{font-family:ui-monospace,Menlo,monospace;background:var(--card);border:1px dashed var(--line2);border-radius:10px;padding:10px 12px;white-space:pre-line;font-size:14px}
+.empty{color:var(--sub);text-align:center;padding:24px 0;font-size:14px}
+.wrapx{overflow-x:auto}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+</head>
+<body>
+<main>
+<section id="gate" class="card" style="max-width:420px;margin:40px auto">
+  <h1 style="margin-bottom:14px">관리자</h1>
+  <input id="em" type="email" class="inp" placeholder="관리자 이메일" autocomplete="username" style="margin-bottom:8px">
+  <input id="pw" type="password" class="inp" placeholder="비밀번호" autocomplete="current-password" style="margin-bottom:10px">
+  <button class="primary" id="login" style="width:100%">로그인</button>
+  <p class="msg" id="gmsg"></p>
+</section>
+
+<div id="app" class="hide">
+  <div class="top">
+    <h1>관리자 · 선생님 계정</h1>
+    <div class="r"><a class="ghost" href="teacher.html" style="text-decoration:none;border-radius:10px">선생님 화면</a><button class="ghost" id="logout">로그아웃</button></div>
+  </div>
+
+  <section class="card">
+    <div class="row" style="margin-bottom:10px"><h2 style="margin:0">선생님</h2><span class="sp"></span><button class="ghost" id="reload">새로고침</button><button class="primary" id="addopen">+ 선생님 추가</button></div>
+    <div id="addbox" class="box hide">
+      <div class="grid g3">
+        <div><label class="f" for="tname">이름 (표시용)</label><input id="tname" class="inp" placeholder="예: 김민수 선생님" maxlength="20"></div>
+        <div><label class="f" for="temail">로그인 이메일</label><input id="temail" type="email" class="inp" placeholder="teacher@example.com" autocapitalize="off" spellcheck="false"></div>
+        <div><label class="f" for="tpw">비밀번호 (6자 이상)</label><div class="row" style="flex-wrap:nowrap"><input id="tpw" class="inp" maxlength="40"><button class="ghost sm" id="genpw" title="자동 만들기">🎲</button></div></div>
+        <div><label class="f" for="tcode">선생님 코드 (영어 소문자·숫자 2~12자)</label><input id="tcode" class="inp" placeholder="예: minsu" maxlength="12" autocapitalize="off" spellcheck="false"></div>
+        <div><label class="f" for="ttitle">학생 앱 제목</label><input id="ttitle" class="inp" placeholder="예: 민수쌤 회화교실" maxlength="40"></div>
+        <div><label class="f" for="tplan">이용 기간</label><select id="tplan" class="inp"><option value="14">체험 14일</option><option value="30" selected>1개월</option><option value="90">3개월</option><option value="365">1년</option><option value="">기간 없음 (무제한)</option></select></div>
+      </div>
+      <p class="hint">코드는 학생 로그인 링크와 학생 아이디에 들어가서, 학생을 만든 뒤에는 바꿀 수 없어요.</p>
+      <div class="row" style="margin-top:6px"><button class="primary" id="addgo">선생님 계정 만들기</button><span class="msg" id="addmsg"></span></div>
+      <div id="credbox" class="hide" style="margin-top:10px">
+        <p class="hint">아래 안내문을 선생님께 보내 주세요. 비밀번호는 다시 볼 수 없어요.</p>
+        <div class="cred" id="cred"></div>
+        <button class="ghost sm" id="credcopy" style="margin-top:6px">📋 복사</button>
+      </div>
+    </div>
+    <div class="wrapx"><table class="tbl" id="ttbl"></table></div>
+    <p class="msg" id="lmsg"></p>
+  </section>
+  <p class="hint">이용 기간이 끝나면 그 선생님은 학생 추가·숙제 내기를 할 수 없고, 학생 앱에는 "이용 기간이 끝났어요"가 떠요. 기록은 지워지지 않아서 연장하면 그대로 이어서 쓸 수 있어요.</p>
+</div>
+</main>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var CFG=window.APP_CONFIG||{},sb=null,ME=null,TS=[];
+  function el(tag,attrs,kids){
+    var e=document.createElement(tag);
+    if(attrs)Object.keys(attrs).forEach(function(k){if(k==="text")e.textContent=attrs[k];else if(k==="cls")e.className=attrs[k];else if(k.slice(0,2)==="on")e[k]=attrs[k];else e.setAttribute(k,attrs[k]);});
+    (kids||[]).forEach(function(c){if(c==null)return;e.appendChild(typeof c==="string"?document.createTextNode(c):c);});
+    return e;
+  }
+  function msg(id,t,kind){var m=$(id);m.textContent=t||"";m.className="msg"+(kind?" "+kind:"");}
+  function chk(r){if(r&&r.error)throw r.error;return r?r.data:null;}
+  function errText(e){return (e&&(e.message||e.error_description))||String(e);}
+  function pad(n){return ("0"+n).slice(-2);}
+  function dkey(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+  function today(){return dkey(new Date());}
+  function addDays(base,n){var d=new Date(base+"T12:00:00");d.setDate(d.getDate()+n);return dkey(d);}
+  function addMonth(base){var d=new Date(base+"T12:00:00"),day=d.getDate();d.setMonth(d.getMonth()+1);if(d.getDate()<day)d.setDate(0);return dkey(d);}
+  function dleft(u){return Math.round((new Date(u+"T12:00:00")-new Date(today()+"T12:00:00"))/864e5);}
+  function ago(t){if(!t)return "없음";var days=Math.round((new Date(today()+"T12:00:00")-new Date(dkey(new Date(t))+"T12:00:00"))/864e5);return days<=0?"오늘":days===1?"어제":days+"일 전";}
+  function copy(t,btn){var old=btn.textContent;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){btn.textContent="복사됨!";setTimeout(function(){btn.textContent=old;},1800);});}
+  function base(){return location.href.replace(/[^\/]*([?#].*)?$/,"");}
+
+  function initSb(){
+    if(sb)return true;
+    if(!window.supabase||!CFG.SUPABASE_URL||/여기에/.test(CFG.SUPABASE_URL+CFG.SUPABASE_ANON_KEY)){msg("gmsg","config.js 설정을 확인해 주세요.","bad");return false;}
+    sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:"speak-teacher-auth"}});
+    return true;
+  }
+  function login(){
+    if(!initSb())return;
+    var em=$("em").value.trim(),pw=$("pw").value;if(!em||!pw){msg("gmsg","이메일과 비밀번호를 입력해 주세요.","bad");return;}
+    $("login").disabled=true;msg("gmsg","로그인 중…");
+    sb.auth.signInWithPassword({email:em,password:pw}).then(function(r){
+      $("login").disabled=false;
+      if(r.error){msg("gmsg",/invalid/i.test(r.error.message)?"이메일이나 비밀번호가 맞지 않아요.":errText(r.error),"bad");return;}
+      $("pw").value="";boot(r.data.user);
+    },function(){$("login").disabled=false;msg("gmsg","인터넷 연결을 확인해 주세요.","bad");});
+  }
+  function boot(user){
+    msg("gmsg","불러오는 중…");
+    sb.from("profiles").select("*").eq("id",user.id).maybeSingle().then(function(r){
+      var p=chk(r);if(!p||!p.is_admin)throw new Error("관리자 계정이 아니에요.");
+      ME=p;$("gate").classList.add("hide");$("app").classList.remove("hide");msg("gmsg","");load();
+    }).catch(function(e){$("gate").classList.remove("hide");$("app").classList.add("hide");msg("gmsg",errText(e),"bad");});
+  }
+  $("login").onclick=login;$("pw").onkeydown=function(e){if(e.key==="Enter")login();};
+  $("em").onkeydown=function(e){if(e.key==="Enter")$("pw").focus();};
+  $("logout").onclick=function(){sb.auth.signOut().then(function(){location.reload();},function(){location.reload();});};
+  $("reload").onclick=function(){load();};
+
+  function load(){
+    sb.rpc("admin_list_teachers").then(function(r){TS=chk(r)||[];draw();}).catch(function(e){msg("lmsg","불러오지 못했어요: "+errText(e),"bad");});
+  }
+  function period(t){
+    if(t.is_admin)return el("span",{cls:"pill ok",text:"관리자 · 무제한"});
+    if(!t.active_until)return el("span",{cls:"pill ok",text:"무제한"});
+    var n=dleft(t.active_until),d=t.active_until.slice(2).replace(/-/g,".");
+    if(n<0)return el("span",{cls:"pill no",text:"만료 ("+d+")"});
+    return el("span",{cls:"pill "+(n<=7?"warn":"ok"),text:d+"까지 · "+(n===0?"오늘 만료":n+"일 남음")});
+  }
+  function setUntil(t,v,label){
+    msg("lmsg","저장하는 중…");
+    sb.from("profiles").update({active_until:v}).eq("id",t.id).then(function(r){chk(r);msg("lmsg",(t.name||t.email)+" · "+label,"good");load();}).catch(function(e){msg("lmsg",errText(e),"bad");});
+  }
+  function draw(){
+    var tb=$("ttbl");tb.innerHTML="";
+    tb.appendChild(el("tr",null,["선생님","코드 · 학생 링크","학생","최근 학습","이용 기간",""].map(function(h,i){return el("th",{cls:i===2||i===3?"num":"",text:h});})));
+    TS.forEach(function(t){
+      var link=t.code?base()+"speaking.html?t="+t.code:"";
+      var lk=el("button",{cls:"ghost sm",text:"📋 링크"});lk.onclick=function(){copy(link,lk);};
+      var acts=el("div",{cls:"row",style:"justify-content:flex-end"});
+      if(!t.is_admin){
+        var m1=el("button",{cls:"ghost sm",text:"+1개월"});
+        m1.onclick=function(){var from=t.active_until&&t.active_until>=today()?t.active_until:today();setUntil(t,addMonth(from),"이용 기간을 1개월 연장했어요.");};
+        var dt=el("button",{cls:"ghost sm",text:"날짜 지정"});
+        dt.onclick=function(){var v=prompt("이용 만료일 (예: 2027-03-31)\n비워 두면 무제한이에요.",t.active_until||"");if(v===null)return;v=v.trim();
+          if(v&&!/^\d{4}-\d{2}-\d{2}$/.test(v)){alert("2027-03-31 형식으로 입력해 주세요.");return;}setUntil(t,v||null,v?"만료일을 "+v+"로 바꿨어요.":"무제한으로 바꿨어요.");};
+        var ex=el("button",{cls:"danger sm",text:"만료"});
+        ex.onclick=function(){if(!confirm((t.name||t.email)+" 선생님 계정을 지금 만료할까요?\n기록은 남고, 연장하면 다시 쓸 수 있어요."))return;setUntil(t,addDays(today(),-1),"만료 처리했어요.");};
+        acts.appendChild(m1);acts.appendChild(dt);acts.appendChild(ex);
+      }
+      var ed=el("button",{cls:"ghost sm",text:"수정"});
+      ed.onclick=function(){
+        var n=prompt("이름",t.name||"");if(n===null)return;
+        var ti=prompt("학생 앱 제목",t.app_title||"");if(ti===null)return;
+        var row={name:n.trim().slice(0,20),app_title:ti.trim().slice(0,40)||null};
+        if(!+t.students){var c=prompt("선생님 코드 (학생이 아직 없어서 바꿀 수 있어요)",t.code||"");if(c===null)return;c=c.trim().toLowerCase();
+          if(c&&!/^[a-z0-9]{2,12}$/.test(c)){alert("코드는 영어 소문자·숫자 2~12자예요.");return;}row.code=c||null;}
+        sb.from("profiles").update(row).eq("id",t.id).then(function(r){chk(r);msg("lmsg","수정했어요.","good");load();}).catch(function(e){msg("lmsg",/duplicate|unique/i.test(errText(e))?"이미 쓰고 있는 코드예요.":errText(e),"bad");});
+      };
+      var pwb=el("button",{cls:"ghost sm",text:"비밀번호"});
+      pwb.onclick=function(){var p=prompt((t.name||t.email)+" 선생님의 새 비밀번호 (6자 이상)","");if(p===null)return;
+        sb.rpc("admin_reset_password",{teacher:t.id,new_password:p}).then(function(r){chk(r);msg("lmsg","비밀번호를 바꿨어요. 선생님께 알려 주세요.","good");}).catch(function(e){msg("lmsg",errText(e),"bad");});};
+      acts.appendChild(ed);acts.appendChild(pwb);
+      tb.appendChild(el("tr",null,[
+        el("td",null,[el("b",{text:t.name||"(이름 없음)"}),el("div",{cls:"hint",style:"margin:0",text:t.email||""}),el("div",{cls:"hint",style:"margin:0",text:t.app_title?"제목: "+t.app_title:""})]),
+        el("td",null,t.code?[el("b",{text:t.code})," ",lk]:[el("span",{cls:"muted",text:"코드 없음"})]),
+        el("td",{cls:"num",text:String(t.students||0)}),
+        el("td",{cls:"num",text:ago(t.last_at)}),
+        el("td",null,[period(t)]),
+        el("td",null,[acts])
+      ]));
+    });
+  }
+
+  $("addopen").onclick=function(){var b=$("addbox");b.classList.toggle("hide");if(!b.classList.contains("hide")){$("credbox").classList.add("hide");msg("addmsg","");if(!$("tpw").value)genPw();$("tname").focus();}};
+  function genPw(){var c="abcdefghjkmnpqrstuvwxyz23456789",s="";var a=new Uint32Array(8);crypto.getRandomValues(a);for(var i=0;i<8;i++)s+=c[a[i]%c.length];$("tpw").value=s;}
+  $("genpw").onclick=genPw;
+  $("addgo").onclick=function(){
+    var name=$("tname").value.trim(),em=$("temail").value.trim().toLowerCase(),pw=$("tpw").value,code=$("tcode").value.trim().toLowerCase(),title=$("ttitle").value.trim(),plan=$("tplan").value;
+    if(!name){msg("addmsg","이름을 입력해 주세요.","bad");return;}
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){msg("addmsg","이메일을 확인해 주세요.","bad");return;}
+    if(pw.length<6){msg("addmsg","비밀번호는 6자 이상이어야 해요.","bad");return;}
+    if(!/^[a-z0-9]{2,12}$/.test(code)){msg("addmsg","코드는 영어 소문자·숫자 2~12자로 만들어 주세요.","bad");return;}
+    if(TS.some(function(t){return (t.code||"").toLowerCase()===code;})){msg("addmsg","이미 쓰고 있는 코드예요.","bad");return;}
+    var until=plan?addDays(today(),+plan):null;
+    $("addgo").disabled=true;$("credbox").classList.add("hide");msg("addmsg","만드는 중…");
+    var tmp=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:"speak-signup-tmp"}});
+    tmp.auth.signUp({email:em,password:pw}).then(function(r){
+      if(r.error){if(/already|registered|exists/i.test(r.error.message))throw new Error("이미 가입된 이메일이에요.");throw r.error;}
+      var u=r.data&&r.data.user;
+      if(!u||(u.identities&&u.identities.length===0))throw new Error("이미 가입된 이메일이에요.");
+      if(!r.data.session)throw new Error("이메일 확인(Confirm email)이 켜져 있어요. Supabase에서 끈 뒤 이 계정은 지우고 다시 만들어 주세요.");
+      try{tmp.auth.signOut();}catch(e){}
+      return sb.from("profiles").insert({id:u.id,role:"teacher",name:name,code:code,app_title:title||null,active_until:until});
+    }).then(function(r){
+      chk(r);$("addgo").disabled=false;msg("addmsg","만들었어요!","good");
+      $("cred").textContent="[회화연습 선생님 계정]\n선생님 화면: "+base()+"teacher.html\n이메일: "+em+"\n비밀번호: "+pw+"\n학생용 링크: "+base()+"speaking.html?t="+code+(until?"\n이용 기간: "+until+"까지":"");
+      $("credbox").classList.remove("hide");
+      ["tname","temail","tcode","ttitle"].forEach(function(i){$(i).value="";});genPw();load();
+    }).catch(function(e){$("addgo").disabled=false;msg("addmsg",errText(e),"bad");});
+  };
+  $("credcopy").onclick=function(){copy($("cred").textContent,$("credcopy"));};
+
+  if(initSb()){sb.auth.getSession().then(function(r){var s=r&&r.data&&r.data.session;if(s)boot(s.user);});}
+})();
+</script>
+</body>
+</html>

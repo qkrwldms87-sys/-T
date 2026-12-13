@@ -130,10 +130,11 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
 </head>
 <body>
 <main>
-<h1>지은샘과 함께하는 회화연습</h1>
+<h1 id="apptitle">회화연습</h1>
 
 <section id="gate" class="card">
-  <p style="margin-top:0;font-weight:700;font-size:18px">지은샘과 함께하는 회화연습</p>
+  <p style="margin-top:0;font-weight:700;font-size:18px;margin-bottom:4px" id="gatetitle">회화연습</p>
+  <p class="hint" id="tcodeinfo" style="margin:0 0 12px"></p>
   <input id="lid" type="text" class="inp" placeholder="아이디" autocomplete="username" autocapitalize="off" spellcheck="false">
   <input id="pw" type="password" class="inp" placeholder="비밀번호" autocomplete="current-password">
   <button class="primary" id="pwgo">로그인</button>
@@ -141,7 +142,7 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
   <p class="hint" id="pwmsg" style="margin-bottom:0"></p>
 </section>
 
-<section id="loading" class="card hide"><p class="loading" id="loadmsg">불러오는 중…</p></section>
+<section id="loading" class="card hide"><p class="loading" id="loadmsg">불러오는 중…</p><button class="ghost hide" id="logout2" style="width:100%">로그아웃</button></section>
 
 <section id="setup" class="card hide">
   <div class="stat" id="stat"></div>
@@ -1020,17 +1021,35 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
     sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:"speak-auth"}});
     return true;
   }
+  /* 선생님 코드: 학생용 링크(speaking.html?t=코드)로 들어오면 기억해 둠 */
+  var TCODE="";
+  function setTitle(t){t=t||"회화연습";$("apptitle").textContent=t;$("gatetitle").textContent=t;document.title=t;}
+  function initCode(){
+    var q="";try{q=(new URLSearchParams(location.search).get("t")||"").trim().toLowerCase();}catch(e){}
+    try{if(q&&/^[a-z0-9]{2,12}$/.test(q))localStorage.setItem("speak-tcode",q);TCODE=localStorage.getItem("speak-tcode")||"";setTitle(localStorage.getItem("speak-title"));}catch(e){}
+    if(!TCODE||!sb)return;
+    sb.rpc("get_teacher_title",{c:TCODE}).then(function(r){
+      if(r.error)return;
+      var t=(r.data||[])[0];
+      if(!t){$("tcodeinfo").textContent="선생님 코드("+TCODE+")를 찾을 수 없어요. 선생님께 받은 링크로 다시 들어와 주세요.";try{localStorage.removeItem("speak-tcode");}catch(e){}TCODE="";return;}
+      setTitle(t.app_title);$("tcodeinfo").textContent=(t.name||"선생님")+" 반";
+      try{if(t.app_title)localStorage.setItem("speak-title",t.app_title);}catch(e){}
+    },function(){});
+  }
   function tryLogin(){
     if(!initSb())return;
     var id=$("lid").value.trim(),pw=$("pw").value;
     if(!id||!pw){gateMsg("아이디와 비밀번호를 입력해 주세요.");return;}
-    var email=id.indexOf("@")>=0?id:idEmail(id);
+    var lid=id.toLowerCase(),cands=id.indexOf("@")>=0?[id]:(TCODE&&lid.indexOf(".")<0?[idEmail(TCODE+"."+lid),idEmail(lid)]:[idEmail(lid)]);
     $("pwgo").disabled=true;gateMsg("로그인 중…");
-    sb.auth.signInWithPassword({email:email,password:pw}).then(function(r){
-      $("pwgo").disabled=false;
-      if(r.error){gateMsg(/invalid/i.test(r.error.message)?"아이디나 비밀번호가 맞지 않아요.":"로그인하지 못했어요. ("+r.error.message+")");return;}
-      $("pw").value="";gateMsg("");boot(r.data.user);
-    },function(){$("pwgo").disabled=false;gateMsg("인터넷 연결을 확인해 주세요.");});
+    (function attempt(i){
+      sb.auth.signInWithPassword({email:cands[i],password:pw}).then(function(r){
+        if(r.error&&/invalid/i.test(r.error.message)&&i+1<cands.length)return attempt(i+1);
+        $("pwgo").disabled=false;
+        if(r.error){gateMsg(/invalid/i.test(r.error.message)?"아이디나 비밀번호가 맞지 않아요."+(TCODE?"":" 선생님께 받은 링크로 들어왔는지 확인해 주세요."):"로그인하지 못했어요. ("+r.error.message+")");return;}
+        $("pw").value="";gateMsg("");boot(r.data.user);
+      },function(){$("pwgo").disabled=false;gateMsg("인터넷 연결을 확인해 주세요.");});
+    })(0);
   }
   function fetchAll(q){
     var out=[],size=1000;
@@ -1062,9 +1081,16 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
         one(sb.from("sessions").select("created_at,mode,n,ok,tot,label,assignment_id").eq("user_id",ME.id).order("created_at",{ascending:false}).range(0,999)),
         one(sb.from("wrong_notes").select("sentence_id,n,m").eq("user_id",ME.id)),
         one(sb.from("recordings").select("sentence_id,path,feedback,feedback_at,updated_at").eq("user_id",ME.id)),
-        one(sb.from("assignments").select("*").order("created_at",{ascending:false}).range(0,49))
+        one(sb.from("assignments").select("*").order("created_at",{ascending:false}).range(0,49)),
+        sb.rpc("my_teacher_info").then(function(r){return r&&!r.error&&r.data?r.data:[];},function(){return [];})
       ]);
     }).then(function(res){
+      var TI=res[5][0];
+      if(TI){
+        setTitle(TI.app_title);
+        try{if(TI.app_title)localStorage.setItem("speak-title",TI.app_title);else localStorage.removeItem("speak-title");if(ME.role==="student"&&TI.code){localStorage.setItem("speak-tcode",TI.code);TCODE=TI.code;}}catch(e){}
+        if(!TI.active){$("loadmsg").textContent="이용 기간이 끝났어요. 선생님께 문의해 주세요. (연습 기록은 그대로 남아 있어요)";$("logout2").classList.remove("hide");return;}
+      }
       buildGroups(res[0]);
       SESS=res[1].map(function(s){return {t:Date.parse(s.created_at),m:s.mode,n:s.n,ok:s.ok,tot:s.tot,lab:s.label||"연습",asg:s.assignment_id};}).reverse();
       notes={};res[2].forEach(function(w){var p=SID2P[w.sentence_id];if(p)notes[p[1]]={k:p[0],n:w.n||0,m:w.m?1:0,s:p[3]==="s"?1:0,id:w.sentence_id};});
@@ -1120,15 +1146,17 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
     });
     updStat();alert("옮겼어요! 이제 어느 기기에서 로그인해도 기록이 이어져요.");
   }
+  $("logout2").onclick=function(){$("logout2").classList.add("hide");$("logout").onclick();};
   $("logout").onclick=function(){
     stop();
-    var done=function(){ME=null;notes={};SESS=[];RECS={};ASG=[];GROUPS=[];show("gate");gateMsg("로그아웃했어요.");};
+    var done=function(){ME=null;notes={};SESS=[];RECS={};ASG=[];GROUPS=[];$("logout2").classList.add("hide");show("gate");gateMsg("로그아웃했어요.");};
     sb.auth.signOut().then(done,done);
   };
   $("pwgo").onclick=tryLogin;
   $("pw").onkeydown=function(e){if(e.key==="Enter")tryLogin();};
   $("lid").onkeydown=function(e){if(e.key==="Enter")$("pw").focus();};
   if(initSb()){
+    initCode();
     show("loading");
     sb.auth.getSession().then(function(r){var s=r&&r.data&&r.data.session;if(s)boot(s.user);else show("gate");},function(){show("gate");});
   }
