@@ -6,8 +6,8 @@
 <title>회화연습</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#EEF2F6;--card:#fff;--ink:#14213D;--sub:#5B6780;--line:#D5DCE6;--hl:#FFD84D;--ok:#1F8A5B;--no:#C8453B;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1626;--card:#1A2438;--ink:#EEF2F8;--sub:#9AA7C0;--line:#2D3A55;--hl:#E5B800;--ok:#5FD39B;--no:#FF8D83}}
+:root{--bg:#EAF3F8;--card:#FFFFFF;--ink:#173549;--sub:#5E7A8E;--line:#D2E1EB;--pri:#2B7FA8;--prit:#FFFFFF;--hl:#FFD84D;--ok:#1F8A5B;--no:#C8453B;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1B26;--card:#17283A;--ink:#E8F1F8;--sub:#9DB4C7;--line:#2A4157;--pri:#4DA6D1;--prit:#0F1B26;--hl:#E5B800;--ok:#5FD39B;--no:#FF8D83}}
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.5}
@@ -18,7 +18,7 @@ h1{font-size:22px;margin:4px 0 16px}
 .c{text-align:center}
 button{font:inherit;cursor:pointer;border:0;border-radius:10px}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
-.primary{width:100%;padding:14px;background:var(--ink);color:var(--bg);font-weight:700;font-size:16px;margin-bottom:10px}
+.primary{width:100%;padding:14px;background:var(--pri);color:var(--prit);font-weight:700;font-size:16px;margin-bottom:10px}
 .ghost{background:transparent;border:1px solid var(--line);color:var(--ink);padding:10px 14px;font-size:14px}
 .row{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap}
 .chk{font-size:14px;color:var(--sub);display:flex;gap:6px;align-items:center}
@@ -403,13 +403,13 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
     var L=loadLog();lastLogT=Date.now();
     L.push({t:lastLogT,m:mode,n:n,ok:ok,tot:tot,lab:curLab||"연습"});saveLog(L);
   }
-  function getNick(){try{return (localStorage.getItem("speak-nick")||"").slice(0,12);}catch(e){return "";}}
+  function getNick(){try{return (localStorage.getItem("wordquiz-name")||localStorage.getItem("speak-nick")||"").slice(0,12);}catch(e){return "";}}
   function nickEdit(el,after){
     if(el.querySelector(".nickrow"))return;
     var r=document.createElement("div");r.className="nickrow";r.style.cssText="flex-basis:100%;display:flex;gap:6px";
     var inp=document.createElement("input");inp.type="text";inp.className="inp";inp.maxLength=12;inp.value=getNick();inp.placeholder="이름이나 닉네임 (12자까지)";inp.style.cssText="flex:1;font-size:15px;padding:8px 10px";inp.autocomplete="off";
     var ok=document.createElement("button");ok.className="ghost";ok.style.cssText="padding:6px 12px;font-size:13px";ok.textContent="저장";
-    function save(){try{localStorage.setItem("speak-nick",inp.value.trim().slice(0,12));}catch(e){}(after||updStat)();}
+    function save(){try{localStorage.setItem("wordquiz-name",inp.value.trim().slice(0,12));localStorage.removeItem("speak-nick");}catch(e){}(after||updStat)();}
     ok.onclick=save;inp.onkeydown=function(e){if(e.key==="Enter"){e.stopPropagation();save();}};
     r.appendChild(inp);r.appendChild(ok);el.appendChild(r);inp.focus();
   }
