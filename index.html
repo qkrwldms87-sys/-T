@@ -6,9 +6,9 @@
 <title>단어 퀴즈</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#EEF2F6;--card:#fff;--ink:#14213D;--sub:#5B6780;--line:#D5DCE6;--hl:#FFD84D;--ok:#1F8A5B;--okbg:#DFF3E9;--no:#C8453B;--nobg:#FBE4E1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1626;--card:#1A2438;--ink:#EEF2F8;--sub:#9AA7C0;--line:#2D3A55;--hl:#E5B800;--ok:#5FD39B;--okbg:#17382B;--no:#FF8D83;--nobg:#40201D}}
-:root[data-theme="dark"]{--bg:#0F1626;--card:#1A2438;--ink:#EEF2F8;--sub:#9AA7C0;--line:#2D3A55;--hl:#E5B800;--ok:#5FD39B;--okbg:#17382B;--no:#FF8D83;--nobg:#40201D}
+:root{--bg:#EAF3F8;--card:#FFFFFF;--ink:#173549;--sub:#5E7A8E;--line:#D2E1EB;--pri:#2B7FA8;--prit:#FFFFFF;--hl:#FFD84D;--ok:#1F8A5B;--okbg:#DFF3E9;--no:#C8453B;--nobg:#FBE4E1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1B26;--card:#17283A;--ink:#E8F1F8;--sub:#9DB4C7;--line:#2A4157;--pri:#4DA6D1;--prit:#0F1B26;--hl:#E5B800;--ok:#5FD39B;--okbg:#17382B;--no:#FF8D83;--nobg:#40201D}}
+:root[data-theme="dark"]{--bg:#0F1B26;--card:#17283A;--ink:#E8F1F8;--sub:#9DB4C7;--line:#2A4157;--pri:#4DA6D1;--prit:#0F1B26;--hl:#E5B800;--ok:#5FD39B;--okbg:#17382B;--no:#FF8D83;--nobg:#40201D}
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.5}
@@ -17,9 +17,11 @@ h1{font-size:22px;margin:4px 0 16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
 textarea{width:100%;min-height:200px;border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;font-size:15px;background:var(--bg);color:var(--ink);resize:vertical}
 .hint{color:var(--sub);font-size:13px;margin:8px 0 14px}
+.stat{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14px}.stat b{font-size:15px}
+.sumrow{display:flex;gap:8px;margin-bottom:12px}.sumrow div{flex:1;text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 4px;font-size:12px;color:var(--sub)}.sumrow b{display:block;font-size:20px;color:var(--ink)}
 button{font:inherit;cursor:pointer;border:0;border-radius:10px}
 button:focus-visible,textarea:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
-.primary{width:100%;padding:14px;background:var(--ink);color:var(--bg);font-weight:700;font-size:16px}
+.primary{width:100%;padding:14px;background:var(--pri);color:var(--prit);font-weight:700;font-size:16px}
 .ghost{background:transparent;border:1px solid var(--line);color:var(--ink);padding:10px 14px;font-size:14px}
 .row{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap}
 label.chk{font-size:14px;color:var(--sub);display:flex;gap:6px;align-items:center}
@@ -36,6 +38,8 @@ label.chk{font-size:14px;color:var(--sub);display:flex;gap:6px;align-items:cente
 .days{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:12px}.day{padding:8px 0;font-size:13px;background:var(--bg);border:1px solid var(--line);color:var(--ink);text-align:center}.day.on{background:var(--hl);border-color:var(--hl);color:#14213D;font-weight:700}.day:disabled{opacity:.35;cursor:default}
 .spell{width:100%;padding:14px;font:inherit;font-size:18px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin-bottom:10px}.fb{margin-top:10px;font-weight:700;text-align:center;font-size:18px}.fb.ok{color:var(--ok)}.fb.no{color:var(--no)}
 .rc{white-space:pre-line;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;font-size:14px;line-height:1.6}
+.nlist{list-style:none;margin:0 0 14px;padding:0}.nlist li{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.nlist .nw{flex:1;min-width:0}.nlist .nw b{font-size:16px}.nlist .nw span{display:block;font-size:13px;color:var(--sub);overflow-wrap:anywhere}.nlist .tag{font-size:11px;padding:1px 7px;border-radius:9px;background:var(--bg);border:1px solid var(--line);color:var(--sub);margin-left:6px;white-space:nowrap}.nlist button{padding:8px 10px;background:var(--bg);border:1px solid var(--line);color:var(--ink);font-size:14px}
+.mark{display:block;margin:-8px auto 14px;padding:8px 14px;font-size:13px;background:transparent;border:1px solid var(--line);color:var(--sub)}.mark.on{background:var(--hl);color:#14213D;border-color:var(--hl);font-weight:700}
 .hide{display:none}
 </style>
 </head>
@@ -50,7 +54,8 @@ label.chk{font-size:14px;color:var(--sub);display:flex;gap:6px;align-items:cente
   <p class="hint" id="pwmsg" style="margin-bottom:0"></p>
 </section>
 <section id="setup" class="card hide">
-  <input id="sname" class="spell" placeholder="이름" autocomplete="off">
+  <button class="ghost" id="opennotes" style="width:100%;margin-bottom:12px">📒 내 오답 노트 (0)</button>
+  <div class="stat" id="stat"></div>
   <div id="books" class="row" style="justify-content:flex-start"></div>
   <div class="row" style="justify-content:flex-start"><button class="ghost" id="all">전체 선택</button><button class="ghost" id="none">선택 해제</button></div>
   <div id="days" class="days"></div>
@@ -70,11 +75,13 @@ label.chk{font-size:14px;color:var(--sub);display:flex;gap:6px;align-items:cente
   <div class="word" id="q"></div>
   <button class="ghost speak" id="say">🔊 다시 듣기</button>
   <p class="hint hide" id="ttsnote" style="text-align:center"></p>
+  <button class="mark" id="mark"></button>
   <div id="opts"></div>
 </section>
 
 <section id="result" class="card hide">
   <div class="score" id="score"></div>
+  <p class="hint" id="rstreak" style="text-align:center;margin:0 0 12px"></p>
   <div class="rc" id="rcard"></div>
   <button class="ghost" id="copy" style="width:100%;margin-bottom:10px">결과 복사하기</button>
   <div id="wrongbox" class="hide">
@@ -84,13 +91,41 @@ label.chk{font-size:14px;color:var(--sub);display:flex;gap:6px;align-items:cente
   </div>
   <button class="ghost" id="again" style="width:100%">처음으로</button>
 </section>
+<section id="mylog" class="card hide">
+  <div class="row"><b>📒 나의 기록</b><button class="ghost" id="myback">← 돌아가기</button></div>
+  <div class="stat" id="nickbox"></div>
+  <div class="sumrow"><div><b id="msd">0</b>연속 학습일</div><div><b id="msx">0</b>총 학습일</div></div>
+  <p class="hint" style="text-align:center">기록은 지금 쓰는 기기에만 저장돼요. 휴대폰과 컴퓨터는 따로 쌓여요.</p>
+</section>
+<section id="notes" class="card hide">
+  <div class="row"><b>📒 내 오답 노트</b><button class="ghost" id="nback">← 돌아가기</button></div>
+  <p class="hint" id="nhint" style="margin-top:0"></p>
+  <ul class="nlist" id="nlist"></ul>
+  <div id="nact">
+    <div class="row" style="justify-content:flex-start"><label class="chk"><input type="radio" name="nmode" value="m" checked> 뜻 시험 (4지선다)</label><label class="chk"><input type="radio" name="nmode" value="s"> 스펠링 시험</label></div>
+    <button class="primary" id="nstart">오답 노트 시험 시작</button>
+  </div>
+</section>
 </main>
 
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)};
   var words=[],order=[],idx=0,score=0,wrong=[],locked=false,spell=false,info="",rtext="";
-  var KEY="wordquiz-list";
+  var KEY="wordquiz-list",NKEY="wordquiz-notes";
+  var notes={},extra=[],fromNotes=false;
+  try{notes=JSON.parse(localStorage.getItem(NKEY)||"{}")||{};}catch(e){notes={};}
+  function saveNotes(){try{localStorage.setItem(NKEY,JSON.stringify(notes));}catch(e){}}
+  function nkeys(){return Object.keys(notes);}
+  function inNote(w){return Object.prototype.hasOwnProperty.call(notes,w);}
+  function addAuto(c){var k=c.w;if(inNote(k)){notes[k].n=(notes[k].n||0)+1;}else{notes[k]={m:c.m,n:1,mine:false};}saveNotes();}
+  function toggleNote(c){var k=c.w;if(inNote(k)){delete notes[k];}else{notes[k]={m:c.m,n:0,mine:true};}saveNotes();}
+  function noteList(){return nkeys().map(function(k){return {w:k,m:notes[k].m};});}
+  function updMark(c){var b=$("mark"),on=inNote(c.w);b.classList.toggle("on",on);
+    b.textContent=fromNotes?(on?"📒 노트에 있어요 · 외웠으면 눌러서 빼기":"✓ 노트에서 뺐어요 (다시 누르면 취소)"):(on?"⭐ 노트에 저장됨 (누르면 빼기)":"⭐ 헷갈려요 · 오답 노트에 저장");
+    b.onclick=function(){toggleNote(c);updMark(c);updCount();};}
+  function updCount(){$("opennotes").textContent="📒 내 오답 노트 ("+nkeys().length+")";}
+  function allBookWords(){var o=[];try{Object.keys(BOOKS[curBook]).forEach(function(d){BOOKS[curBook][d].split("|").forEach(function(s){var i=s.indexOf("=");if(i<0)i=s.indexOf(" ");if(i>0)o.push({w:s.slice(0,i),m:s.slice(i+1)});});});}catch(e){}return o;}
   var BOOKS={"워드마스터 수능 2000":{
 1:"provide 제공하다|develop 발달하다, 개발하다|cultural 문화의|inform 알리다|social 사회의|improve 향상시키다|individual 개인, 개인의|require 요구하다|volunteer 자원봉사자, 자원하다|behave 행동하다|amount 양, 총액|relationship 관계|employ 고용하다|attitude 태도|research 연구, 조사|audience 청중, 관객|challenge 도전, 이의를 제기하다|influence 영향력, 감화시키다|material 재료, 물질, 물질적인|opportunity 기회|environment 환경|expense 비용|local 지역의|involve 수반하다, 관련시키다|stress 스트레스, 압박, 강조하다|therefore 그러므로|contain 함유하다, 포함하다|average 평균, 평균의|ride 타다|encourage 격려하다|determine 결심하다, 알아내다|international 국제적인|consume 소비하다|impress 깊은 인상을 주다|object 물건, 반대하다|available 이용 가능한|positive 긍정적인|recognize 인식하다|commodity 상품|comfort 편안함, 위로하다",
 2:"emotion 감정|amaze 놀라게 하다|reduce 줄이다|discover 발견하다|decide 결정하다|benefit 이익, 혜택, 이익을 얻다|affect 영향을 미치다|level 수준, 평평한|chemistry 화학|immediate 즉각적인|thus 이렇게, 따라서|proper 적절한|performance 공연, 성과|essence 본질|economic 경제의|cell 세포|focus 초점, 중심, 집중하다|issue 문제, 쟁점, 발행하다|participate 참가하다|demand 수요, 요구, 요구하다|occur 발생하다|complex 복잡한, 복합 건물|define 정의하다|proud 자랑스러운|aware 알고 있는|contact 접촉, 연락, 연락하다|profession 직업|detail 세부 사항|approach 접근하다, 접근법|career 경력, 이력|package 꾸러미, 포장하다|disappear 사라지다|novel 소설, 새로운|secure 안전한, 확보하다|function 기능, 기능하다|despite ~에도 불구하고|background 배경|solution 해결책|generate 발생시키다|eventually 결국",
@@ -200,7 +235,49 @@ label.chk{font-size:14px;color:var(--sub);display:flex;gap:6px;align-items:cente
 48:"void=텅 빈, 무효의, 공허함|civilian=민간의, 민간인|vowel=모음, 모음의|solitude=고독|strip=가늘고 긴 조각, 벗기다|starve=굶주리다, 굶어 죽다|discharge=방출하다, 이행하다, 해고하다, 석방하다|invariable=변함없는, 불변량|synthetic=합성한, 인조의|punctual=시간을 엄수하는|hail=싸락눈, 우박, 환영하다|profess=공언하다, 선언하다|solemn=엄숙한, 진지한|have no bearing on=~와 아무런 관계가 없다|deflated=공기가 빠진, 풀이 죽은|affective=정서적인, 감정의|venue=(공연·행사 등의) 장소|cohesion=화합, 결합, 응집력|originality=독창성, 창의|analytical=분석의, 분석적인|nuisance=성가신 사람[일], 골칫거리|eradicate=뿌리 뽑다, 없애다|adjoin=인접하다, 붙어 있다|imperial=제국의, 황제의|counterpart=상대, 상응하는 사람[것]|legitimate=합법적인, 정당한, 타당한|anecdote=일화|draw from=~에서 얻다, ~을 활용하다|skim=걷어 내다, 훑어보다, 스치듯 지나가다|nominate=지명하다, 추천하다, 임명하다",
 49:"perception=인식, 지각|make ends meet=겨우 먹고살 만큼 벌다|transition=변천, 전환, 이행|asset=재산, 자산, 이점|afflict=괴롭히다, 피해를 입히다|sluggish=느린, 둔한, 부진한|hamper=방해하다, 제한하다|novice=초보자|slaughter=도살, 대량 학살, 도살하다|comfort=안락, 위로, 위로하다|archive=기록, 자료, 기록 보관소|formulate=만들어 내다, 공식화하다|distort=비틀다, 왜곡하다|maternal=어머니의, 모성의|discrepancy=차이, 불일치|transplant=이식하다, 이식|undo=풀다, 열다, 원 상태로 돌리다|coexist=공존하다|leakage=(액체 등의) 누출, 누설|blueprint=청사진, 설계도, 계획|accommodate=받아들이다, 수용하다, 적응시키다|be fed up with=~에 진저리가 나다|morale=사기, 의욕|adrift=표류하는, 방향을 잃은|evacuation=대피, 피난, 철수|resilience=탄성, 탄력, 회복력|inescapable=피할 수 없는, 불가피한|launch=착수하다, 출시하다, 발사하다|alternate=번갈아 하는, 대체의, 번갈아 하다|ulcer=궤양",
 50:"remnant=남은 부분, 나머지, 잔존물|concentrate=집중하다, 전념하다, 농축하다|cast doubt on=~에 의문을 제기하다|stagnant=고여 있는, 정체된, 침체된|waggle=흔들다, 흔들리다|disguise=변장하다, 숨기다|assign=맡기다, 배정하다, 임명하다|embody=구현하다, 구체화하다|unveil=덮개를 벗기다, 밝히다, 발표하다|plausible=이치에 맞는, 그럴듯한|descend=내려가다, 하강하다|demoralize=사기를 꺾다|methodological=방법론의|mechanism=기계 장치, 방법, 구조|splendid=훌륭한, 멋진|vibrant=활기찬, 선명한|onset=착수, 시작, 습격|agility=민첩, 명민함|harassment=괴롭힘|compel=강요하다, 억지로 ~하게 하다|immigrant=이민자, 이주민|competent=유능한, 능숙한|match up with=~와 일치하다, ~에 필적하다|municipal=지방 자치제의, 시의|spiral=나선형의, 소용돌이, 급등하다|analogy=비유, 유사(점)|solicit=구하다, 간청하다|ritual=(종교) 의식, 의례적인 일|conducive=~에 좋은, 도움이 되는|conservation=보호, 보존"
-/*NEXT2*/}};
+/*NEXT2*/},
+"워드마스터 중등실력":{
+1:"evil=나쁜, 사악한, 악|curious=호기심이 많은, 알고 싶어 하는|active=활동적인, 적극적인|proud=자랑스러워하는, 거만한, 잘난 체하는|rude=무례한, 예의 없는|wise=지혜로운, 슬기로운|positive=긍정적인|negative=부정적인|cautious=조심스러운, 신중한, 조심하는|cheer up=기운을 내다, ~을 격려하다|make fun of=~을 놀리다, 비웃다|honest=정직한, 솔직한|brave=용감한|foolish=바보 같은, 어리석은|selfish=이기적인|serious=진지한, 진심의|careful=조심성 있는|friendly=친한, 친절한, 호의적인|modest=겸손한, 신중한, 중도적인|cruel=잔인한, 무자비한|sensitive=민감한, 예민한|cheerful=쾌활한, 명랑한|generous=관대한, (인심이) 후한|lazy=게으른|confident=자신만만한, 확신하는|strict=엄한, 엄격한|mean=못된, 심술궂은|character=성격, 기질|optimistic=낙관적인, 낙천적인|calm=차분한, 침착한",
+2:"cute=귀여운, 예쁜|lovely=사랑스러운, 아름다운|thin=(몸, 손가락 등이) 가는, 가느다란, 여윈, 수척한|mustache=코밑수염|handsome=(남자가) 잘생긴|charming=매력적인, 멋진|muscular=근육질의, 건장한|appearance=외모|pretty=예쁜, 귀여운, 매우, 아주|build=체격, 짓다, 건축하다|fit=건강한, 적합하다, 꼭 맞다|middle-aged=중년의|good-looking=잘생긴|dye=염색하다|ugly=못생긴, 추한|image=이미지, 상, 형태|both A and B=A와 B 둘다|neat=단정한, 깔끔한|sideburns=구레나룻|overweight=과체중의, 너무 살찐|attractive=매력적인|grow up=성장하다, 자라다|young=어린, 젊은|skinny=깡마른, 바싹 여윈|curly=곱슬거리는|bald=대머리의|beautiful=아름다운|plain=평범하게 생긴, 꾸밈없는|slim=호리호리한, 가냘픈, 날씬한|beard=턱수염",
+3:"laugh=웃다|excited=흥분한, 신이 난|mad=몹시 화난, 성난, 미친, 제정신이 아닌|pleased=기쁜, 좋아하는|frightened=깜짝 놀란, 겁이 난|disappointed=실망한, 낙담한|anxious=걱정되는, 근심이 되는|enjoy=즐기다|cry=울다|amused=즐기는, 즐거워하는|annoyed=짜증 난, 화가 난|calm down=진정하다, 흥분을 가라앉히다|regret=유감, 후회, 후회하다|miss=그리워하다, 놓치다|feel sorry for=~을 안쓰럽게[안됐다고] 여기다, ~에게 미안함을 느끼다|delighted=매우 기뻐하는|upset=화가 난, 기분이 상한|grateful=감사하는, 고맙게 여기는|joy=기쁨, 즐거움|depressed=의기소침한, 낙담한, 우울한|worried=걱정스러운|satisfied=만족한|ashamed=부끄러워하는|bother=괴롭히다, 방해하다|sympathy=동정|glad=기쁜|surprised=놀란|horrible=무서운, 끔찍한|emotion=감정|fear=공포",
+4:"officer=공무원, 관리|engineer=기사, 기술자|architect=건축가|reporter=기자, 통신원|novelist=소설가|carpenter=목수|mechanic=정비공|be good at=~에 능숙하다, ~을 잘하다|be interested in=~에 관심이[흥미가] 있다|businessman=사업가|fisherman=어부|photographer=사진사, 사진작가|salesperson=판매원|detective=탐정|baker=제빵사|security guard=경호원, 경비원|dentist=치과의사|scientist=과학자|secretary=비서|lawyer=변호사|announcer=방송 진행자, 아나운서|accountant=회계사|gardener=정원사|astronaut=우주비행사|illustrator=삽화가|judge=판사, 심사원, 판단하다|professor=교수|soldier=군인|president=대통령|hairdresser=미용사",
+5:"socks=양말|athletic shoes=운동화|take off=(옷 등을) 벗다, 이륙하다|scarf=스카프, 목도리|button=단추, ~에 단추를 채우다|belt=벨트, 허리띠|jeans=청바지|stockings=긴 양말, 스타킹|tie=넥타이, ~을 묶다, 매다|shorts=반바지, 운동 팬츠|heels=굽 높은 구두|material=직물, 천, 재료|sweater=스웨터|dress=옷, 의복, 옷을 입다|uniform=유니폼, 제복|pants=바지|pocket=주머니|put on=(옷을) 입다, (모자, 안경 등을) 쓰다|suit=정장, 슈트, ~에게 잘 어울리다|skirt=치마|vest=조끼|sandals=샌들|purse=돈주머니, 지갑|jacket=재킷, 상의, 웃옷|overalls=멜빵 바지|try on=~을 입어[신어] 보다|wallet=지갑|bow tie=나비넥타이|gloves=장갑|boots=장화, 부츠, 목이 긴 구두",
+6:"noodle=국수|sugar=설탕|powder=가루|pepper=후추, 고추|butter=버터|meat=고기|flour=밀가루|bread=빵|rice=밥|pickle=(오이 등을) 절인 것, 피클, 절이다|jam=잼|snack=간식|meal=식사|mustard=겨자|steak=스테이크|egg=달걀|beef=소고기|stew=스튜, 찌개|cereal=곡물 식품, 시리얼, 곡물의|honey=꿀|diet=다이어트, 식이요법|fish=생선|set the table=식탁[밥상]을 차리다|appetizer=애피타이저, 식욕을 돋우는 것|pork=돼지고기|salt=소금|side dish=반찬, 주된 요리에 곁들이는 요리|eat out=외식하다|grab=간단히 먹다, 잡다, 붙들다|soup=수프",
+7:"opener=따개|roll=밀다|be used for=~에 사용[이용]되다|beat=휘저어 섞다|steam=찌다|recipe=요리법|slice=얇게 썰다|pour=붓다|lid=뚜껑|basket=바구니|glass=컵, 유리잔, 한 컵(의 양)|scoop=주걱, 국자|plate=접시|knife=칼|bake=굽다|boil=끓이다|bowl=(우묵한) 그릇, 통|cabinet=진열대|refrigerator=냉장고|kettle=주전자|pan=(납작한) 냄비, 팬|chop=썰다, 다지다|tray=쟁반|blender=부엌용 믹서기|pot=(속이 깊은) 냄비|handle=손잡이|fry=튀기다|keep on ~ing=계속 ~하다|grill=(열로) 굽다, 익히다|jar=(입구가 넓은) 병, 단지",
+8:"bathroom=욕실|soap=비누|floor=마루, 바닥, 층|yard=마당|bedroom=침실|roof=지붕|lawn=잔디|towel=타월, 수건|ceiling=천장|sheet=시트, 홑이불|knock=노크를 하다, (문 등을) 두드 리다|scale=체중계, 저울|feed=먹이를 주다|stair=계단, 층계|laundry=세탁물|neighbor=이웃(사람)|lamp=전기스탠드, 램프|shelf=선반|curtain=커튼|drawer=서랍|water=물, 물을 주다|mirror=거울|garden=정원, 정원을 가꾸다|turn on=켜다|apartment=아파트|sink=싱크대, 개수대|garage=차고|gate=문|tap=수도꼭지|in place=제자리에 (있는)",
+9:"transfer=옮기다, 환승하다|get on=(탈것에) 타다, 승차하다|on foot=걸어서, 도보로|license=면허증|route=길, 경로, 루트, (버스, 기차 등의) 노선|stop=정류장, 정차하다, 그만두다|track=철도 선로, 궤도|fare=요금|station=역, 정거장, (관공)서, 국|bicycle=자전거|seat=좌석|curve=굽이, 커브, 굴곡, 구부러지다|subway=지하철|park=주차하다, 공원|accident=사고|crash=충돌, 충돌하다|platform=(역의) 플랫폼, 승강장|harbor=항구|road=길, 도로|drive=운전하다|cross=~을 건너다, 십자가|passenger=승객|sign=표지(판), 서명하다|limit=한계, 제한, 제한하다|gas=휘발유, 가솔린|forward=앞으로, 앞을 향하여|rail=철로|traffic=교통(량), 교통의|transport=수송하다, 운송하다|wheel=바퀴",
+10:"message=메시지|eraser=지우개|interview=면접을 보다, 인터뷰를 하다, 면접, 인터뷰|letter=편지|seal=도장, 인감, 봉인, 날인하다, 봉하다|folder=폴더, 서류철|printout=출력물|call=통화, 전화를 걸다|photocopy=사진 복사물, 사진 복사하다|pin=핀, 핀으로 고정하다|staple=스테이플러로 고정시키다|company=회사|fill out=~을 작성하다, 기입하다|calendar=달력|glue=풀, 풀을 바르다, 접착하다|punch=(표에 구멍을 뚫는) 펀치, 구멍을 뚫다|desk=책상|bookcase=책장, 책꽂이|highlighter=형광 컬러 펜|document=서류, 문서|printer=인쇄기, 프린터|room=방, 실|calculator=계산기|scissors=가위|manager=관리자|chair=의자|envelope=봉투|deal with=~을 다루다, 처리하다|clip=클립, 자르다, 깎다|stationery=문구류",
+11:"police station=경찰서|signal=신호, 신호기|department store=백화점|give ~ a ride=...를 태워 주다|crosswalk=횡단보도|sidewalk=인도, 보도|village=(시골) 마을, 촌락|street=거리|building=건물|be known for=~로 알려져 있다, ~로 유명 하다|pedestrian=보행자|turn=회전, 방향 전환|avenue=도시의 큰 대로, 넓은 길|sewer=하수구|hospital=병원|patrol=순찰대, 순찰 경관|in the middle of=~의 중간[중앙]에, ~의 도중에|block=(도로의) 블록, 구획, 덩어리, 장애물|left=왼쪽|drugstore=약국|museum=박물관|corner=모퉁이, 구석|direction=방향|fire station=소방서|intersection=교차로|bakery=제과점|highway=고속도로|trash=쓰레기|straight=똑바른, 직선의, 곧장, 일직선으로|city hall=시청",
+12:"dig=파다, 파헤치다|screw=나사, 나사로 죄다, 비틀다|broom=빗자루|tool=도구, 연장|fold=개다, 접다|polish=닦다, 윤을 내다|ladder=사다리|switch=스위치|daily=매일의, 나날의|wash=세탁물, 씻다|set up=세우다, 설치[설립]하다|bucket=물통, 양동이|dust=먼지, 티끌, 먼지를 털다|sweep=청소하다, 쓸다|rake=갈퀴, 긁어모으다|trim=깎아 다듬다|carry=나르다|flashlight=손전등|hammer=망치|lift=올리다, 들어올리다|shovel=삽|hang=걸다, 매달리다|wrench=렌치(너트를 죄는 기구)|iron=다리미, 철|mop=대걸레, 대걸레로 닦다|saw=톱, 톱질하다|drill=송곳, 구멍을 뚫다|outlet=(전기) 콘센트, 출구, 배출구|housework=가사, 집안일|clean up=치우다, 청소하다",
+13:"grocery=식료 잡화점, 식품점, [pl.] 식료품류|cashier=계산원|frozen food=냉동식품|pile=더미|piece=조각|cart=손수레, 카트|ice=얼음|bar=막대기, 막대기 모양의 것|vegetable=채소|cash register=금전 등록기|grain=곡물, 곡류|bundle=(한 묶음의) 다발, 뭉치|fresh=신선한|container=용기|on sale=판매되는, 할인 중인|smoked=훈제된|item=항목, 품목|dairy=우유의, 유제품의|spray=스프레이, 분무기, 뿌리다|freezer=냉동고|seafood=해산물|pack=꾸러미, 한 상자, (짐을) 싸다, 꾸리다|counter=계산대|aisle=통로|bottle=병|bin=(뚜껑 달린) 큰 상자|for free=공짜로, 무료로|line up=줄을 서다|package=(포장용) 용기, 상자, 꾸러미, 소포|can=깡통, 통조림, (음식물을) 통조림으로 만들다",
+14:"firm=단단한, 굳은, 회사|light=가벼운, (양이) 적은, 빛|deep=깊은|clean=깨끗한, 청소하다, 깨끗이 하다|oval=달걀 모양, 타원형, 달걀 모양의, 타원형의|metal=금속|flat=평평한, 편평한|low=낮은|tight=꽉 조이는|be covered with=~으로 덮여 있다|empty=텅 빈|round=둥근, 한 바퀴를 도는|square=정사각형, 광장|loose=헐렁한|sharp=날카로운|open=열린, 열다|plastic=플라스틱의, 비닐의, 성형의|dark=어두운|shallow=얕은|high=높은|famous=유명한|triangle=삼각형|colorful=다채로운, 화려한|wooden=나무로 만든|full=가득 찬, 배부른|wide=넓은|prefer A to B=B보다 A를 더 선호하다|heavy=무거운|crack=(갈라진) 틈, 틈새|glitter=빛나다",
+15:"hard=굳은, 단단한, 어려운|sweet=달콤한|noise=소음|loud=(소리가) 큰, 시끄러운|notice=주의, 주목, 주의하다, 알아차 리다|observe=관찰하다, 알아차리다|feel=(기분이) 들다, 느끼다|bad=불쾌한, 나쁜, (음식이) 상한|make sense=의미가 통하다, 이해가[말이] 되다|focus on=~에 집중하다, 초점을 맞추다|sense=감각, 감지하다|look=보다, 바라보다|rough=거친, 가공하지 않은|scream=비명을 지르다, 소리치다, 비명, 절규|soft=부드러운|audio=음의 재생, 오디오, 음성의, 오디오의|smooth=부드러운, 부드럽게 하다|watch=지켜보다|discover=발견하다, 알아내다|touch=촉감, 접촉|sour=신, 신맛의|listen=(주의해서) 듣다|flavor=맛, 풍미|whisper=속삭임, 속삭이다|juicy=즙이 많은|sight=시각, 시력, 보기, 일견|smell=냄새, 후각, 냄새가 나다, 냄새를 맡다|objective=객관적인, 목적, 목표|bitter=쓴, 쓴맛의|stare=빤히 보다, 응시하다",
+16:"sore=아픈, 쑤시는|relax=쉬게 하다, 편히 쉬다|blind=눈이 먼, 시각 장애의|examine=진찰하다|ache=통증, 아픔, 통증이 있다|recover=회복하다|vomit=토하다|catch a cold=감기에 걸리다|sneeze=재채기하다|cancer=암|virus=바이러스|wound=상처, 상처를 내다|medicine=약|burn=화상, 화상을 입다[입히다], (햇볕에) 타다|operate=수술하다|cough=기침, 기침하다|emergency=비상사태, 응급|patient=환자, 끈기 있는, 참을성 있는|medical=의학의|fever=열, 발열|prevent=예방하다, 막다|dizzy=어지러운|cut=베인 상처, 상처를 내다, ~을 베다|cure=치료법, 치료하다|see a doctor=의사의 진찰을 받다, 병원에 가다|bruise=멍, 타박상|pain=고통|disease=병, 질병|deaf=귀가 먹은, 청각 장애가 있는|symptom=증상",
+17:"souvenir=기념품|claim=요구, 청구, 주장|apply=신청하다 (for)|baggage=짐, 수하물|jet lag=시차증|reserve=예약하다|delay=지연, 연기, 연기하다|insurance=보험|all over the world=전 세계에|journey=(보통 멀리 가는) 여행, 여정|have a good time=즐겁게 보내다, 좋은 시간을 갖다|reach=도착하다, 도달하다|depart=출발하다|scenery=풍경|land=땅, 착륙하다|attendant=안내원, 종업원|security=보안, 안전|sightseeing=관광|passport=여권|cancel=취소하다, 취소|check=수표, 점검|abroad=해외로|landscape=풍경|board=탑승하다, 승차하다|arrive=도착하다|destination=(여행 등의) 목적지|visa=비자, 사증|trip=여행|itinerary=여행 일정표, 여행 일기|flight=비행",
+18:"favorite=가장 좋아하는|interest=흥미, 관심|magic=마법, 주술, 마법의|chat=수다를 떨다, (인터넷으로) 채팅하다|mania=열광|hike=하이킹하다, 도보여행하다|collect=모으다|spend ... on ~ing=~하는 데 …을 쓰다|from time to time=때때로, 가끔|game=게임, 시합|chess=체스, 서양 장기|comic=희극의, 만화의|pleasure=기쁨|leisure=여가, 한가한 시간, 한가한|jog=조깅하다|model=모형, 모델, 모형의, 모델이 되는|fix=고치다, 고정시키다|movie=영화|knit=뜨개질을 하다|dance=춤, 춤을 추다|volunteer=자원 봉사자, 지원자, 자진하여 하다|go (out) for a walk=산책하러 (나)가다|musical=음악의, 뮤지컬|involve=수반하다, 필요로 하다|puzzle=수수께끼, 퍼즐|stamp=우표, 도장|picture=사진, 그림|craft=(수)공예, 공예품을 만들다|activity=움직임, 활동|camp=야영, 캠프, 야영지",
+19:"score=(경기) 득점, 점수, 득점하다|outdoor=실외의, 집밖의|sweat=땀, (땀이 나도록) 힘든 일|defender=수비수|skate=스케이트 구두, 스케이트를 타다|champion=챔피언, 우승자|referee=(운동 경기) 심판, 심판을 보다|basketball=농구|base=(야구의) 루, 토대, 기초|stretch=몸을 쭉 뻗다, 쭉 내밀다|competition=경쟁, 대회, 시합|surf=파도, 파도를 타다, 서핑하다|throw=투구, 던짐, 던지다|swim=수영하다|shoot=사격, (총 등을) 쏘다|coach=코치, 지도자, 마차|bowling=볼링|baseball=야구|dive=잠수, 잠수하다, 물 속에 뛰어들다|racket=라켓, 라켓으로 치다|catch=잡다, 공을 받다|goal=(축구의) 골, 득점, 목적, 목표|player=경기자, 선수|match=시합, 경기, 경쟁 상대|prize=상, 상품|warm up=(스포츠나 활동 전에) 몸을 천천히 풀다, 준비 운동을 하다|batter=타자|kick=(걷어) 차기, 발길질, 발로 차다|up and down=위아래로, 이리저리|athlete=(운동)선수",
+20:"sell=팔다|pay=지불하다|goods=상품, 물품|gift=선물|customer=고객|reasonable=(가격이) 합리적인, 저렴한, 이치에 맞는|select=선발하다, 선택하다, 엄선된, 고급의|expensive=값비싼|drop by=잠깐 들르다|discount=할인, 할인하다|display=전시, 진열, 전시하다|brand-name=(유명) 상표가 붙은|quality=질, 품질|medium=중간, 중간의|retail=소매|sale=판매, 염가 판매, 세일|catalog=목록, (상품 등의) 카탈로그|tax=세금|choose=선택하다|business=사업, 상업, 장사|change=거스름돈, 변화|auction=경매|look around=둘러보다, 구경하다|stand=노점, 가판대|tag=꼬리표, 태그, 정가표|cash=현금|store=가게, 상점|receipt=영수증|cheap=값싼, 저렴한|exchange=교환, 거래소",
+21:"dessert=디저트, 후식|deliver=배달하다|total=합계, 총액, 전체의, 총계의|buffet=뷔페 식당, 뷔페식 상차림|be ready to=~할 준비가 되다|tip=팁, (물건·신체의) 뾰족한 끝|recommend=추천하다|chef=요리사, 주방장|take=받다|napkin=냅킨|refill=새 보충물, 다시 채우다, 보충하다|serve=시중들다, 제공하다|wipe=닦다|ingredient=재료|bite=한입, 물다|beverage=음료|set=놓다, 준비하다|calorie=칼로리, 열량|special=특별한 것, 특별 메뉴, 특별 한|cook=요리사, 요리하다|rare=(고기 등이) 덜 익은, 드문, 희귀한|straw=빨대, 지푸라기|wait for=~을 기다리다|wrap=싸다, 포장하다, 포장지|spill=흘리다, 엎지르다|bill=계산서, 청구서|order=주문, 주문하다|waiter=웨이터|appetite=식욕|either A or B=A와 B 둘 중 하나",
+22:"sunbath=일광욕|float=물 위에 뜨다, (배 등을) 띄우다|expose=노출하다|wave=파도|lifeboat=구명보트|shell=조개|snorkel=스노클을 쓰고 잠수하다, 헤엄 치다|parasol=파라솔, 양산|cooler=냉장 박스|swimsuit=수영복|raft=고무 보트, 뗏목|sunblock=자외선 차단제|mat=돗자리, 매트|blanket=담요|sunglasses=선글라스|lifeguard=인명 구조원|look forward to ~ing=~을 고대하다, 손꼽아 기다 리다|suntan=선탠, 볕에 그을음|all day long=하루 종일|whistle=호각, 호각을 불다|shade=그늘|pebble=조약돌, 자갈|shore=물가, 기슭|throw away=(쓰레기 등을) 버리다, (기회 등을) 놓치다, 날리다|flipper=물갈퀴, 오리발|yacht=요트|vacation=방학|scuba=스쿠버, 잠수용 호흡 장치|binoculars=쌍안경|sand=모래",
+23:"costume=복장, 의상, 분장, 변장|be similar to=~와 비슷하다, 유사하다|gather=(사람들이) 모이다, 모으다|festival=축제|wish=소원, 기원하다|anniversary=기념일|Halloween=핼러윈|congratulate=축하하다|Thanksgiving=추수 감사절|take place=(회의, 행사 등이) 열리다, 개 최되다|lantern=랜턴|invitation=초대, 초대장|Eve=전날 밤, 이브|trick=속이다, 속임수|candy=사탕|turkey=칠면조, 칠면조 고기|honeymoon=신혼여행|witch=마녀|celebrate=기념하다, 축하하다|blow=불다|decorate=장식하다|stuff=(속을) 채우다, 것, 물건|Easter=부활절|year=해, 년|hide=숨기다|mask=가면|Christmas=크리스마스|Valentine=밸런타인|reindeer=순록|crowded=붐비는, 혼잡한",
+24:"visit=방문하다|fountain=분수|seesaw=시소, 시소를 타다|campfire=모닥불|backpack=배낭, 배낭을 지고 걷다|thermos=보온병|flea market=벼룩시장|ride=탈것, 타다|slide=미끄럼틀, 미끄러지다|zoo=동물원|botanical garden=식물원|get together=모이다, 모으다|rapids=급류, 여울|merry-go-round=회전목마|sleeping bag=침낭|be filled with=~으로 가득 차다|concert=콘서트, 공연|amusement=놀이, 즐거움, 재미|rope=줄|peak=꼭대기|fishing rod=낚싯대|walk=걷다, 산책하다|because of=~ 때문에|event=사건, 행사|playground=놀이터, 운동장|swing=그네, 그네를 타다|picnic=소풍|bench=긴 의자, 벤치|sail=요트를 타다, 항해하다, 나아 가다|aquarium=수족관",
+25:"tide=조수, 간만|creature=(신의) 창조물, 피조물|desert=사막|flood=홍수|disaster=재난, 재해|explore=탐험하다|polar=북극[남극]의, 극지의|coast=해안, 연안|forest=숲, 삼림|landslide=산사태|lightning=번개, 번개 같은|lake=호수|stream=시내, 개울, 흐름, 동향|thunder=천둥, 천둥같이 큰 소리|source=원천, 수원|element=요소, 성분, 원소|ocean=바다, 대양|volcano=화산|natural=자연의, 자연스러운|breeze=산들바람|food chain=먹이 사슬|appear=나타나다|waterfall=폭포|river=강|cliff=벼랑, 절벽|valley=계곡, 골짜기|hurricane=폭풍, 허리케인|right away=곧바로, 즉시|find out=~을 찾아내다, 알아내다|earthquake=지진",
+26:"storm=폭풍(우)|icy=얼음의, 싸늘한|hail=우박, 싸락눈|snowstorm=눈보라|gale=강풍|up to=~까지|condition=상태, 상황|temperature=온도|climate=기후|mild=온화한, 포근한|on the way (to)=~로 가는 길에|degree=(온도 단위인) 도|dry=건조한, 말리다, 건조하게 하다|humid=습한, 눅눅한|blizzard=강한 눈보라, 블리자드|melt=녹다, 녹이다|sticky=끈적끈적한, 무더운|drought=가뭄|windy=바람이 부는|moist=축축한, 습기 있는|freezing=몹시 추운, 얼어붙을 듯한|sunny=햇빛이 밝은, 화창한|rainy=비가 오는|foggy=안개 낀|drizzle=이슬비|clear=청명한, 깨끗한|forecast=예측, (일기의) 예보, 예측하다, (일기·기상을) 예보하다|snowy=눈이 내리는|rainfall=강우, 강우량|cloudy=구름 낀",
+27:"harvest=수확하다|lay=알을 낳다, ~을 …에 두다|farmhouse=농가, 농가에 딸린 집|shepherd=양치기|scarecrow=허수아비|farm=농장|pasture=목장, 방목하다|livestock=가축류|ranch=농장, 목축장|cattle=소|buffalo=버팔로, 물소, 들소|pig=돼지|chicken=닭|bull=황소|shed=(작은) 헛간, 오두막, 창고|calf=송아지|vineyard=포도밭, 포도원|run away=도망치다, 달아나다|field=밭|meadow=목초지, 초원|hay=건초|cowboy=카우보이, 목동|barn=헛간|cotton=면|goat=염소|horse=말|cultivate=경작하다, 재배하다",
+28:"little by little=조금씩, 천천히|bloom=꽃, 개화, 꽃이 피다, 개화하다|bulb=구근, 알뿌리, 전구|trunk=나무의 몸통 부분, 코끼리의 코|cactus=선인장|grass=풀, 잔디, 잔디밭|bough=(나무의) 큰 가지|maple=단풍나무|thorn=가시|needle=(침엽수의) 바늘처럼 뾰족한 잎, 바늘|poisonous=독이 있는|weed=잡초, ~의 잡초를 뽑다|stem=(식물의) 줄기, 대, 유래하다, 시작되다 (from)|branch=나뭇가지, 분점, 지점|sprout=새싹, 싹이 나다, 발아하다|fertilizer=비료|palm=야자수, 손바닥|seed=씨앗, 종자|bark=나무껍질, (개가) 짖다 (at)|day by day=나날이, 서서히|bud=(식물의) 눈, 봉오리|root=뿌리, 뿌리 뽑다 (out)|pine tree=소나무|bush=관목, 작은 나무들이 우거진 관목 숲|cut off=잘라내다, 차단하다|herb=약초, 허브|petal=꽃잎|cherry tree=벚나무|bamboo=대나무|fruit=열매, 과일, 결과, 성과",
+29:"camel=낙타, 낙타색, 황갈색|sea horse=해마|make friends (with)=친구를 사귀다, ~와 친해지다|fish tank=어항|zebra=얼룩말|bear=곰|on one’s own=혼자, 혼자 힘으로|bat=박쥐|turtle=거북|lion=사자|frog=개구리|deer=사슴|dinosaur=공룡|lizard=도마뱀|crocodile=악어|dolphin=돌고래|rhino=코뿔소|fox=여우|shark=상어|whale=고래|giraffe=기린|jellyfish=해파리|leopard=표범|rat=쥐|snake=뱀|hippo=하마|bird cage=새장|kangaroo=캥거루|octopus=문어, 낙지|tiger=호랑이",
+30:"crow=까마귀|peacock=공작새|caterpillar=애벌레, 유충|ladybug=무당벌레|spider=거미|owl=올빼미|cuckoo=뻐꾸기|beetle=딱정벌레|all the time=내내, 줄곧|bee=벌|flea=벼룩|thanks to=~ 덕분에, ~ 때문에|swan=백조|swallow=제비, 삼키다|goose=거위|wing=날개|cricket=귀뚜라미|hen=암탉|penguin=펭귄|beak=부리|eagle=독수리|hummingbird=벌새|ostrich=타조|moth=나방, 좀벌레|parrot=앵무새|pigeon=비둘기|such as=~와 같은|insect=곤충|butterfly=나비|mosquito=모기",
+31:"fossil=화석|reduce=줄이다|be worried about=~에 대해 걱정하다|destroy=파괴하다, 부수다|endangered=멸종 위기의, 위험에 처한|back and forth=앞뒤로, 왔다갔다|electricity=전기|smog=스모그, 연무|raw=날것의, 가공하지 않은|cause=야기하다|ruin=파괴, 유적, 폐허 [보통 pl.]|overuse=남용, 남용하다|resource=자원|separate=분리하다|environment=환경|fuel=연료|share=공유하다|pollution=오염|global warming=지구 온난화|shortage=부족, 결핍|greenhouse=온실|damage=손상, 피해|garbage=쓰레기|protect=보호하다|acid=산, 산성의|exhaust=배기가스, 다 써버리다|effect=영향, 효과|toxic=유독한|leak=누출, 새다|pure=순수한",
+32:"lead to=~로 이어지다, ~을 초래하다|come up with=~을 찾아내다, 생각해 내다|browse=검색하다|method=방법|vacuum=진공, 공백, (진공청소기로) 청소하다|experiment=실험, 실험하다|machine=기계|prove=증명하다|transmit=보내다, 전송하다, 전염시키다|formula=공식|delete=삭제하다|inspect=조사하다|visible=눈에 보이는|invent=발명하다|react=반응하다|mobile=이동성의, 휴대 전화|wireless=무선의|multiply=곱하다, 증가시키다|measure=측정하다|device=장치|charge=충전하다|inform=알리다, 통지하다|gravity=중력|cell=세포|data=자료, 정보|chemical=화학의, 화학 약품|imagine=상상하다|technology=기술|electric=전기의|important=중요한",
+33:"light year=광년|earth=지구|astronomer=천문학자|solar=태양의|surface=표면|space station=우주 정거장|Venus=금성|satellite=위성|Jupiter=목성|lunar=달의|universe=우주|orbit=궤도, 궤도를 그리며 돌다|Mercury=수성, 수은|planet=행성|Milky Way=은하수|Big Bang=빅뱅|eclipse=식(蝕)|by chance=우연히, 뜻밖에|galaxy=은하|crew=(비행기나 배의) 승무원|telescope=망원경|Saturn=토성|space shuttle=우주 왕복선|ring=고리, 반지|outer=외부의, 외곽의|comet=혜성|Mars=화성|astronomy=천문학|far from=~에서 멀리, 전혀 ~이 아닌|rocket=로켓, 로켓으로 쏘아 올리다",
+34:"heat=열, 가열하다|nuclear=원자핵의|wind=바람|power line=송전선|crisis=위기|be made up of=~로 구성되다, 이루어지다|abundant=풍부한, 풍족한|transmission tower=송전탑|careless=부주의한|coal=석탄|natural gas=천연가스|produce=생산하다, 만들어 내다|windmill=풍차|radioactive=방사능을 가진|consume=소 모하다|turn into=~로 변하다, 바뀌다|dam=댐|power=힘, 권력, 에너지|solar collector=태양열 집열기|battery=배터리|efficiency=효율|conserve=보전하다, 아끼다, 절약하다|utility pole=전신주|transform=바꾸다, 변형시키다|mine=광산, 지뢰|and so on=(기타) 등등|factory=공장|authorized=권한이 부여된|tidal=조수의|generate=생성하다, 발생시키다",
+35:"counsel=상담, 상담하다, 권고하다|educate=교육하다, 육성하다|pay attention to=~에 주의하다, 주목하다|elementary=기초의, 기본이 되는|kindergarten=유치원|absent=결석한|entrance=입장, 입학|discuss=토론하다|semester=학기|intelligence=지성, 지능|explain=설명하다|college=단과대학|tutor=가정교사, 개인 지도 교사|university=종합대학|evaluate=평가하다|knowledge=지식|memorize=암기하다|exam=시험|scholarship=장학금|attend=출석하다, 참석하다|academic=학술적인, 학문적인|instruct=교수하다, 가르치다|admit=받아들이다, 인정하다|encourage=용기를 북돋우다, 격려하다|play a role (in)=(~에서) 역할을 하다|graduate=졸업하다|pupil=학생|submit=제출하다|alternative=대안, 대안의|lecture=강의",
+36:"P.E.=체육|senior=선배, 손위의, 최고 학년의|classmate=급우, 학급 친구|schoolmate=학교 친구, 동창생|locker=(자물쇠가 달린) 사물함, 로커|textbook=교과서|partner=짝, 동료, 협력자|marker=마커펜|principal=교장|project=계획, 기획, 프로젝트|bulletin board=게시판|chalk board=칠판|homeroom teacher=담임 선생님|get along with=~와 잘 지내다, 어울리다|library=도서관|ask ~ a favor=~에게 부탁을 하다|classroom=교실|auditorium=강당|assignment=과제, 숙제|club=동아리|cafeteria=식당, 간이식당, 구내식당|math=수학|hall=강당, 부속 회관|take part in=~에 참여[참가]하다|laboratory=실습실, 연습실|chalk=분필|conversation=대화, 회화|homework=숙제|subject=과목, 주제|hallway=복도",
+37:"predict=예측하다, 예언하다|donate=기부하다|citizen=시민, 국민|moral=도덕, 윤리, 도덕적인|import=수입, 수입하다|culture=문화|show off=자랑하다, 내세우다|obstacle=장애, 장애물|invest=투자하다|duty=의무, 임무, 세금|property=재산, 소유물|account=계좌|influence=영향, 영향을 미치다|salary=급여|debt=빚, 부채|individual=개인, 개인의, 개인적인|demand=수요, 요구하다|relationship=관계, 사이|responsibility=책임|tradition=전통|local=지역의, 현지의|supply=공급, 공급하다|employ=고용하다|crowd=군중|export=수출, 수출하다|look for=~을 찾다, 구하다|public=대중의, 공공의, 공개된|value=가치, 값, 소중히 여기다|status=지위, 상태|consumer=소비자",
+38:"witness=목격자, 증인, 목격하다|illegal=불법적인|trial=재판, 시행|elect=선출하다|look into=~을 조사하다, 살펴보다|party=정당|guilty=유죄의, 죄책감의|protest=항의, 항의하다|compensate=보상하다, 변상하다|democracy=민주주의|majority=대다수, 과반수, 다수의|vote=투표, 투표하다|government=정부, 통치|arrest=체포, 체포하다|crime=범죄|innocent=무죄의, 결백한|minority=소수, 소수의|gap=차이, 격차|diplomat=외교관|sentence=형벌, 문장|justice=정의|suspect=용의자, 의심하다|policy=정책|punish=처벌하다, 벌주다|victim=희생자|murder=살인|represent=대표하다, 나타내다|candidate=후보자|be supposed to=~하기로 되어 있다, ~해야 한다, ~으로 여겨진다|argue=논하다, 주장하다",
+39:"date back=~까지 거슬러 올라가다|independence=독립|soul=정신, 영혼|belief=믿음, 신념|colony=식민지|ceremony=의식, 예식|faithful=신실한, 성실한|charity=자선, 자애|Hinduism=힌두교|religious=종교의|attack=공격, 공격하다|invade=침입하다, 침략하다|civilization=문명|Judaism=유대교|rule=지배, 통치, 규칙|age=나이, 시대, 시기|war=전쟁|be based on=~에 기초하다, 근거하다|weapon=무기|Christianity=기독교|century=세기, 100년|ancient=고대의, 구식의|empire=제국|peace=평화|pray=기도하다, 기원하다|Islam=이슬람교|battle=싸움, 전투|spiritual=정신적인, 영적인|revolution=혁명|Buddhism=불교",
+40:"mutual=서로의, 상호의|increase=증가, 증가하다|break out=발발하다, 발생하다|suffer=(고통 등을) 겪다, 당하다 (from)|native=~ 출신자, 토착민, 토착의, 타고난|border=국경, 경계|international=국제적인|global=세계적인|decrease=감소, 감소하다|immigrate=(타국에서) 이민을 오다|population=인구|ethnic=민족의, 인종의|region=지역, 지방|orphan=고아|consist of=~으로 이루어지다, 구성되다|support=원조, 지원, 원조하다, 지지하다|national=국가의|rescue=구하다|rural=시골의|urban=도시의|fund=기금|hunger=배고픔, 기아|agreement=협정, 계약, 동의, 합의|statistic=통계치|organization=기구|aid=원조, 지원, 구조|foreign=외국의|community=주민, 지역 사회, 공동체 (의식)|race=인종, 민족, 경주|different=다른"
+/*NEXT3*/}};
   var curBook=Object.keys(BOOKS)[0],sel={};
   function pickDays(){var out=[];Object.keys(sel).forEach(function(d){if(sel[d])BOOKS[curBook][d].split("|").forEach(function(s){var i=s.indexOf("=");if(i<0)i=s.indexOf(" ");out.push({w:s.slice(0,i),m:s.slice(i+1)});});});return out;}
   function drawDays(){var b=$("books");b.innerHTML="";Object.keys(BOOKS).forEach(function(k){var x=document.createElement("button");x.className="day"+(k===curBook?" on":"");x.style.padding="8px 12px";x.textContent=k;x.onclick=function(){curBook=k;sel={};drawDays();};b.appendChild(x);});var g=$("days");g.innerHTML="";for(var d=1;d<=50;d++){(function(d){var x=document.createElement("button");x.className="day"+(sel[d]?" on":"");x.textContent="Day "+d;x.disabled=!BOOKS[curBook][d];x.onclick=function(){sel[d]=!sel[d];x.classList.toggle("on",!!sel[d]);};g.appendChild(x);})(d);}}
@@ -218,7 +295,37 @@ label.chk{font-size:14px;color:var(--sub);display:flex;gap:6px;align-items:cente
     return out;
   }
   function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
-  function show(id){["setup","quiz","result"].forEach(function(s){$(s).classList.toggle("hide",s!==id)});}
+  function show(id){["setup","quiz","result","notes","mylog"].forEach(function(s){$(s).classList.toggle("hide",s!==id)});updCount();if(id==="notes")renderNotes();if(id==="setup")updStat();if(id==="mylog")renderMy();}
+  function dkey(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
+  function loadDays(){try{var a=JSON.parse(localStorage.getItem("wordquiz-days")||"[]");return Array.isArray(a)?a:[];}catch(e){return [];}}
+  function markToday(){var a=loadDays(),k=dkey(new Date());if(a.indexOf(k)<0){a.push(k);try{localStorage.setItem("wordquiz-days",JSON.stringify(a.slice(-800)));}catch(e){}}}
+  function dstats(){var a=loadDays(),m={};a.forEach(function(k){m[k]=1;});var d=new Date(),st=0;if(!m[dkey(d)])d.setDate(d.getDate()-1);while(m[dkey(d)]){st++;d.setDate(d.getDate()-1);}return {streak:st,nd:a.length};}
+  function getNick(){try{return (localStorage.getItem("wordquiz-name")||"").slice(0,12);}catch(e){return "";}}
+  function nickEdit(el,after){
+    if(el.querySelector(".nickrow"))return;
+    var r=document.createElement("div");r.className="nickrow";r.style.cssText="flex-basis:100%;display:flex;gap:6px";
+    var inp=document.createElement("input");inp.type="text";inp.className="spell";inp.maxLength=12;inp.value=getNick();inp.placeholder="이름이나 닉네임 (12자까지)";inp.style.cssText="flex:1;font-size:15px;padding:8px 10px;margin:0";inp.autocomplete="off";
+    var ok=document.createElement("button");ok.className="ghost";ok.style.cssText="padding:6px 12px;font-size:13px";ok.textContent="저장";
+    function save(){try{localStorage.setItem("wordquiz-name",inp.value.trim().slice(0,12));}catch(e){}after();}
+    ok.onclick=save;inp.onkeydown=function(e){if(e.key==="Enter")save();};
+    r.appendChild(inp);r.appendChild(ok);el.appendChild(r);inp.focus();
+  }
+  function updStat(){
+    var s=dstats(),nk=getNick(),el=$("stat");el.innerHTML="";
+    var sp=document.createElement("span");
+    sp.innerHTML=(nk?"<b></b>님 ":"")+(s.streak?"🔥 <b>"+s.streak+"일 연속</b> 학습 중":"🌱 오늘 학습을 시작해 봐요");
+    if(nk)sp.querySelector("b").textContent=nk;
+    el.appendChild(sp);
+    var bt=document.createElement("button");bt.className="ghost";bt.style.cssText="padding:6px 10px;font-size:13px";bt.textContent="📒 나의 기록";bt.onclick=function(){show("mylog");};
+    el.appendChild(bt);
+  }
+  function renderMy(){
+    var s=dstats(),nk=getNick(),bx=$("nickbox");bx.innerHTML="";
+    $("msd").textContent=s.streak;$("msx").textContent=s.nd;
+    var ns=document.createElement("span");ns.textContent=nk?"이름: "+nk:"이름(닉네임)을 정해 보세요";bx.appendChild(ns);
+    var nb=document.createElement("button");nb.className="ghost";nb.style.cssText="padding:6px 10px;font-size:13px";nb.textContent="✏️ "+(nk?"이름 바꾸기":"이름 정하기");
+    nb.onclick=function(){nickEdit(bx,renderMy);};bx.appendChild(nb);
+  }
 
   var noTts=!("speechSynthesis" in window)||typeof SpeechSynthesisUtterance==="undefined";
   function note(m){var n=$("ttsnote");n.textContent=m;n.classList.toggle("hide",!m);}
@@ -237,7 +344,7 @@ label.chk{font-size:14px;color:var(--sub);display:flex;gap:6px;align-items:cente
   }
 
   function begin(list,qs){spell=!!qs;
-    words=list;if(qs){order=shuffle(qs);}else{order=$("shuf").checked?shuffle(list):list.slice();var c=+$("cnt").value;if(c&&c<order.length)order=order.slice(0,c);}
+    words=list;extra=[];if(qs){order=shuffle(qs);}else{order=$("shuf").checked?shuffle(list):list.slice();var c=+$("cnt").value;if(c&&c<order.length)order=order.slice(0,c);}
     idx=0;score=0;wrong=[];show("quiz");next();
   }
 
@@ -250,7 +357,7 @@ label.chk{font-size:14px;color:var(--sub);display:flex;gap:6px;align-items:cente
     $("q").textContent=cur.w;
     $("prog").textContent=(idx+1)+" / "+order.length;
     $("barfill").style.width=(idx/order.length*100)+"%";
-    var pool=shuffle(words.filter(function(x){return x.m!==cur.m})).slice(0,3);
+    var pool=shuffle(words.concat(extra).filter(function(x){return x.m!==cur.m})).slice(0,3);
     var choices=shuffle(pool.concat([cur]));
     var box=$("opts");box.innerHTML="";
     choices.forEach(function(c){
@@ -258,6 +365,7 @@ label.chk{font-size:14px;color:var(--sub);display:flex;gap:6px;align-items:cente
       b.onclick=function(){pick(b,c,cur)};
       box.appendChild(b);
     });
+    updMark(cur);
     if($("auto").checked)speak(cur.w);
   }
 
@@ -265,7 +373,7 @@ label.chk{font-size:14px;color:var(--sub);display:flex;gap:6px;align-items:cente
     if(locked)return;locked=true;
     var ok=c.m===cur.m;
     if(ok){score++;btn.classList.add("ok");}
-    else{btn.classList.add("no");wrong.push(cur);
+    else{btn.classList.add("no");wrong.push(cur);addAuto(cur);updMark(cur);
       Array.prototype.forEach.call($("opts").children,function(o){if(o.textContent===cur.m)o.classList.add("ok");});}
     Array.prototype.forEach.call($("opts").children,function(o){o.disabled=true;});
     setTimeout(function(){idx++;next();},ok?700:1600);
@@ -275,7 +383,7 @@ label.chk{font-size:14px;color:var(--sub);display:flex;gap:6px;align-items:cente
     $("prog").textContent="스펠링 "+(idx+1)+" / "+order.length;
     $("barfill").style.width=(idx/order.length*100)+"%";
     $("q").style.fontSize="28px";
-    $("q").textContent=cur.m;
+    $("q").textContent=cur.m;updMark(cur);
     var box=$("opts");box.innerHTML="";
     var inp=document.createElement("input");inp.type="text";inp.className="spell";inp.autocomplete="off";inp.autocapitalize="off";inp.spellcheck=false;inp.placeholder="영어 단어를 입력하세요";
     var go=document.createElement("button");go.className="primary";go.textContent="확인";
@@ -285,7 +393,7 @@ label.chk{font-size:14px;color:var(--sub);display:flex;gap:6px;align-items:cente
       var ok=inp.value.trim().toLowerCase()===cur.w.toLowerCase();
       inp.disabled=true;go.disabled=true;
       if(ok){score++;fb.textContent="정답! "+cur.w;fb.className="fb ok";}
-      else{wrong.push(cur);fb.textContent="정답: "+cur.w;fb.className="fb no";speak(cur.w);}
+      else{wrong.push(cur);addAuto(cur);updMark(cur);fb.textContent="정답: "+cur.w;fb.className="fb no";speak(cur.w);}
       setTimeout(function(){idx++;next();},ok?800:2200);
     }
     go.onclick=submit;
@@ -296,7 +404,8 @@ label.chk{font-size:14px;color:var(--sub);display:flex;gap:6px;align-items:cente
   function finish(){
     $("barfill").style.width="100%";
     $("score").textContent=score+" / "+order.length;
-    var nm=$("sname").value.trim()||"(이름 없음)";var dt=new Date();
+    markToday();var st=dstats(),nk=getNick();$("rstreak").textContent="🔥 "+(nk?nk+"님, ":"")+st.streak+"일 연속 학습 중이에요!";
+    var nm=nk||"(이름 없음)";var dt=new Date();
     var tm=dt.getFullYear()+"."+(dt.getMonth()+1)+"."+dt.getDate()+" "+("0"+dt.getHours()).slice(-2)+":"+("0"+dt.getMinutes()).slice(-2);
     rtext="[단어시험 결과]\n이름: "+nm+"\n범위: "+info+"\n방식: "+(spell?"스펠링":"객관식")+"\n점수: "+score+" / "+order.length+"\n일시: "+tm+(wrong.length?"\n틀린 단어: "+wrong.map(function(x){return x.w}).join(", "):"");
     $("rcard").textContent=rtext;$("copy").textContent="결과 복사하기";
@@ -308,19 +417,18 @@ label.chk{font-size:14px;color:var(--sub);display:flex;gap:6px;align-items:cente
   }
 
   $("start").onclick=function(){
-    try{localStorage.setItem("wordquiz-name",$("sname").value);}catch(e){}
     info=$("cust").open?"직접 입력":curBook+" Day "+Object.keys(sel).filter(function(d){return sel[d]}).sort(function(a,b){return a-b}).join(", ");
     var l=$("cust").open?parse($("list").value):pickDays();
     if(l.length<4){alert($("cust").open?"단어를 4개 이상 입력해 주세요. (형식: 영어단어, 뜻)":"시험 볼 Day를 선택해 주세요.");return;}
     try{localStorage.setItem(KEY,$("list").value);}catch(e){}
-    begin(l);
+    fromNotes=false;begin(l);
   };
   $("say").onclick=function(){speak(order[idx].w)};
-  $("quit").onclick=function(){try{speechSynthesis.cancel()}catch(e){};show("setup")};
-  $("again").onclick=function(){show("setup")};
+  $("quit").onclick=function(){try{speechSynthesis.cancel()}catch(e){};show(fromNotes?"notes":"setup")};
+  $("again").onclick=function(){show(fromNotes?"notes":"setup")};
   $("all").onclick=function(){Object.keys(BOOKS[curBook]).forEach(function(d){sel[d]=true});drawDays();};
   $("none").onclick=function(){sel={};drawDays();};
-  try{$("sname").value=localStorage.getItem("wordquiz-name")||"";}catch(e){}
+  $("myback").onclick=function(){show("setup");};
   var PH="a56671986e38f27fe10b49cba42435478fd670bfb70d24c523253cf9d5cece6b";
   function sha(s){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)).then(function(h){return Array.prototype.map.call(new Uint8Array(h),function(x){return("0"+x.toString(16)).slice(-2)}).join("");});}
   function unlock(){$("gate").classList.add("hide");show("setup");}
@@ -328,6 +436,35 @@ label.chk{font-size:14px;color:var(--sub);display:flex;gap:6px;align-items:cente
   $("pwgo").onclick=tryPw;$("pw").onkeydown=function(e){if(e.key==="Enter")tryPw();};
   try{if(localStorage.getItem("wordquiz-ok")===PH)unlock();}catch(e){}
   $("copy").onclick=function(){var b=$("copy");function ok(){b.textContent="복사됨! 카톡에 붙여넣으세요";}function fb(){var ta=document.createElement("textarea");ta.value=rtext;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");ok();}catch(e){b.textContent="화면을 캡처해 보내주세요";}document.body.removeChild(ta);}try{navigator.clipboard.writeText(rtext).then(ok,fb);}catch(e){fb();}};
+  function renderNotes(){
+    var ks=nkeys().sort(function(a,b){return (notes[b].n||0)-(notes[a].n||0)||a.localeCompare(b);});
+    var ul=$("nlist");ul.innerHTML="";
+    $("nhint").textContent=ks.length?("총 "+ks.length+"개 · 틀린 단어는 자동으로 저장되고, ⭐로 직접 저장한 단어도 여기 모여요. 외운 단어는 ✕로 빼세요."):"아직 비어 있어요. 퀴즈에서 틀린 단어는 자동으로, 헷갈리는 단어는 ⭐ 버튼으로 저장돼요.";
+    ks.forEach(function(k){
+      var li=document.createElement("li");
+      var nw=document.createElement("div");nw.className="nw";
+      var b=document.createElement("b");b.textContent=k;var tg=document.createElement("span");tg.className="tag";tg.style.display="inline";
+      tg.textContent=(notes[k].n?"틀림 "+notes[k].n+"회":"")+(notes[k].n&&notes[k].mine?" · ":"")+(notes[k].mine?"⭐직접":"");
+      if(tg.textContent)b.appendChild(tg);
+      var m=document.createElement("span");m.textContent=notes[k].m;
+      nw.appendChild(b);nw.appendChild(m);
+      var sp=document.createElement("button");sp.textContent="🔊";sp.setAttribute("aria-label","발음 듣기");sp.onclick=function(){speak(k)};
+      var rm=document.createElement("button");rm.textContent="✕";rm.setAttribute("aria-label","노트에서 빼기");rm.onclick=function(){delete notes[k];saveNotes();renderNotes();updCount();};
+      li.appendChild(nw);li.appendChild(sp);li.appendChild(rm);ul.appendChild(li);
+    });
+    $("nact").classList.toggle("hide",!ks.length);
+  }
+  $("opennotes").onclick=function(){fromNotes=false;show("notes");};
+  $("nback").onclick=function(){fromNotes=false;show("setup");};
+  $("nstart").onclick=function(){
+    var l=noteList();if(!l.length)return;
+    var sp=document.querySelector('input[name="nmode"]:checked').value==="s";
+    fromNotes=true;info="오답 노트";spell=sp;words=l;
+    extra=sp?[]:shuffle(allBookWords()).slice(0,40);
+    if(!sp&&l.length+extra.length<4){alert("보기를 만들 단어가 부족해요. 스펠링 시험을 이용해 주세요.");return;}
+    order=shuffle(l);idx=0;score=0;wrong=[];show("quiz");next();
+  };
+  updCount();
   drawDays();
   $("retry").onclick=function(){begin(words.slice(),wrong.slice())};
   if("speechSynthesis" in window){speechSynthesis.getVoices();}
