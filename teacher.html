@@ -152,7 +152,9 @@ details.tp .chips{padding:0 12px 12px}
     <div class="row" style="margin-bottom:10px"><h2 style="margin:0">학생 녹음</h2><span class="sp"></span>
       <select id="rstu" class="inp" style="width:auto"></select>
       <label class="hint" style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="rnew"> 안 들은 것만</label>
+      <button class="ghost" id="rclean">🗑 들은 녹음 파일 정리</button>
       <button class="ghost" id="rreload">새로고침</button></div>
+    <p class="msg" id="rmsg"></p>
     <p class="hint" style="margin-top:0">학생은 문장마다 마지막 녹음 1개만 남아요. 피드백을 저장하면 학생 앱의 그 문장과 '나의 기록'에 보여요.</p>
     <div id="rlist"></div>
   </section>
@@ -373,7 +375,7 @@ details.tp .chips{padding:0 12px 12px}
     if(!confirm(s.name+" ("+s.login_id+") 학생 계정을 삭제할까요?\n연습 기록, 오답 노트, 녹음이 모두 지워지고 되돌릴 수 없어요."))return;
     msg("dmsg","삭제하는 중…");
     sb.from("recordings").select("path").eq("user_id",s.id).then(function(r){
-      var paths=(chk(r)||[]).map(function(x){return x.path;});
+      var paths=(chk(r)||[]).map(function(x){return x.path;}).filter(Boolean);
       return paths.length?sb.storage.from("recordings").remove(paths):null;
     }).then(function(){return sb.rpc("teacher_delete_student",{student:s.id});}).then(function(r){
       chk(r);curDetail=null;$("p-detail").classList.add("hide");loadStudents();
@@ -490,6 +492,29 @@ details.tp .chips{padding:0 12px 12px}
   }
   $("rreload").onclick=function(){loadRecs();};
   $("rstu").onchange=drawRecs;$("rnew").onchange=drawRecs;
+  /* 녹음 지우기: 피드백이 있으면 파일만 지우고 피드백은 남김, 없으면 기록까지 삭제 */
+  function delRecs(list){
+    var paths=list.filter(function(x){return x.path;}).map(function(x){return x.path;});
+    var p=paths.length?sb.storage.from("recordings").remove(paths).then(chk):Promise.resolve();
+    return p.then(function(){
+      return Promise.all(list.map(function(x){
+        var q=x.feedback?sb.from("recordings").update({path:"",heard:true}):sb.from("recordings").delete();
+        return q.eq("user_id",x.user_id).eq("sentence_id",x.sentence_id).then(chk).then(function(){
+          if(x.feedback){x.path="";x.heard=true;}else{RECS=RECS.filter(function(y){return y!==x;});}
+        });
+      }));
+    });
+  }
+  $("rclean").onclick=function(){
+    var f=$("rstu").value;
+    var list=RECS.filter(function(x){return x.path&&x.heard&&(!f||x.user_id===f);});
+    if(!list.length){msg("rmsg","정리할 녹음이 없어요. (이미 들은 녹음만 정리돼요)");return;}
+    var fb=list.filter(function(x){return x.feedback;}).length;
+    if(!confirm("이미 들은 녹음 "+list.length+"개의 파일을 지울까요?"+(fb?"\n피드백을 준 "+fb+"개는 피드백 글이 학생 앱에 그대로 남아요.":"")+"\n지운 녹음은 되돌릴 수 없어요."))return;
+    $("rclean").disabled=true;msg("rmsg","정리하는 중…");
+    delRecs(list).then(function(){$("rclean").disabled=false;msg("rmsg",list.length+"개 정리했어요.","good");drawRecs();loadRecs(true);})
+      .catch(function(e){$("rclean").disabled=false;msg("rmsg","정리하지 못했어요: "+errText(e)+(/policy|permission/i.test(errText(e))?" (3_teacher_delete_recordings.sql을 실행했는지 확인해 주세요)":""),"bad");loadRecs();});
+  };
   function drawRecs(){
     var box=$("rlist");box.innerHTML="";
     var f=$("rstu").value,onlyNew=$("rnew").checked;
@@ -516,11 +541,19 @@ details.tp .chips{padding:0 12px 12px}
           .catch(function(e){sv.disabled=false;sm.textContent=errText(e);sm.className="msg bad";});
       };
       var nw=el("span",{cls:"new",text:x.heard?"":"● 새 녹음"});
+      var del=el("button",{cls:"ghost sm",text:"🗑 삭제",title:"녹음 삭제"});
+      del.onclick=function(){
+        if(!confirm(x.feedback?"이 녹음 파일을 지울까요?\n피드백 글은 학생 앱에 그대로 남아요.":"이 녹음을 지울까요? 되돌릴 수 없어요."))return;
+        del.disabled=true;
+        delRecs([x]).then(function(){drawRecs();loadRecs(true);})
+          .catch(function(e){del.disabled=false;alert("지우지 못했어요: "+errText(e)+(/policy|permission/i.test(errText(e))?"\n3_teacher_delete_recordings.sql을 실행했는지 확인해 주세요.":""));});
+      };
+      var media=x.path?[pl,au,nat]:[el("span",{cls:"muted",text:"🗑 녹음 파일은 지웠어요 · 피드백만 남아 있어요"}),nat];
       box.appendChild(el("div",{cls:"rec"},[
-        el("div",{cls:"row"},[el("b",{text:s?(s.name||s.login_id):"(삭제된 학생)"}),el("span",{cls:"muted",text:when(x.updated_at)}),nw]),
+        el("div",{cls:"row"},[el("b",{text:s?(s.name||s.login_id):"(삭제된 학생)"}),el("span",{cls:"muted",text:when(x.updated_at)}),nw,el("span",{cls:"sp"}),del]),
         el("div",{cls:"ko",style:"margin-top:4px;white-space:pre-line",text:r?koOf(r.ko):"(삭제된 문장)"}),
         el("div",{cls:"en",style:"white-space:pre-line",text:r?r.en:""}),
-        el("div",{cls:"row",style:"margin:8px 0"},[pl,au,nat]),
+        el("div",{cls:"row",style:"margin:8px 0"},media),
         ta,el("div",{cls:"row",style:"margin-top:6px"},[sv,sm])
       ]));
     });
