@@ -161,6 +161,7 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
     <div class="opts">
       <label class="pl"><input type="checkbox" id="shuf" checked><span>순서 섞기</span></label>
       <label class="pl"><input type="checkbox" id="slow"><span>천천히 읽기</span></label>
+      <label class="pl"><input type="checkbox" id="autorec" checked><span>3번째 자동 녹음</span></label>
     </div>
   </div>
   <button class="primary" id="start">연습 시작</button>
@@ -248,7 +249,7 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
   var cur=[],idx=0,revealed=false,runId=0,sel={},curG=0,lastList=[],openT={},openS={},LV=0,mode="speak",bres={},bself={},bstate=null;var LVN=["","초급","중급","고급"];
   var noTts=!("speechSynthesis" in window)||typeof SpeechSynthesisUtterance==="undefined";
 
-  function show(id){document.body.classList.remove("kb");if(id!=="card")recReset();["gate","loading","setup","card","done","log","notes"].forEach(function(s){$(s).classList.toggle("hide",s!==id)});if(id==="setup")updStat();if(id==="log")renderLog();if(id==="notes")renderNotes();}
+  function show(id){document.body.classList.remove("kb");if(id!=="card")recReset();["gate","loading","setup","card","done","log","notes"].forEach(function(s){$(s).classList.toggle("hide",s!==id)});if(id==="setup"){updStat();if(typeof refreshLive==="function")refreshLive();}if(id==="log")renderLog();if(id==="notes")renderNotes();}
   var NOTES={};
   var ALTS={};
   function note(m){var n=$("ttsnote");n.textContent=m;n.classList.toggle("hide",!m);}
@@ -334,19 +335,26 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
         enShow(false);
         $("rmsg").textContent="3번째 · "+(li+1)+"/"+lines.length+"줄 · 한국어를 듣고 영어로 말해 보세요 🎤";
         speak(kos[li]||"",function(){
-          if(my!==runId)return;
+          if(!alive())return;
+          autoTalk(true);if(recOn)$("rmsg").textContent="🔴 녹음 중 · "+(li+1)+"/"+lines.length+"줄 · 영어로 말해 보세요 🎤";
           setTimeout(function(){
-            if(my!==runId)return;
+            if(!alive())return;
+            autoTalk(false);
             $("rmsg").textContent="3번째 · "+(li+1)+"/"+lines.length+"줄 · 영어로 읽어 줄게요 🔊";
-            speak(l,function(){if(my!==runId)return;setTimeout(function(){if(my!==runId)return;adv();},400);});
-          },pause);
+            speak(l,function(){if(!alive())return;setTimeout(function(){if(!alive())return;adv();},400);});
+          },recOn?pause+800:pause);
         },"ko-KR");
       }
     }
+    var recOn=false;
+    function alive(){if(my!==runId){autoCancel(my);return false;}return true;}
     function adv(){
       li++;
       if(li<lines.length){nextLine();}
-      else{n++;setDots(n);li=0;if(n<3){nextLine();}else{enShow(true);$("rmsg").textContent="잘했어요! 3번 읽기 완료 👏";$("r3").disabled=false;}}
+      else{n++;setDots(n);li=0;
+        if(n<2){nextLine();}
+        else if(n===2){autoBegin(cur[idx],my).then(function(on){recOn=on;if(!alive())return;nextLine();});}
+        else{autoEnd(my);enShow(true);$("rmsg").textContent="잘했어요! 3번 읽기 완료 👏";$("r3").disabled=false;}}
     }
     nextLine();
   }
@@ -368,21 +376,26 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
       }else{
         enShow(false);
         $("rmsg").textContent="3번째 · 한국어를 듣고 영어로 말해 보세요 🎤";
-        speak(ko,function(){
-          if(my!==runId)return;
-          setTimeout(function(){
-            if(my!==runId)return;
-            enShow(true);
-            $("rmsg").textContent="3번째 · 영어로 읽어 줄게요 🔊";
-            speak(t,function(){
-              if(my!==runId)return;
-              n++;setDots(n);
-              $("rmsg").textContent="잘했어요! 3번 읽기 완료 👏";$("r3").disabled=false;
-            });
-          },pause);
-        },"ko-KR");
+        autoBegin(cur[idx],my).then(function(on){
+          if(!alive())return;
+          speak(ko,function(){
+            if(!alive())return;
+            autoTalk(true);if(on)$("rmsg").textContent="🔴 녹음 중 · 영어로 말해 보세요 🎤";
+            setTimeout(function(){
+              if(!alive())return;
+              autoTalk(false);enShow(true);
+              $("rmsg").textContent="3번째 · 영어로 읽어 줄게요 🔊";
+              speak(t,function(){
+                if(!alive())return;
+                n++;setDots(n);autoEnd(my);
+                $("rmsg").textContent="잘했어요! 3번 읽기 완료 👏";$("r3").disabled=false;
+              });
+            },on?pause+800:pause);
+          },"ko-KR");
+        });
       }
     }
+    function alive(){if(my!==runId){autoCancel(my);return false;}return true;}
     round();
   }
 
@@ -622,9 +635,40 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
     if(rec.audio){try{rec.audio.pause();}catch(e){}}
     if(rec.url){try{URL.revokeObjectURL(rec.url);}catch(e){}rec.url=null;}
     var b=$("recbtn");if(!b)return;
-    b.classList.remove("on");b.textContent="🎙 녹음하기";
+    rec.auto=false;rec.token=null;
+    b.classList.remove("on");b.textContent="🎙 녹음하기";b.classList.toggle("hide",autoWanted());
     $("recplay").classList.add("hide");$("reccmp").classList.add("hide");$("fbk").classList.add("hide");
-    recMsg("내 목소리를 녹음해서 원어민 발음과 비교해 보세요.");
+    recMsg(autoWanted()?"🎙 3번 같이 읽기의 3번째에 내 목소리가 자동으로 녹음돼요.":"내 목소리를 녹음해서 원어민 발음과 비교해 보세요.");
+  }
+  /* 3번 같이 읽기 3번째 자동 녹음: 학생이 말하는 동안만 녹음하고 원어민 소리가 날 때는 멈춤 */
+  function autoWanted(){var c=$("autorec");return !!(c&&c.checked&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);}
+  function autoBegin(p,token){
+    if(!autoWanted())return Promise.resolve(false);
+    if(rec.mr&&rec.mr.state!=="inactive"){rec.mr.onstop=null;try{rec.mr.stop();}catch(e){}}
+    rec.mr=null;recStopStream();
+    return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}).then(function(st){
+      if(token!==runId||cur[idx]!==p||$("card").classList.contains("hide")){st.getTracks().forEach(function(t){t.stop();});return false;}
+      rec.stream=st;rec.chunks=[];rec.p=p;rec.token=token;rec.auto=true;
+      var mt=recMime(),mr;try{mr=mt?new MediaRecorder(st,{mimeType:mt}):new MediaRecorder(st);}catch(e){mr=new MediaRecorder(st);}
+      rec.mr=mr;
+      mr.ondataavailable=function(e){if(e.data&&e.data.size)rec.chunks.push(e.data);};
+      mr.onstop=recDone;
+      mr.start();rec.t0=Date.now();
+      rec.canPause=typeof mr.pause==="function";
+      if(rec.canPause){try{mr.pause();}catch(e){rec.canPause=false;}}
+      recMsg("🎙 녹음 준비됐어요. 한국어를 들은 뒤 영어로 말해 보세요.");
+      return true;
+    }).catch(function(e){recMsg(e&&e.name==="NotAllowedError"?"마이크가 막혀 있어서 녹음은 건너뛰었어요. 브라우저 설정에서 이 사이트의 마이크를 허용해 주세요.":"마이크를 켤 수 없어서 녹음은 건너뛰었어요.");return false;});
+  }
+  function autoTalk(on){
+    var mr=rec.mr;if(!mr||!rec.auto||!rec.canPause)return;
+    try{if(on&&mr.state==="paused")mr.resume();else if(!on&&mr.state==="recording")mr.pause();}catch(e){}
+  }
+  function autoEnd(token){if(rec.token!==token||!rec.mr||rec.mr.state==="inactive")return;try{rec.mr.stop();}catch(e){recDone();}}
+  function autoCancel(token){
+    if(rec.token!==token)return;
+    if(rec.mr&&rec.mr.state!=="inactive"){rec.mr.onstop=null;try{rec.mr.stop();}catch(e){}}
+    rec.mr=null;rec.auto=false;rec.token=null;recStopStream();
   }
   function recStart(){
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){recMsg("이 브라우저에서는 녹음을 할 수 없어요. Safari나 Chrome에서 열어 주세요.");return;}
@@ -633,7 +677,7 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
     recMsg("마이크를 켜는 중…");
     navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}).then(function(st){
       if(cur[idx]!==p||$("card").classList.contains("hide")){st.getTracks().forEach(function(t){t.stop();});return;}
-      recStopStream();rec.stream=st;rec.chunks=[];rec.p=p;
+      recStopStream();rec.stream=st;rec.chunks=[];rec.p=p;rec.auto=false;rec.token=null;
       var mt=recMime(),mr;try{mr=mt?new MediaRecorder(st,{mimeType:mt}):new MediaRecorder(st);}catch(e){mr=new MediaRecorder(st);}
       rec.mr=mr;
       mr.ondataavailable=function(e){if(e.data&&e.data.size)rec.chunks.push(e.data);};
@@ -648,7 +692,7 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
   function recStop(){clearInterval(rec.timer);if(rec.mr&&rec.mr.state!=="inactive"){try{rec.mr.stop();}catch(e){recDone();}}}
   function recDone(){
     clearInterval(rec.timer);recStopStream();
-    var b=$("recbtn");b.classList.remove("on");b.textContent="🎙 다시 녹음";
+    var b=$("recbtn");b.classList.remove("on","hide");b.textContent="🎙 다시 녹음";rec.auto=false;
     var type=(rec.mr&&rec.mr.mimeType)||(rec.chunks[0]&&rec.chunks[0].type)||"audio/webm";
     var blob=new Blob(rec.chunks,{type:type}),p=rec.p;rec.mr=null;
     if(!blob.size||Date.now()-rec.t0<500){recMsg("녹음된 소리가 없어요. 다시 해 볼까요?");return;}
@@ -963,6 +1007,8 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
   };
   $("home").onclick=function(){stop();sel={};drawSets();show("setup");};
 
+  try{if(localStorage.getItem("speak-autorec")==="0")$("autorec").checked=false;}catch(e){}
+  $("autorec").onchange=function(){try{localStorage.setItem("speak-autorec",this.checked?"1":"0");}catch(e){}};
   try{var sm=localStorage.getItem("speak-mode");if(sm==="blank"||sm==="speak"){Array.prototype.forEach.call(document.querySelectorAll('input[name="pm"]'),function(r){r.checked=r.value===sm;});}}catch(e){}
 
   /* ---- 로그인과 서버에서 불러오기 ---- */
@@ -1023,7 +1069,7 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
       SESS=res[1].map(function(s){return {t:Date.parse(s.created_at),m:s.mode,n:s.n,ok:s.ok,tot:s.tot,lab:s.label||"연습",asg:s.assignment_id};}).reverse();
       notes={};res[2].forEach(function(w){var p=SID2P[w.sentence_id];if(p)notes[p[1]]={k:p[0],n:w.n||0,m:w.m?1:0,s:p[3]==="s"?1:0,id:w.sentence_id};});
       RECS={};res[3].forEach(function(x){RECS[x.sentence_id]=x;});
-      ASG=res[4];
+      ASG=res[4];lastRefresh=Date.now();
       flushRows();
       if(!GROUPS.length){$("loadmsg").textContent="아직 등록된 문장이 없어요. 선생님께 알려 주세요.";return;}
       curG=0;sel={};drawSets();show("setup");
@@ -1033,6 +1079,22 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
       netErr({error:e});show("gate");gateMsg("불러오지 못했어요. 인터넷 연결을 확인하고 다시 로그인해 주세요.");
     });
   }
+  /* 앱으로 돌아올 때마다 숙제·선생님 피드백 새로 불러오기 */
+  var lastRefresh=0;
+  function refreshLive(){
+    if(!sb||!ME||Date.now()-lastRefresh<20000)return;lastRefresh=Date.now();
+    Promise.all([
+      one(sb.from("assignments").select("*").order("created_at",{ascending:false}).range(0,49)),
+      one(sb.from("recordings").select("sentence_id,path,feedback,feedback_at,updated_at").eq("user_id",ME.id))
+    ]).then(function(res){
+      ASG=res[0];RECS={};res[1].forEach(function(x){RECS[x.sentence_id]=x;});
+      if(!$("setup").classList.contains("hide"))renderAsg();
+      if(!$("log").classList.contains("hide"))renderLog();
+    }).catch(netErr);
+  }
+  document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")refreshLive();});
+  window.addEventListener("focus",refreshLive);
+
   /* 로그인 기능 전에 이 기기에 쌓인 기록을 계정으로 한 번 옮기기 */
   function migrateLocal(){
     var FK="speak-migrated",log=[],nt={};
