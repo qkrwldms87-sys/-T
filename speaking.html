@@ -4,10 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>회화연습</title>
+<meta name="theme-color" content="#F7EFE7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1C1513" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest-speak.json">
+<link rel="apple-touch-icon" href="apple-touch-icon-speak.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="회화연습">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#EAF3F8;--card:#FFFFFF;--ink:#173549;--sub:#5E7A8E;--line:#D2E1EB;--pri:#2B7FA8;--prit:#FFFFFF;--hl:#FFD84D;--ok:#1F8A5B;--no:#C8453B;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1B26;--card:#17283A;--ink:#E8F1F8;--sub:#9DB4C7;--line:#2A4157;--pri:#4DA6D1;--prit:#0F1B26;--hl:#E5B800;--ok:#5FD39B;--no:#FF8D83}}
+:root{--bg:#F7EFE7;--card:#FFFDFA;--ink:#3A2A26;--sub:#7E675E;--line:#E6D8CC;--pri:#BC5B46;--prit:#FFFFFF;--hl:#FFD84D;--ok:#1F8A5B;--no:#B02A47;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1C1513;--card:#271D1A;--ink:#F1E6DE;--sub:#B79F94;--line:#41312C;--pri:#DB8873;--prit:#2A1410;--hl:#E5B800;--ok:#5FD39B;--no:#F27A93}}
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.5}
@@ -707,5 +715,6 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
   try{if(localStorage.getItem("wordquiz-ok")===PH)unlock();}catch(e){}
 })();
 </script>
+<script>if("serviceWorker" in navigator&&/^https?:/.test(location.protocol)){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
 </body>
 </html>
