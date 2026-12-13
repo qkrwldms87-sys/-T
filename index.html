@@ -62,8 +62,8 @@ label.chk{font-size:14px;color:var(--sub);display:flex;gap:6px;align-items:cente
   <p class="hint" id="pwmsg" style="margin-bottom:0"></p>
 </section>
 <section id="setup" class="card hide">
-  <button class="ghost" id="opennotes" style="width:100%;margin-bottom:12px">📒 내 오답 노트 (0)</button>
   <div class="stat" id="stat"></div>
+  <button class="ghost" id="opennotes" style="width:100%;margin:-4px 0 12px;padding:9px 12px">📒 내 오답 노트 (0)</button>
   <div id="books" class="row" style="justify-content:flex-start"></div>
   <div class="row" style="justify-content:flex-start"><button class="ghost" id="all">전체 선택</button><button class="ghost" id="none">선택 해제</button></div>
   <div id="days" class="days"></div>
@@ -100,10 +100,19 @@ label.chk{font-size:14px;color:var(--sub);display:flex;gap:6px;align-items:cente
   <button class="ghost" id="again" style="width:100%">처음으로</button>
 </section>
 <section id="mylog" class="card hide">
-  <div class="row"><b>📒 나의 기록</b><button class="ghost" id="myback">← 돌아가기</button></div>
+  <div class="row"><b>나의 기록</b><button class="ghost" id="myback">← 돌아가기</button></div>
   <div class="stat" id="nickbox"></div>
   <div class="sumrow"><div><b id="msd">0</b>연속 학습일</div><div><b id="msx">0</b>총 학습일</div></div>
   <p class="hint" style="text-align:center">기록은 지금 쓰는 기기에만 저장돼요. 휴대폰과 컴퓨터는 따로 쌓여요.</p>
+  <details id="mv" style="margin-top:14px"><summary class="hint" style="cursor:pointer">🔁 다른 기기로 기록 옮기기</summary>
+    <p class="hint">① 기존 기기에서 코드를 만들어 복사해요. ② 새 기기에서 코드를 붙여넣고 가져오기를 눌러요.</p>
+    <button class="ghost" id="mvout" style="width:100%;margin-bottom:8px">📤 옮기기 코드 만들기</button>
+    <textarea id="mvcode" class="hide" readonly rows="3" style="width:100%;font-size:14px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin-bottom:8px" aria-label="옮기기 코드"></textarea>
+    <button class="ghost hide" id="mvcopy" style="width:100%;margin-bottom:14px">📋 코드 복사하기</button>
+    <textarea id="mvin" rows="3" placeholder="다른 기기에서 만든 코드를 여기에 붙여넣어요" style="width:100%;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);margin-bottom:8px" aria-label="가져올 코드"></textarea>
+    <button class="ghost" id="mvgo" style="width:100%">📥 기록 가져오기</button>
+    <p class="hint" id="mvmsg" style="min-height:1.2em"></p>
+  </details>
 </section>
 <section id="notes" class="card hide">
   <div class="row"><b>📒 내 오답 노트</b><button class="ghost" id="nback">← 돌아가기</button></div>
@@ -324,7 +333,7 @@ label.chk{font-size:14px;color:var(--sub);display:flex;gap:6px;align-items:cente
     sp.innerHTML=(nk?"<b></b>님 ":"")+(s.streak?"🔥 <b>"+s.streak+"일 연속</b> 학습 중":"🌱 오늘 학습을 시작해 봐요");
     if(nk)sp.querySelector("b").textContent=nk;
     el.appendChild(sp);
-    var bt=document.createElement("button");bt.className="ghost";bt.style.cssText="padding:6px 10px;font-size:13px";bt.textContent="📒 나의 기록";bt.onclick=function(){show("mylog");};
+    var bt=document.createElement("button");bt.className="ghost";bt.style.cssText="padding:6px 10px;font-size:13px";bt.textContent="나의 기록";bt.onclick=function(){show("mylog");};
     el.appendChild(bt);
   }
   function renderMy(){
@@ -335,6 +344,71 @@ label.chk{font-size:14px;color:var(--sub);display:flex;gap:6px;align-items:cente
     nb.onclick=function(){nickEdit(bx,renderMy);};bx.appendChild(nb);
   }
 
+  function b64e(by){var s="";for(var i=0;i<by.length;i++)s+=String.fromCharCode(by[i]);return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");}
+  function b64d(t){t=t.replace(/-/g,"+").replace(/_/g,"/");while(t.length%4)t+="=";var s=atob(t),b=new Uint8Array(s.length);for(var i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return b;}
+  function packCode(pre,obj){
+    var raw=new TextEncoder().encode(JSON.stringify(obj));
+    if(window.CompressionStream){
+      var cs=new CompressionStream("deflate-raw"),w=cs.writable.getWriter();w.write(raw);w.close();
+      return new Response(cs.readable).arrayBuffer().then(function(b){return pre+"Z."+b64e(new Uint8Array(b));});
+    }
+    return Promise.resolve(pre+"R."+b64e(raw));
+  }
+  function unpackCode(pre,code){
+    code=code.replace(/\s+/g,"");
+    if(code.indexOf(pre)!==0)return Promise.reject(new Error(/^T[QS]1[ZR]\./.test(code)?"other":"bad"));
+    var kind=code.charAt(pre.length),by;
+    try{by=b64d(code.slice(pre.length+2));}catch(e){return Promise.reject(new Error("bad"));}
+    if(kind==="Z"){
+      if(!window.DecompressionStream)return Promise.reject(new Error("nocomp"));
+      var ds=new DecompressionStream("deflate-raw"),w=ds.writable.getWriter();w.write(by);w.close();
+      return new Response(ds.readable).arrayBuffer().then(function(b){return JSON.parse(new TextDecoder().decode(new Uint8Array(b)));});
+    }
+    return Promise.resolve(JSON.parse(new TextDecoder().decode(by)));
+  }
+  function mvMsg(t,bad){var m=$("mvmsg");m.textContent=t;m.style.color=bad?"var(--no)":"var(--sub)";}
+  function mvCopy(t,btn,label){
+    function ok(){btn.textContent="복사됨! 카톡 나와의 채팅에 붙여넣으세요";setTimeout(function(){btn.textContent=label;},2800);}
+    function fb(){var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");ok();}catch(e){}document.body.removeChild(ta);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,fb);}else{fb();}
+  }
+  function mvErr(e){
+    var m=e&&e.message;
+    mvMsg(m==="other"?"다른 앱의 코드예요. 이 앱에서 만든 코드를 붙여넣어 주세요.":m==="nocomp"?"이 브라우저에서는 가져올 수 없어요. 크롬이나 사파리로 열어 주세요.":"코드가 올바르지 않아요. 처음부터 끝까지 빠짐없이 복사했는지 확인해 주세요.",true);
+  }
+  /* ---- 기록 옮기기 (단어앱) ---- */
+  var MVP="TQ1";
+  function okDay(k){return typeof k==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(k);}
+  $("mvout").onclick=function(){
+    var obj={n:getNick(),d:loadDays(),w:notes};
+    try{obj.l=localStorage.getItem(KEY)||"";}catch(e){obj.l="";}
+    packCode(MVP,obj).then(function(c){
+      $("mvcode").value=c;$("mvcode").classList.remove("hide");$("mvcopy").classList.remove("hide");
+      $("mvcode").select();mvMsg("코드 길이 "+c.length+"자. 아래 복사 버튼을 눌러서 새 기기로 보내세요.");
+    });
+  };
+  $("mvcopy").onclick=function(){mvCopy($("mvcode").value,$("mvcopy"),"📋 코드 복사하기");};
+  $("mvgo").onclick=function(){
+    var code=$("mvin").value.trim();if(!code){mvMsg("코드를 먼저 붙여넣어 주세요.",true);return;}
+    unpackCode(MVP,code).then(function(o){
+      if(!o||typeof o!=="object")throw new Error("bad");
+      var days=Array.isArray(o.d)?o.d.filter(okDay):[],w=(o.w&&typeof o.w==="object"&&!Array.isArray(o.w))?o.w:{};
+      var wk=Object.keys(w).filter(function(k){return w[k]&&typeof w[k]==="object";});
+      var cur=loadDays(),have={};cur.forEach(function(k){have[k]=1;});
+      var addD=days.filter(function(k){return !have[k];}).length,addW=wk.filter(function(k){return !notes[k];}).length;
+      if(!addD&&!addW){mvMsg("새로 추가할 기록이 없어요. 이미 모두 들어 있어요.");return;}
+      var nm=typeof o.n==="string"?o.n.trim().slice(0,12):"";
+      if(!confirm((nm?nm+"님의 ":"")+"기록을 이 기기에 합칠까요?\n\n새로 추가: 학습일 "+addD+"일, 오답 노트 "+addW+"개\n(이미 있는 기록은 지워지지 않아요)"))return;
+      var all=cur.concat(days.filter(function(k){return !have[k];})).sort();
+      try{localStorage.setItem("wordquiz-days",JSON.stringify(all.slice(-800)));}catch(e){}
+      wk.forEach(function(k){var v=w[k];if(notes[k]){notes[k].n=Math.max(notes[k].n||0,+v.n||0);notes[k].mine=!!(notes[k].mine||v.mine);}else{notes[k]={m:String(v.m||""),n:+v.n||0,mine:!!v.mine};}});
+      saveNotes();
+      if(!getNick()&&nm){try{localStorage.setItem("wordquiz-name",nm);}catch(e){}}
+      try{if(typeof o.l==="string"&&o.l&&!localStorage.getItem(KEY)){localStorage.setItem(KEY,o.l);$("list").value=o.l;}}catch(e){}
+      $("mvin").value="";renderMy();updStat();updCount();
+      mvMsg("가져왔어요! 학습일 "+addD+"일, 오답 노트 "+addW+"개가 추가됐어요.");
+    }).catch(mvErr);
+  };
   var noTts=!("speechSynthesis" in window)||typeof SpeechSynthesisUtterance==="undefined";
   function note(m){var n=$("ttsnote");n.textContent=m;n.classList.toggle("hide",!m);}
   function speak(t){
