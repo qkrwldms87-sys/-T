@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>회화연습 · 선생님 화면</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F7EFE7;--card:#FFFDFA;--ink:#3A2A26;--sub:#7E675E;--line:#E6D8CC;--line2:#D2BFB1;--pri:#BC5B46;--prit:#FFFFFF;--hl:#FFD84D;--ok:#1F8A5B;--no:#B02A47;--warn:#B7791F}
+@media (prefers-color-scheme:dark){:root{--bg:#1C1513;--card:#271D1A;--ink:#F1E6DE;--sub:#B79F94;--line:#41312C;--line2:#6A5249;--pri:#DB8873;--prit:#2A1410;--hl:#E5B800;--ok:#5FD39B;--no:#F27A93;--warn:#E7B35A}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.5;word-break:keep-all}
+main{max-width:980px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:21px;margin:0}
+h2{font-size:17px;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:12px}
+.hint{color:var(--sub);font-size:13px;margin:6px 0}
+.hide{display:none!important}
+button,select,input,textarea{font:inherit}
+button{cursor:pointer;border:0;border-radius:10px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.primary{padding:11px 18px;background:var(--pri);color:var(--prit);font-weight:700;font-size:15px}
+.ghost{background:transparent;border:1px solid var(--line2);color:var(--ink);padding:8px 12px;font-size:14px}
+.danger{background:transparent;border:1px solid var(--no);color:var(--no);padding:8px 12px;font-size:14px}
+.sm{padding:5px 9px;font-size:13px}
+.inp{width:100%;padding:10px 12px;font-size:15px;border:1px solid var(--line2);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea.inp{min-height:60px;resize:vertical}
+label.f{display:block;font-size:13px;color:var(--sub);margin:0 0 4px}
+.grid{display:grid;gap:10px}
+.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:2fr 1fr 1fr 1fr}
+@media (max-width:700px){.g3,.g4{grid-template-columns:1fr}}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.top .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;scrollbar-width:none}
+.tab{flex:0 0 auto;white-space:nowrap;padding:9px 16px;background:transparent;border:1px solid var(--line2);color:var(--ink);font-size:15px;border-radius:999px}
+.tab.on{background:var(--ink);color:var(--bg);font-weight:700}
+.badge{display:inline-block;background:var(--no);color:#fff;border-radius:10px;padding:0 7px;font-size:12px;font-weight:700;margin-left:6px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-weight:500;color:var(--sub);font-size:12px;padding:6px 8px;border-bottom:1px solid var(--line2);white-space:nowrap}
+.tbl td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr.click{cursor:pointer}.tbl tr.click:hover td{background:var(--bg)}
+.tbl tr.sel td{background:var(--bg)}
+.num{text-align:right;white-space:nowrap}
+.muted{color:var(--sub)}
+.pill{display:inline-block;padding:1px 8px;border-radius:9px;font-size:12px;border:1px solid var(--line2);color:var(--sub);white-space:nowrap}
+.pill.ok{border-color:var(--ok);color:var(--ok)}.pill.no{border-color:var(--no);color:var(--no)}.pill.warn{border-color:var(--warn);color:var(--warn)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.box{border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0;background:var(--bg)}
+.ko{font-weight:700}.en{color:var(--sub);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:6px 10px;font-size:13px;background:var(--card);border:1px solid var(--line2);color:var(--ink);border-radius:999px}
+.chip.on{background:var(--hl);border-color:var(--hl);color:#14213D;font-weight:700}
+.chip.part{border-color:var(--hl);border-width:2px}
+details.tp{border:1px solid var(--line);border-radius:10px;background:var(--card);margin-bottom:6px}
+details.tp>summary{padding:9px 12px;cursor:pointer;font-size:14px;display:flex;justify-content:space-between;gap:8px}
+details.tp .chips{padding:0 12px 12px}
+.sec{font-size:13px;font-weight:700;color:var(--sub);margin:12px 0 6px}
+.rec{border-top:1px solid var(--line);padding:12px 0}
+.rec:first-child{border-top:0}
+.rec audio{width:100%;max-width:360px;height:36px}
+.new{color:var(--no);font-weight:700;font-size:12px}
+.msg{font-size:14px;margin:8px 0;min-height:1.2em}
+.msg.bad{color:var(--no)}.msg.good{color:var(--ok)}
+.cred{font-family:ui-monospace,Menlo,monospace;background:var(--card);border:1px dashed var(--line2);border-radius:10px;padding:10px 12px;white-space:pre-line;font-size:14px}
+.empty{color:var(--sub);text-align:center;padding:24px 0;font-size:14px}
+.wrapx{overflow-x:auto}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+</head>
+<body>
+<main>
+
+<section id="gate" class="card" style="max-width:420px;margin:40px auto">
+  <h1 style="margin-bottom:14px">선생님 화면</h1>
+  <input id="em" type="email" class="inp" placeholder="선생님 이메일" autocomplete="username" style="margin-bottom:8px">
+  <input id="pw" type="password" class="inp" placeholder="비밀번호" autocomplete="current-password" style="margin-bottom:10px">
+  <button class="primary" id="login" style="width:100%">로그인</button>
+  <p class="msg" id="gmsg"></p>
+</section>
+
+<div id="app" class="hide">
+  <div class="top">
+    <h1>선생님 화면 <span class="muted" id="tname" style="font-size:15px;font-weight:400"></span></h1>
+    <div class="r"><a class="ghost" href="speaking.html" style="text-decoration:none;border-radius:10px">학생 앱 열기</a><button class="ghost" id="logout">로그아웃</button></div>
+  </div>
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-p="stu">학생</button>
+    <button class="tab" data-p="asg">숙제</button>
+    <button class="tab" data-p="rec">녹음 <span id="recbadge"></span></button>
+    <button class="tab" data-p="wrong">자주 틀린 문장</button>
+  </div>
+
+  <!-- 학생 -->
+  <section id="p-stu" class="card">
+    <div class="row" style="margin-bottom:10px"><h2 style="margin:0">학생</h2><span class="sp"></span><button class="ghost" id="reload">새로고침</button><button class="primary" id="addopen">+ 학생 추가</button></div>
+    <div id="addbox" class="box hide">
+      <div class="grid g3">
+        <div><label class="f" for="nname">이름</label><input id="nname" class="inp" placeholder="예: 김민지" maxlength="20"></div>
+        <div><label class="f" for="nid">아이디 (영어 소문자·숫자)</label><input id="nid" class="inp" placeholder="예: minji01" maxlength="20" autocapitalize="off" spellcheck="false"></div>
+        <div><label class="f" for="npw">비밀번호 (6자 이상)</label><div class="row" style="flex-wrap:nowrap"><input id="npw" class="inp" maxlength="40"><button class="ghost sm" id="genpw" title="자동 만들기">🎲</button></div></div>
+      </div>
+      <div class="row" style="margin-top:10px"><button class="primary" id="addgo">학생 만들기</button><span class="msg" id="addmsg"></span></div>
+      <div id="credbox" class="hide" style="margin-top:10px">
+        <p class="hint">아래 내용을 학생에게 보내 주세요. 비밀번호는 다시 볼 수 없어요.</p>
+        <div class="cred" id="cred"></div>
+        <button class="ghost sm" id="credcopy" style="margin-top:6px">📋 복사</button>
+      </div>
+    </div>
+    <div class="wrapx"><table class="tbl" id="stbl"></table></div>
+    <div id="sempty" class="empty hide">아직 학생이 없어요. <b>+ 학생 추가</b>로 계정을 만들어 주세요.</div>
+  </section>
+
+  <section id="p-detail" class="card hide">
+    <div class="row" style="margin-bottom:6px"><h2 style="margin:0" id="dname"></h2><span class="sp"></span><button class="ghost sm" id="dclose">닫기 ✕</button></div>
+    <div class="row" style="margin-bottom:10px">
+      <button class="ghost sm" id="drename">이름 바꾸기</button>
+      <button class="ghost sm" id="dpw">비밀번호 바꾸기</button>
+      <button class="danger sm" id="ddel">계정 삭제</button>
+      <span class="msg" id="dmsg"></span>
+    </div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
+      <div><div class="sec">최근 연습 기록</div><div id="dsess"></div></div>
+      <div><div class="sec">오답 노트 (많이 틀린 순)</div><div id="dnotes"></div></div>
+    </div>
+  </section>
+
+  <!-- 숙제 -->
+  <section id="p-asg" class="card hide">
+    <div class="row" style="margin-bottom:10px"><h2 style="margin:0">숙제</h2><span class="sp"></span><button class="primary" id="anew">+ 새 숙제</button></div>
+    <div id="aform" class="box hide">
+      <div class="grid g4">
+        <div><label class="f" for="atitle">제목</label><input id="atitle" class="inp" placeholder="예: 12월 3주차 · 감정 표현" maxlength="60"></div>
+        <div><label class="f" for="amode">방식</label><select id="amode" class="inp"><option value="any">학생이 선택</option><option value="speak">말하기</option><option value="blank">빈칸 쓰기</option></select></div>
+        <div><label class="f" for="adue">마감일</label><input id="adue" type="date" class="inp"></div>
+        <div><label class="f" for="atarget">대상</label><select id="atarget" class="inp"><option value="all">반 전체</option><option value="pick">학생 고르기</option></select></div>
+      </div>
+      <div id="apick" class="chips hide" style="margin-top:10px"></div>
+      <div class="sec">범위 고르기 <span class="muted" style="font-weight:400" id="acount"></span> <button class="ghost sm" id="aclear" style="margin-left:6px">비우기</button></div>
+      <div class="tabs" id="agtabs" style="margin-bottom:8px"></div>
+      <div id="atree"></div>
+      <div class="row" style="margin-top:12px"><button class="primary" id="asave">숙제 내기</button><button class="ghost" id="acancel">취소</button><span class="msg" id="amsg"></span></div>
+    </div>
+    <div id="alist"></div>
+  </section>
+
+  <!-- 녹음 -->
+  <section id="p-rec" class="card hide">
+    <div class="row" style="margin-bottom:10px"><h2 style="margin:0">학생 녹음</h2><span class="sp"></span>
+      <select id="rstu" class="inp" style="width:auto"></select>
+      <label class="hint" style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="rnew"> 안 들은 것만</label>
+      <button class="ghost" id="rreload">새로고침</button></div>
+    <p class="hint" style="margin-top:0">학생은 문장마다 마지막 녹음 1개만 남아요. 피드백을 저장하면 학생 앱의 그 문장과 '나의 기록'에 보여요.</p>
+    <div id="rlist"></div>
+  </section>
+
+  <!-- 자주 틀린 문장 -->
+  <section id="p-wrong" class="card hide">
+    <div class="row" style="margin-bottom:10px"><h2 style="margin:0">자주 틀린 문장</h2><span class="sp"></span>
+      <select id="wdays" class="inp" style="width:auto"><option value="7">최근 7일</option><option value="30" selected>최근 30일</option><option value="90">최근 90일</option></select>
+      <button class="primary" id="wasg" disabled>체크한 문장으로 숙제 만들기</button></div>
+    <p class="hint" style="margin-top:0">빈칸 쓰기 결과 기준이에요. 우리 반 학생 전체를 합친 통계예요.</p>
+    <div class="wrapx"><table class="tbl" id="wtbl"></table></div>
+    <div id="wempty" class="empty hide">아직 틀린 기록이 없어요.</div>
+  </section>
+</div>
+</main>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var CFG=window.APP_CONFIG||{},sb=null,ME=null;
+  var STU=[],STUMAP={},SENT={},TREE=[],ASGS=[],RECS=[],curDetail=null,aSel={},aG=0,aOpen={};
+
+  /* ---------- 공통 ---------- */
+  function el(tag,attrs,kids){
+    var e=document.createElement(tag);
+    if(attrs)Object.keys(attrs).forEach(function(k){if(k==="text")e.textContent=attrs[k];else if(k==="cls")e.className=attrs[k];else if(k.slice(0,2)==="on")e[k]=attrs[k];else e.setAttribute(k,attrs[k]);});
+    (kids||[]).forEach(function(c){if(c==null)return;e.appendChild(typeof c==="string"?document.createTextNode(c):c);});
+    return e;
+  }
+  function msg(id,t,kind){var m=$(id);m.textContent=t||"";m.className="msg"+(kind?" "+kind:"");}
+  function chk(r){if(r&&r.error)throw r.error;return r?r.data:null;}
+  function errText(e){var m=(e&&(e.message||e.error_description))||String(e);return m;}
+  function pad(n){return ("0"+n).slice(-2);}
+  function dkey(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+  function ago(t){
+    if(!t)return "아직 없음";
+    var d=new Date(t),now=new Date(),days=Math.floor((new Date(dkey(now))-new Date(dkey(d)))/864e5);
+    if(days<=0)return "오늘 "+pad(d.getHours())+":"+pad(d.getMinutes());
+    if(days===1)return "어제";return days+"일 전";
+  }
+  function when(t){var d=new Date(t);return (d.getMonth()+1)+"/"+d.getDate()+" "+pad(d.getHours())+":"+pad(d.getMinutes());}
+  function streak(days){
+    if(!days||!days.length)return 0;
+    var set={};days.forEach(function(x){set[x]=1;});
+    var d=new Date(),n=0;if(!set[dkey(d)])d.setDate(d.getDate()-1);
+    while(set[dkey(d)]){n++;d.setDate(d.getDate()-1);}return n;
+  }
+  function koOf(s){var m=String(s).match(/^([\s\S]*?)\s*\(([A-Za-z][A-Za-z' ,\/-]*)\)\s*$/);return m?m[1]:s;}
+  function first(s){var a=String(s).split("\n");return a[0]+(a.length>1?" …":"");}
+  function say(t){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(String(t).replace(/~/g," "));u.lang="en-US";speechSynthesis.speak(u);}catch(e){}}
+  function copy(t,btn){
+    var old=btn.textContent;function ok(){btn.textContent="복사됨!";setTimeout(function(){btn.textContent=old;},1800);}
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,function(){});
+  }
+  function idEmail(id){return String(CFG.ID_EMAIL||"").replace("{id}",id.toLowerCase());}
+  function fetchAll(q){
+    var out=[],size=1000;
+    function page(i){return q(i,i+size-1).then(function(r){chk(r);var d=r.data||[];out=out.concat(d);return d.length<size?out:page(i+size);});}
+    return page(0);
+  }
+
+  /* ---------- 로그인 ---------- */
+  function initSb(){
+    if(sb)return true;
+    if(!window.supabase){msg("gmsg","Supabase를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.","bad");return false;}
+    if(!CFG.SUPABASE_URL||/여기에/.test(CFG.SUPABASE_URL+CFG.SUPABASE_ANON_KEY)){msg("gmsg","config.js에 Supabase 주소와 anon key를 먼저 넣어 주세요.","bad");return false;}
+    sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:"speak-teacher-auth"}});
+    return true;
+  }
+  function login(){
+    if(!initSb())return;
+    var em=$("em").value.trim(),pw=$("pw").value;if(!em||!pw){msg("gmsg","이메일과 비밀번호를 입력해 주세요.","bad");return;}
+    $("login").disabled=true;msg("gmsg","로그인 중…");
+    sb.auth.signInWithPassword({email:em,password:pw}).then(function(r){
+      $("login").disabled=false;
+      if(r.error){msg("gmsg",/invalid/i.test(r.error.message)?"이메일이나 비밀번호가 맞지 않아요.":errText(r.error),"bad");return;}
+      $("pw").value="";boot(r.data.user);
+    },function(){$("login").disabled=false;msg("gmsg","인터넷 연결을 확인해 주세요.","bad");});
+  }
+  function boot(user){
+    msg("gmsg","불러오는 중…");
+    sb.from("profiles").select("*").eq("id",user.id).maybeSingle().then(function(r){
+      var p=chk(r);
+      if(!p||p.role!=="teacher"){sb.auth.signOut();throw new Error("선생님 계정이 아니에요. 설치 안내서의 '선생님 계정 지정' 단계를 확인해 주세요.");}
+      ME=p;$("tname").textContent=p.name?"· "+p.name:"";
+      return fetchAll(function(a,b){return sb.from("sentences").select("id,grp,sec,topic,sub,ko,en,story").order("id").range(a,b);});
+    }).then(function(rows){
+      buildTree(rows);
+      $("gate").classList.add("hide");$("app").classList.remove("hide");msg("gmsg","");
+      loadStudents();loadRecs(true);
+    }).catch(function(e){$("gate").classList.remove("hide");$("app").classList.add("hide");msg("gmsg",errText(e),"bad");});
+  }
+  $("login").onclick=login;
+  $("pw").onkeydown=function(e){if(e.key==="Enter")login();};
+  $("em").onkeydown=function(e){if(e.key==="Enter")$("pw").focus();};
+  $("logout").onclick=function(){sb.auth.signOut().then(function(){location.reload();},function(){location.reload();});};
+
+  /* ---------- 탭 ---------- */
+  var PANELS=["stu","asg","rec","wrong"];
+  function tab(p){
+    Array.prototype.forEach.call($("tabs").children,function(b){b.classList.toggle("on",b.dataset.p===p);});
+    PANELS.forEach(function(x){$("p-"+x).classList.toggle("hide",x!==p);});
+    $("p-detail").classList.toggle("hide",p!=="stu"||!curDetail);
+    if(p==="asg")loadAsg();if(p==="rec")loadRecs();if(p==="wrong")loadWrong();if(p==="stu")loadStudents();
+  }
+  Array.prototype.forEach.call($("tabs").children,function(b){b.onclick=function(){tab(b.dataset.p);};});
+
+  /* ---------- 문장 목록 ---------- */
+  function buildTree(rows){
+    SENT={};TREE=[];var gi={};
+    rows.forEach(function(r){
+      SENT[r.id]=r;
+      var g=gi[r.grp];if(!g){g={n:r.grp,topics:[],_t:{}};gi[r.grp]=g;TREE.push(g);}
+      var t=g._t[r.topic];if(!t){t={n:r.topic,sec:r.sec,subs:[],_s:{}};g._t[r.topic]=t;g.topics.push(t);}
+      var s=t._s[r.sub];if(!s){s={n:r.sub,ids:[]};t._s[r.sub]=s;t.subs.push(s);}
+      s.ids.push(r.id);
+    });
+  }
+
+  /* ---------- 학생 ---------- */
+  function loadStudents(){
+    return sb.rpc("teacher_student_summary").then(function(r){
+      STU=chk(r)||[];STUMAP={};STU.forEach(function(s){STUMAP[s.id]=s;});
+      drawStudents();fillRecFilter();loadRecs(true);
+    }).catch(function(e){alert("학생 목록을 불러오지 못했어요: "+errText(e));});
+  }
+  function drawStudents(){
+    var t=$("stbl");t.innerHTML="";
+    $("sempty").classList.toggle("hide",STU.length>0);
+    if(!STU.length)return;
+    t.appendChild(el("tr",null,["이름 (아이디)","연속","최근 학습","7일 문장","빈칸 정답률 (30일)","오답 노트","새 녹음"].map(function(h,i){return el("th",{cls:i?"num":"",text:h});})));
+    STU.forEach(function(s){
+      var st=streak(s.days),rate=s.blank_tot?Math.round(s.blank_ok/s.blank_tot*100):null;
+      var rp=rate===null?el("span",{cls:"muted",text:"–"}):el("span",{cls:"pill "+(rate>=80?"ok":rate>=60?"warn":"no"),text:rate+"% ("+s.blank_ok+"/"+s.blank_tot+")"});
+      var tr=el("tr",{cls:"click"+(curDetail&&curDetail.id===s.id?" sel":"")},[
+        el("td",null,[el("b",{text:s.name||"(이름 없음)"})," ",el("span",{cls:"muted",text:s.login_id||""})]),
+        el("td",{cls:"num",text:st?"🔥 "+st+"일":"–"}),
+        el("td",{cls:"num",text:ago(s.last_at)}),
+        el("td",{cls:"num",text:String(s.week_n||0)}),
+        el("td",{cls:"num"},[rp]),
+        el("td",{cls:"num",text:String(s.notes_n||0)}),
+        el("td",{cls:"num"},[s.rec_new?el("span",{cls:"new",text:"● "+s.rec_new}):el("span",{cls:"muted",text:"–"})])
+      ]);
+      tr.onclick=function(){openDetail(s);};
+      t.appendChild(tr);
+    });
+  }
+  $("reload").onclick=loadStudents;
+  $("addopen").onclick=function(){var b=$("addbox");b.classList.toggle("hide");if(!b.classList.contains("hide")){$("credbox").classList.add("hide");msg("addmsg","");if(!$("npw").value)genPw();$("nname").focus();}};
+  function genPw(){var c="abcdefghjkmnpqrstuvwxyz23456789",s="";var a=new Uint32Array(7);crypto.getRandomValues(a);for(var i=0;i<7;i++)s+=c[a[i]%c.length];$("npw").value=s;}
+  $("genpw").onclick=genPw;
+  $("addgo").onclick=function(){
+    var name=$("nname").value.trim(),id=$("nid").value.trim().toLowerCase(),pw=$("npw").value;
+    if(!name){msg("addmsg","이름을 입력해 주세요.","bad");return;}
+    if(!/^[a-z0-9][a-z0-9_.-]{2,19}$/.test(id)){msg("addmsg","아이디는 영어 소문자·숫자로 3~20자로 만들어 주세요.","bad");return;}
+    if(pw.length<6){msg("addmsg","비밀번호는 6자 이상이어야 해요.","bad");return;}
+    if(!CFG.ID_EMAIL||CFG.ID_EMAIL.indexOf("{id}")<0||/선생님메일/.test(CFG.ID_EMAIL)){msg("addmsg","config.js의 ID_EMAIL을 먼저 설정해 주세요.","bad");return;}
+    $("addgo").disabled=true;$("credbox").classList.add("hide");msg("addmsg","만드는 중…");
+    var tmp=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:"speak-signup-tmp"}});
+    tmp.auth.signUp({email:idEmail(id),password:pw}).then(function(r){
+      if(r.error){if(/already|registered|exists/i.test(r.error.message))throw new Error("이미 있는 아이디예요. 다른 아이디로 만들어 주세요.");throw r.error;}
+      var u=r.data&&r.data.user;
+      if(!u||(u.identities&&u.identities.length===0))throw new Error("이미 있는 아이디예요. 다른 아이디로 만들어 주세요.");
+      if(!r.data.session)throw new Error("계정은 만들어졌지만 이메일 확인이 켜져 있어서 학생이 로그인할 수 없어요. 설치 안내서대로 'Confirm email'을 끈 뒤, 이 학생은 Supabase에서 지우고 다시 만들어 주세요.");
+      try{tmp.auth.signOut();}catch(e){}
+      return sb.from("profiles").insert({id:u.id,role:"student",teacher_id:ME.id,login_id:id,name:name});
+    }).then(function(r){
+      chk(r);
+      $("addgo").disabled=false;msg("addmsg","만들었어요!","good");
+      var url=location.href.replace(/teacher\.html.*$/,"speaking.html");
+      $("cred").textContent="회화연습 앱\n주소: "+url+"\n아이디: "+id+"\n비밀번호: "+pw;
+      $("credbox").classList.remove("hide");
+      $("nname").value="";$("nid").value="";genPw();loadStudents();
+    }).catch(function(e){$("addgo").disabled=false;msg("addmsg",errText(e),"bad");});
+  };
+  $("credcopy").onclick=function(){copy($("cred").textContent,$("credcopy"));};
+
+  function openDetail(s){
+    curDetail=s;$("p-detail").classList.remove("hide");drawStudents();
+    $("dname").textContent=(s.name||"(이름 없음)")+" · "+(s.login_id||"");msg("dmsg","");
+    $("dsess").innerHTML='<p class="hint">불러오는 중…</p>';$("dnotes").innerHTML="";
+    Promise.all([
+      sb.from("sessions").select("created_at,mode,n,ok,tot,label").eq("user_id",s.id).order("created_at",{ascending:false}).range(0,29),
+      sb.from("wrong_notes").select("sentence_id,n,m").eq("user_id",s.id).order("n",{ascending:false}).range(0,29)
+    ]).then(function(rs){
+      var ss=chk(rs[0])||[],ns=chk(rs[1])||[];
+      var a=$("dsess");a.innerHTML="";
+      if(!ss.length)a.appendChild(el("p",{cls:"hint",text:"아직 연습 기록이 없어요."}));
+      ss.forEach(function(x){
+        var bk=x.mode==="blank";
+        a.appendChild(el("div",{cls:"rec",style:"padding:7px 0"},[
+          el("span",{cls:"muted",text:when(x.created_at)+" · "}),
+          el("span",{text:(bk?"빈칸 ":"말하기 ")}),
+          el("b",{text:bk?(x.ok+"/"+x.tot):(x.n+"문장")}),
+          el("div",{cls:"hint",style:"margin:0",text:x.label||""})]));
+      });
+      var b=$("dnotes");b.innerHTML="";
+      if(!ns.length)b.appendChild(el("p",{cls:"hint",text:"오답 노트가 비어 있어요."}));
+      ns.forEach(function(x){var r=SENT[x.sentence_id];if(!r)return;
+        b.appendChild(el("div",{cls:"rec",style:"padding:7px 0"},[
+          el("div",{cls:"ko",text:first(koOf(r.ko))}),el("div",{cls:"en",text:first(r.en)}),
+          el("span",{cls:"pill"+(x.n>=2?" no":""),text:(x.n?"틀림 "+x.n+"회":"")+(x.n&&x.m?" · ":"")+(x.m?"⭐직접":"")})]));
+      });
+    }).catch(function(e){$("dsess").textContent="불러오지 못했어요: "+errText(e);});
+  }
+  $("dclose").onclick=function(){curDetail=null;$("p-detail").classList.add("hide");drawStudents();};
+  $("drename").onclick=function(){
+    var s=curDetail;if(!s)return;var n=prompt("새 이름",s.name||"");if(n===null)return;n=n.trim().slice(0,20);if(!n)return;
+    sb.from("profiles").update({name:n}).eq("id",s.id).then(function(r){chk(r);s.name=n;$("dname").textContent=n+" · "+(s.login_id||"");msg("dmsg","이름을 바꿨어요.","good");loadStudents();}).catch(function(e){msg("dmsg",errText(e),"bad");});
+  };
+  $("dpw").onclick=function(){
+    var s=curDetail;if(!s)return;var p=prompt(s.name+" 학생의 새 비밀번호 (6자 이상)","");if(p===null)return;
+    if(p.length<6){msg("dmsg","비밀번호는 6자 이상이어야 해요.","bad");return;}
+    sb.rpc("teacher_reset_password",{student:s.id,new_password:p}).then(function(r){chk(r);msg("dmsg","비밀번호를 바꿨어요. 학생에게 새 비밀번호를 알려 주세요.","good");}).catch(function(e){msg("dmsg",errText(e),"bad");});
+  };
+  $("ddel").onclick=function(){
+    var s=curDetail;if(!s)return;
+    if(!confirm(s.name+" ("+s.login_id+") 학생 계정을 삭제할까요?\n연습 기록, 오답 노트, 녹음이 모두 지워지고 되돌릴 수 없어요."))return;
+    msg("dmsg","삭제하는 중…");
+    sb.from("recordings").select("path").eq("user_id",s.id).then(function(r){
+      var paths=(chk(r)||[]).map(function(x){return x.path;});
+      return paths.length?sb.storage.from("recordings").remove(paths):null;
+    }).then(function(){return sb.rpc("teacher_delete_student",{student:s.id});}).then(function(r){
+      chk(r);curDetail=null;$("p-detail").classList.add("hide");loadStudents();
+    }).catch(function(e){msg("dmsg",errText(e),"bad");});
+  };
+
+  /* ---------- 숙제 ---------- */
+  function asgTarget(a){var ids=[];(a.sentence_ids||[]).forEach(function(id){var r=SENT[id];if(r&&!(a.mode==="blank"&&r.story))ids.push(id);});return ids.length;}
+  function loadAsg(){
+    sb.from("assignments").select("*").eq("teacher_id",ME.id).order("created_at",{ascending:false}).range(0,99).then(function(r){
+      ASGS=chk(r)||[];
+      var ids=ASGS.map(function(a){return a.id;});
+      if(!ids.length)return [];
+      return sb.from("sessions").select("user_id,assignment_id,n").in("assignment_id",ids).then(chk);
+    }).then(function(ss){drawAsg(ss||[]);}).catch(function(e){$("alist").textContent="불러오지 못했어요: "+errText(e);});
+  }
+  function drawAsg(ss){
+    var box=$("alist");box.innerHTML="";
+    if(!ASGS.length){box.appendChild(el("div",{cls:"empty",text:"아직 낸 숙제가 없어요. + 새 숙제로 범위를 골라 내 주세요."}));return;}
+    var prog={};ss.forEach(function(x){var k=x.assignment_id+"|"+x.user_id;prog[k]=Math.max(prog[k]||0,x.n||0);});
+    var today=dkey(new Date());
+    ASGS.forEach(function(a){
+      var tot=asgTarget(a),who=a.student_ids&&a.student_ids.length?a.student_ids.filter(function(id){return STUMAP[id];}):STU.map(function(s){return s.id;});
+      var done=0,rows=[];
+      who.forEach(function(id){
+        var s=STUMAP[id],n=prog[a.id+"|"+id]||0,st=n>=tot&&tot?"ok":n?"warn":"no";if(st==="ok")done++;
+        rows.push(el("span",{cls:"pill "+st,text:(s?s.name:"?")+(st==="ok"?" ✓":st==="warn"?" "+n+"/"+tot:" 안 함")}));
+      });
+      var md=a.mode==="blank"?"빈칸 쓰기":a.mode==="speak"?"말하기":"학생 선택";
+      var late=a.due_date&&a.due_date<today;
+      var del=el("button",{cls:"ghost sm",text:"삭제"});
+      del.onclick=function(){if(!confirm("'"+a.title+"' 숙제를 삭제할까요? 학생 기록은 남아요."))return;sb.from("assignments").delete().eq("id",a.id).then(function(r){chk(r);loadAsg();}).catch(function(e){alert(errText(e));});};
+      box.appendChild(el("div",{cls:"box"},[
+        el("div",{cls:"row"},[el("b",{text:a.title}),el("span",{cls:"pill",text:md}),el("span",{cls:"pill"+(late?" no":""),text:a.due_date?a.due_date.slice(5).replace("-","/")+" 마감":"마감 없음"}),el("span",{cls:"sp"}),
+          el("span",{cls:"muted",text:tot+"문장 · 완료 "+done+"/"+who.length+"명"}),del]),
+        el("div",{cls:"chips",style:"margin-top:8px"},rows.length?rows:[el("span",{cls:"muted",text:"대상 학생이 없어요."})])
+      ]));
+    });
+  }
+  function openAsgForm(ids,title){
+    aSel={};(ids||[]).forEach(function(id){aSel[id]=1;});
+    $("atitle").value=title||"";$("amode").value="any";$("adue").value="";$("atarget").value="all";$("apick").classList.add("hide");
+    msg("amsg","");$("aform").classList.remove("hide");drawPick();drawTree();$("atitle").focus();
+  }
+  $("anew").onclick=function(){openAsgForm([],"");};
+  $("acancel").onclick=function(){$("aform").classList.add("hide");};
+  $("aclear").onclick=function(){aSel={};drawTree();};
+  $("atarget").onchange=function(){$("apick").classList.toggle("hide",this.value!=="pick");};
+  function drawPick(){
+    var b=$("apick");b.innerHTML="";
+    STU.forEach(function(s){var c=el("button",{cls:"chip",text:s.name||s.login_id});c.dataset.id=s.id;c.onclick=function(){c.classList.toggle("on");};b.appendChild(c);});
+    if(!STU.length)b.appendChild(el("span",{cls:"muted",text:"학생이 없어요."}));
+  }
+  function cntSel(ids){var n=0;ids.forEach(function(i){if(aSel[i])n++;});return n;}
+  function drawTree(){
+    var n=Object.keys(aSel).length;$("acount").textContent="· 선택 "+n+"문장";
+    var tb=$("agtabs");tb.innerHTML="";
+    TREE.forEach(function(g,gi){
+      var all=[];g.topics.forEach(function(t){t.subs.forEach(function(s){all=all.concat(s.ids);});});
+      var k=cntSel(all);
+      var b=el("button",{cls:"tab"+(gi===aG?" on":""),text:g.n+(k?" ("+k+")":"")});b.onclick=function(){aG=gi;drawTree();};tb.appendChild(b);
+    });
+    var box=$("atree");box.innerHTML="";var g=TREE[aG];if(!g)return;var lastSec=null;
+    g.topics.forEach(function(t,ti){
+      if(t.sec&&t.sec!==lastSec){box.appendChild(el("div",{cls:"sec",text:t.sec}));lastSec=t.sec;}
+      var all=[];t.subs.forEach(function(s){all=all.concat(s.ids);});
+      var k=cntSel(all),key=aG+"-"+ti;
+      var d=el("details",{cls:"tp"});d.open=!!aOpen[key];d.ontoggle=function(){aOpen[key]=d.open;};
+      d.appendChild(el("summary",null,[el("span",{text:t.n}),el("span",{cls:"muted",text:(k?k+" / ":"")+all.length+(SENT[all[0]]&&SENT[all[0]].story?"개 이야기":"문장")})]));
+      var ch=el("div",{cls:"chips"});
+      var allOn=k===all.length;
+      var ab=el("button",{cls:"chip"+(allOn?" on":""),text:(allOn?"✓ ":"")+"주제 전체"});
+      ab.onclick=function(){all.forEach(function(i){if(allOn)delete aSel[i];else aSel[i]=1;});aOpen[key]=true;drawTree();};ch.appendChild(ab);
+      t.subs.forEach(function(s){
+        var m=cntSel(s.ids),on=m===s.ids.length;
+        var c=el("button",{cls:"chip"+(on?" on":m?" part":""),text:s.n+" ("+s.ids.length+")"});
+        c.onclick=function(){s.ids.forEach(function(i){if(on)delete aSel[i];else aSel[i]=1;});aOpen[key]=true;drawTree();};
+        ch.appendChild(c);
+      });
+      d.appendChild(ch);box.appendChild(d);
+    });
+  }
+  $("asave").onclick=function(){
+    var ids=Object.keys(aSel).map(Number).sort(function(a,b){return a-b;});
+    var title=$("atitle").value.trim();
+    if(!title){msg("amsg","제목을 입력해 주세요.","bad");return;}
+    if(!ids.length){msg("amsg","범위를 골라 주세요.","bad");return;}
+    var row={teacher_id:ME.id,title:title,mode:$("amode").value,sentence_ids:ids,due_date:$("adue").value||null,student_ids:null};
+    if($("atarget").value==="pick"){
+      var p=Array.prototype.filter.call($("apick").children,function(c){return c.classList.contains("on");}).map(function(c){return c.dataset.id;});
+      if(!p.length){msg("amsg","숙제를 받을 학생을 골라 주세요.","bad");return;}row.student_ids=p;
+    }
+    if(row.mode==="blank"&&!ids.some(function(i){return SENT[i]&&!SENT[i].story;})){msg("amsg","빈칸 쓰기는 이야기 문장으로는 낼 수 없어요.","bad");return;}
+    $("asave").disabled=true;
+    sb.from("assignments").insert(row).then(function(r){chk(r);$("asave").disabled=false;$("aform").classList.add("hide");loadAsg();})
+      .catch(function(e){$("asave").disabled=false;msg("amsg",errText(e),"bad");});
+  };
+
+  /* ---------- 녹음 ---------- */
+  function fillRecFilter(){
+    var s=$("rstu"),v=s.value;s.innerHTML="";
+    s.appendChild(el("option",{value:"",text:"전체 학생"}));
+    STU.forEach(function(x){s.appendChild(el("option",{value:x.id,text:x.name||x.login_id}));});
+    s.value=v;
+  }
+  function loadRecs(badgeOnly){
+    var q=sb.from("recordings").select("*").order("updated_at",{ascending:false}).range(0,199);
+    q.then(function(r){
+      RECS=(chk(r)||[]).filter(function(x){return x.user_id!==ME.id;});
+      var nn=RECS.filter(function(x){return !x.heard;}).length;
+      $("recbadge").innerHTML="";if(nn)$("recbadge").appendChild(el("span",{cls:"badge",text:String(nn)}));
+      if(!badgeOnly)drawRecs();
+    }).catch(function(e){if(!badgeOnly)$("rlist").textContent="불러오지 못했어요: "+errText(e);});
+  }
+  $("rreload").onclick=function(){loadRecs();};
+  $("rstu").onchange=drawRecs;$("rnew").onchange=drawRecs;
+  function drawRecs(){
+    var box=$("rlist");box.innerHTML="";
+    var f=$("rstu").value,onlyNew=$("rnew").checked;
+    var list=RECS.filter(function(x){return (!f||x.user_id===f)&&(!onlyNew||!x.heard);});
+    if(!list.length){box.appendChild(el("div",{cls:"empty",text:"녹음이 없어요."}));return;}
+    list.forEach(function(x){
+      var s=STUMAP[x.user_id],r=SENT[x.sentence_id];
+      var au=el("audio",{controls:"",preload:"none",cls:"hide"});
+      var pl=el("button",{cls:"ghost sm",text:"▶ 학생 녹음 듣기"});
+      pl.onclick=function(){
+        pl.disabled=true;
+        sb.storage.from("recordings").createSignedUrl(x.path,3600).then(function(rr){
+          var d=chk(rr);au.src=d.signedUrl;au.classList.remove("hide");pl.classList.add("hide");au.play().catch(function(){});
+          if(!x.heard){x.heard=true;nw.textContent="";sb.from("recordings").update({heard:true}).eq("user_id",x.user_id).eq("sentence_id",x.sentence_id).then(function(){loadRecs(true);});}
+        }).catch(function(e){pl.disabled=false;alert("녹음을 불러오지 못했어요: "+errText(e));});
+      };
+      var nat=el("button",{cls:"ghost sm",text:"🔊 원어민"});nat.onclick=function(){if(r)say(r.en);};
+      var ta=el("textarea",{cls:"inp",placeholder:"피드백 (예: th 발음을 혀를 내밀어 다시 해 보세요)",maxlength:"500"});ta.value=x.feedback||"";
+      var sv=el("button",{cls:"primary",style:"padding:7px 14px;font-size:14px",text:"피드백 저장"}),sm=el("span",{cls:"msg"});
+      sv.onclick=function(){
+        var t=ta.value.trim();sv.disabled=true;
+        sb.from("recordings").update({feedback:t||null,feedback_at:t?new Date().toISOString():null,heard:true}).eq("user_id",x.user_id).eq("sentence_id",x.sentence_id)
+          .then(function(rr){chk(rr);sv.disabled=false;x.feedback=t;x.heard=true;nw.textContent="";sm.textContent="저장했어요 ✓";sm.className="msg good";loadRecs(true);})
+          .catch(function(e){sv.disabled=false;sm.textContent=errText(e);sm.className="msg bad";});
+      };
+      var nw=el("span",{cls:"new",text:x.heard?"":"● 새 녹음"});
+      box.appendChild(el("div",{cls:"rec"},[
+        el("div",{cls:"row"},[el("b",{text:s?(s.name||s.login_id):"(삭제된 학생)"}),el("span",{cls:"muted",text:when(x.updated_at)}),nw]),
+        el("div",{cls:"ko",style:"margin-top:4px;white-space:pre-line",text:r?koOf(r.ko):"(삭제된 문장)"}),
+        el("div",{cls:"en",style:"white-space:pre-line",text:r?r.en:""}),
+        el("div",{cls:"row",style:"margin:8px 0"},[pl,au,nat]),
+        ta,el("div",{cls:"row",style:"margin-top:6px"},[sv,sm])
+      ]));
+    });
+  }
+
+  /* ---------- 자주 틀린 문장 ---------- */
+  var wSel={};
+  function loadWrong(){
+    wSel={};$("wasg").disabled=true;
+    sb.rpc("teacher_wrong_stats",{days:+$("wdays").value}).then(function(r){drawWrong(chk(r)||[]);}).catch(function(e){$("wtbl").textContent="불러오지 못했어요: "+errText(e);});
+  }
+  $("wdays").onchange=loadWrong;
+  function drawWrong(rows){
+    var t=$("wtbl");t.innerHTML="";$("wempty").classList.toggle("hide",rows.length>0);if(!rows.length)return;
+    t.appendChild(el("tr",null,[el("th",{text:""}),el("th",{text:"문장"}),el("th",{cls:"num",text:"틀림/시도"}),el("th",{cls:"num",text:"오답률"}),el("th",{cls:"num",text:"틀린 학생"}),el("th",{text:""})]));
+    rows.forEach(function(w){
+      var r=SENT[w.sentence_id];if(!r)return;
+      var pct=Math.round(w.wrong/w.total*100);
+      var cb=el("input",{type:"checkbox","aria-label":"선택"});cb.onchange=function(){if(cb.checked)wSel[w.sentence_id]=1;else delete wSel[w.sentence_id];$("wasg").disabled=!Object.keys(wSel).length;};
+      var sp=el("button",{cls:"ghost sm",text:"🔊"});sp.onclick=function(){say(r.en);};
+      t.appendChild(el("tr",null,[el("td",null,[cb]),
+        el("td",null,[el("div",{cls:"ko",text:koOf(r.ko)}),el("div",{cls:"en",text:r.en}),el("div",{cls:"hint",style:"margin:2px 0 0",text:r.topic.replace(/^\d+\.\s*/,"")+" › "+r.sub})]),
+        el("td",{cls:"num",text:w.wrong+"/"+w.total}),
+        el("td",{cls:"num"},[el("span",{cls:"pill "+(pct>=60?"no":pct>=30?"warn":""),text:pct+"%"})]),
+        el("td",{cls:"num",text:w.students+"명"}),el("td",null,[sp])]));
+    });
+  }
+  $("wasg").onclick=function(){
+    var ids=Object.keys(wSel).map(Number);if(!ids.length)return;
+    tab("asg");openAsgForm(ids,"자주 틀린 문장 복습");
+  };
+
+  /* ---------- 시작 ---------- */
+  if(initSb()){
+    sb.auth.getSession().then(function(r){var s=r&&r.data&&r.data.session;if(s)boot(s.user);});
+  }
+})();
+</script>
+</body>
+</html>
