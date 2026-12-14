@@ -62,6 +62,20 @@ details.tp .chips{padding:0 12px 12px}
 .rec:first-child{border-top:0}
 .rec audio{width:100%;max-width:360px;height:36px}
 .new{color:var(--no);font-weight:700;font-size:12px}
+.dgrp{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0;background:var(--bg)}
+.dhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dhead b{font-size:16px}
+.dlist{margin:10px 0;border-top:1px solid var(--line)}
+.ditem{display:flex;gap:10px;align-items:flex-start;padding:8px 6px;border-bottom:1px solid var(--line);border-radius:8px;cursor:pointer}
+.ditem:hover{background:var(--card)}
+.ditem.on{background:var(--hl);color:#14213D}
+.ditem.on .muted{color:#14213D}
+.ditem .pb{flex:none;width:34px;height:34px;padding:0;border-radius:50%;font-size:13px}
+.ditem .tx{flex:1;min-width:0}
+.ditem .tx .k{font-size:13px;color:var(--sub)}.ditem.on .tx .k{color:#14213D}
+.ditem .tx .e{font-size:15px;font-weight:600}
+.dstat{font-size:13px;color:var(--sub)}
+.dsum{border-left:4px solid var(--ok)}
 .msg{font-size:14px;margin:8px 0;min-height:1.2em}
 .msg.bad{color:var(--no)}.msg.good{color:var(--ok)}
 .cred{font-family:ui-monospace,Menlo,monospace;background:var(--card);border:1px dashed var(--line2);border-radius:10px;padding:10px 12px;white-space:pre-line;font-size:14px}
@@ -161,6 +175,7 @@ details.tp .chips{padding:0 12px 12px}
   <!-- 녹음 -->
   <section id="p-rec" class="card hide">
     <div class="row" style="margin-bottom:10px"><h2 style="margin:0">학생 녹음</h2><span class="sp"></span>
+      <select id="rview" class="inp" style="width:auto"><option value="day">📅 하루 묶음</option><option value="one">📄 낱개</option></select>
       <select id="rstu" class="inp" style="width:auto"></select>
       <label class="hint" style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="rnew"> 안 들은 것만</label>
       <label class="hint" style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="rold"> 피드백만 남은 것도 보기</label>
@@ -170,7 +185,7 @@ details.tp .chips{padding:0 12px 12px}
       <button class="ghost sm" id="rcleannew">🗑 안 들은 녹음</button>
       <button class="danger sm" id="rcleanall">🗑 전체</button></div>
     <p class="msg" id="rmsg"></p>
-    <p class="hint" style="margin-top:0">학생은 문장마다 마지막 녹음 1개만 남아요. 피드백을 저장하면 학생 앱의 그 문장과 '나의 기록'에 보여요. 피드백을 준 녹음을 지워도 피드백은 학생 앱에 남아요.</p>
+    <p class="hint" style="margin-top:0" id="rhint"></p>
     <div id="rlist"></div>
   </section>
 
@@ -295,7 +310,7 @@ details.tp .chips{padding:0 12px 12px}
     Array.prototype.forEach.call($("tabs").children,function(b){b.classList.toggle("on",b.dataset.p===p);});
     PANELS.forEach(function(x){$("p-"+x).classList.toggle("hide",x!==p);});
     $("p-detail").classList.toggle("hide",p!=="stu"||!curDetail);
-    if(p==="asg")loadAsg();if(p==="rec")loadRecs();if(p==="wrong")loadWrong();if(p==="stu")loadStudents();
+    if(typeof plStop==="function"&&p!=="rec")plStop();if(p==="asg")loadAsg();if(p==="rec")loadRecs();if(p==="wrong")loadWrong();if(p==="stu")loadStudents();
   }
   Array.prototype.forEach.call($("tabs").children,function(b){b.onclick=function(){tab(b.dataset.p);};});
 
@@ -520,9 +535,17 @@ details.tp .chips{padding:0 12px 12px}
     STU.forEach(function(x){s.appendChild(el("option",{value:x.id,text:x.name||x.login_id}));});
     s.value=v;
   }
+  /* 하루 묶음 총평 (daily_feedback) */
+  var DFB={},DFB_ERR="";
+  function loadDFB(){
+    return sb.from("daily_feedback").select("*").order("day",{ascending:false}).range(0,499).then(function(r){
+      if(r.error){DFB_ERR=errText(r.error);return;}
+      DFB_ERR="";DFB={};(r.data||[]).forEach(function(x){DFB[x.user_id+"|"+x.day]=x;});
+    },function(e){DFB_ERR=errText(e);});
+  }
   function loadRecs(badgeOnly){
     var q=sb.from("recordings").select("*").order("updated_at",{ascending:false}).range(0,199);
-    q.then(function(r){
+    (badgeOnly?Promise.resolve():loadDFB()).then(function(){return q;}).then(function(r){
       RECS=(chk(r)||[]).filter(function(x){return x.user_id!==ME.id;});
       var nn=RECS.filter(function(x){return !x.heard;}).length;
       $("recbadge").innerHTML="";if(nn)$("recbadge").appendChild(el("span",{cls:"badge",text:String(nn)}));
@@ -531,6 +554,8 @@ details.tp .chips{padding:0 12px 12px}
   }
   $("rreload").onclick=function(){loadRecs();};
   $("rstu").onchange=drawRecs;$("rnew").onchange=drawRecs;$("rold").onchange=drawRecs;
+  try{var rv=localStorage.getItem("t-rview");if(rv)$("rview").value=rv;}catch(e){}
+  $("rview").onchange=function(){try{localStorage.setItem("t-rview",$("rview").value);}catch(e){}plStop();drawRecs();};
   /* 녹음 지우기: 피드백이 있으면 파일만 지우고 피드백은 남김, 없으면 기록까지 삭제 */
   function delRecs(list){
     var paths=list.filter(function(x){return x.path;}).map(function(x){return x.path;});
@@ -559,6 +584,8 @@ details.tp .chips{padding:0 12px 12px}
   $("rcleannew").onclick=function(){cleanBy(function(x){return !x.heard;},"안 들은 녹음");};
   $("rcleanall").onclick=function(){cleanBy(function(){return true;},"녹음 전체");};
   function drawRecs(){
+    if($("rview").value==="day")return drawDays();
+    $("rhint").textContent="학생은 문장마다 마지막 녹음 1개만 남아요. 피드백을 저장하면 학생 앱의 그 문장과 '나의 기록'에 보여요. 피드백을 준 녹음을 지워도 피드백은 학생 앱에 남아요.";
     var box=$("rlist");box.innerHTML="";
     var f=$("rstu").value,onlyNew=$("rnew").checked,old=$("rold").checked;
     var list=RECS.filter(function(x){return (!f||x.user_id===f)&&(!onlyNew||!x.heard)&&(old||x.path);});
@@ -598,6 +625,123 @@ details.tp .chips{padding:0 12px 12px}
         el("div",{cls:"en",style:"white-space:pre-line",text:r?r.en:""}),
         el("div",{cls:"row",style:"margin:8px 0"},media),
         ta,el("div",{cls:"row",style:"margin-top:6px"},[sv,sm])
+      ]));
+    });
+  }
+
+  /* ---------- 녹음: 하루 묶음 보기 ---------- */
+  var WDN=["일","월","화","수","목","금","토"];
+  function kday(t){return new Date(Date.parse(t)+9*3600e3).toISOString().slice(0,10);}
+  function dayLabel(d){var x=new Date(d+"T00:00:00Z");return (x.getUTCMonth()+1)+"/"+x.getUTCDate()+" ("+WDN[x.getUTCDay()]+")";}
+  /* 묶음 재생기: 한 번에 한 묶음만 재생 */
+  var PL={audio:null,list:null,urls:null,i:0,rows:null,stat:null,btn:null,stopBtn:null,token:0};
+  function plAudio(){if(!PL.audio){PL.audio=new Audio();PL.audio.preload="auto";}return PL.audio;}
+  function plMark(){if(!PL.rows)return;PL.rows.forEach(function(r,j){r.classList.toggle("on",j===PL.i);});}
+  function plStop(){
+    PL.token++;if(PL.audio){try{PL.audio.pause();}catch(e){}}
+    if(PL.rows)PL.rows.forEach(function(r){r.classList.remove("on");});
+    if(PL.btn){PL.btn.disabled=false;PL.btn.classList.remove("hide");}
+    if(PL.stopBtn)PL.stopBtn.classList.add("hide");
+    if(PL.stat)PL.stat.textContent="";
+    PL.list=null;PL.rows=null;PL.urls=null;PL.btn=null;PL.stopBtn=null;PL.stat=null;
+  }
+  function markHeard(items){
+    var by={};items.forEach(function(x){if(!x.heard){x.heard=true;(by[x.user_id]=by[x.user_id]||[]).push(x.sentence_id);}});
+    Object.keys(by).forEach(function(u){sb.from("recordings").update({heard:true}).eq("user_id",u).in("sentence_id",by[u]).then(function(){loadRecs(true);});});
+  }
+  function signUrls(items){
+    var paths=items.map(function(x){return x.path;});
+    return sb.storage.from("recordings").createSignedUrls(paths,3600).then(function(r){
+      var d=chk(r)||[],m={};d.forEach(function(o){if(o&&o.signedUrl)m[o.path]=o.signedUrl;});
+      return items.map(function(x){return m[x.path]||null;});
+    });
+  }
+  function plPlay(tok,once){
+    if(tok!==PL.token||!PL.list)return;
+    if(PL.i>=PL.list.length){plStop();return;}
+    var a=plAudio(),u=PL.urls[PL.i];plMark();
+    if(PL.stat)PL.stat.textContent=once?"재생 중":(PL.i+1)+" / "+PL.list.length+" 재생 중";
+    if(PL.rows&&PL.rows[PL.i]&&PL.rows[PL.i].scrollIntoView)try{PL.rows[PL.i].scrollIntoView({block:"nearest",behavior:"smooth"});}catch(e){}
+    var next=function(){if(tok!==PL.token)return;if(once){plStop();return;}PL.i++;setTimeout(function(){plPlay(tok);},700);};
+    if(!u){next();return;}
+    a.onended=next;a.onerror=next;a.src=u;
+    a.play().catch(function(){if(PL.stat)PL.stat.textContent="재생이 막혔어요. 다시 눌러 주세요.";});
+    markHeard([PL.list[PL.i]]);
+  }
+  /* 묶음 전체(start=0) 또는 한 문장만(once) 재생 */
+  function plStart(items,rows,stat,btn,stopBtn,start,once){
+    plStop();var tok=PL.token;
+    PL.list=items;PL.rows=rows;PL.stat=stat;PL.btn=btn;PL.stopBtn=stopBtn;PL.i=start||0;
+    if(btn&&!once){btn.disabled=true;btn.classList.add("hide");}
+    if(stopBtn)stopBtn.classList.remove("hide");
+    if(stat)stat.textContent="불러오는 중…";
+    signUrls(items).then(function(urls){if(tok!==PL.token)return;PL.urls=urls;plPlay(tok,once);})
+      .catch(function(e){if(tok!==PL.token)return;plStop();alert("녹음을 불러오지 못했어요: "+errText(e));});
+  }
+  var DFB_TPL="👍 잘한 점: \n✏️ 고칠 점: \n🎯 다음 목표: ";
+  function drawDays(){
+    $("rhint").textContent="하루에 녹음한 문장을 한 묶음으로 보여 줘요. '묶음으로 듣기'를 누르면 차례대로 이어서 재생되고, 문장을 누르면 그 문장만 들을 수 있어요. 총평은 학생 앱의 '나의 기록'과 첫 화면에 보여요.";
+    var box=$("rlist");box.innerHTML="";
+    var f=$("rstu").value,onlyNew=$("rnew").checked,old=$("rold").checked;
+    var list=RECS.filter(function(x){return (!f||x.user_id===f)&&(old||x.path);});
+    var G={},order=[];
+    list.forEach(function(x){var k=x.user_id+"|"+kday(x.updated_at);if(!G[k]){G[k]={user:x.user_id,day:kday(x.updated_at),items:[]};order.push(k);}G[k].items.push(x);});
+    order=order.filter(function(k){return !onlyNew||G[k].items.some(function(x){return !x.heard;});});
+    order.sort(function(a,b){var A=G[a],B=G[b];return A.day<B.day?1:A.day>B.day?-1:0;});
+    if(!order.length){box.appendChild(el("div",{cls:"empty",text:"녹음이 없어요."}));return;}
+    if(DFB_ERR)box.appendChild(el("p",{cls:"msg bad",text:"총평을 저장하려면 Supabase에서 6_daily_feedback.sql을 먼저 실행해 주세요. ("+DFB_ERR+")"}));
+    order.forEach(function(k){
+      var g=G[k],s=STUMAP[g.user];
+      g.items.sort(function(a,b){return a.updated_at<b.updated_at?-1:1;}); /* 녹음한 순서대로 */
+      var playable=g.items.filter(function(x){return x.path;});
+      var nn=g.items.filter(function(x){return !x.heard;}).length;
+      var stat=el("span",{cls:"dstat"});
+      var pall=el("button",{cls:"primary",style:"padding:7px 14px;font-size:14px",text:"▶ 묶음으로 듣기 ("+playable.length+")"});
+      var pstop=el("button",{cls:"ghost sm hide",text:"⏹ 멈추기"});
+      var rows=[],ul=el("div",{cls:"dlist"});
+      g.items.forEach(function(x){
+        var r=SENT[x.sentence_id];
+        var pb=el("button",{cls:"ghost pb",text:"▶",title:"이 문장만 듣기"});
+        var tx=el("div",{cls:"tx"},[
+          el("div",{cls:"e",style:"white-space:pre-line",text:r?r.en:"(삭제된 문장)"}),
+          el("div",{cls:"k",style:"white-space:pre-line",text:(r?koOf(r.ko):"")+(x.heard?"":"  ● 새 녹음")+(x.feedback?"  💬 문장 피드백 있음":"")+(x.path?"":"  · 녹음 파일 없음")})
+        ]);
+        var row=el("div",{cls:"ditem"},[pb,tx]);
+        if(x.path){
+          var one=function(e){if(e)e.stopPropagation();plStart([x],[row],stat,null,pstop,0,true);};
+          pb.onclick=one;row.onclick=one;
+        }else{pb.disabled=true;}
+        ul.appendChild(row);if(x.path)rows.push(row);
+      });
+      pall.onclick=function(){if(!playable.length){alert("들을 녹음이 없어요.");return;}plStart(playable,rows,stat,pall,pstop,0,false);};
+      pstop.onclick=function(){plStop();};
+      /* 총평 */
+      var cur=DFB[k];
+      var ta=el("textarea",{cls:"inp",rows:"4",placeholder:"이날의 총평 (예: 👍 잘한 점 / ✏️ 고칠 점 / 🎯 다음 목표)",maxlength:"1000"});ta.value=cur?cur.feedback:"";
+      var tpl=el("button",{cls:"ghost sm",text:"틀 넣기"});tpl.onclick=function(){if(!ta.value.trim())ta.value=DFB_TPL;else ta.value=ta.value.replace(/\s*$/,"\n")+DFB_TPL;ta.focus();};
+      var sv=el("button",{cls:"primary",style:"padding:7px 14px;font-size:14px",text:"총평 저장"}),sm=el("span",{cls:"msg",text:cur?"저장된 총평이 있어요 · "+when(cur.feedback_at):""});
+      var dl=el("button",{cls:"ghost sm"+(cur?"":" hide"),text:"총평 지우기"});
+      sv.onclick=function(){
+        var t=ta.value.trim();if(!t){sm.textContent="총평을 입력해 주세요.";sm.className="msg bad";return;}
+        sv.disabled=true;var now=new Date().toISOString();
+        sb.from("daily_feedback").upsert({user_id:g.user,day:g.day,feedback:t,feedback_at:now},{onConflict:"user_id,day"}).then(function(rr){
+          chk(rr);sv.disabled=false;DFB[k]={user_id:g.user,day:g.day,feedback:t,feedback_at:now};cur=DFB[k];
+          sm.textContent="저장했어요 ✓ 학생 앱에 보여요";sm.className="msg good";dl.classList.remove("hide");
+          markHeard(g.items);
+        }).catch(function(e){sv.disabled=false;var m=errText(e);sm.textContent="저장하지 못했어요: "+m+(/daily_feedback|relation|schema cache/i.test(m)?" (6_daily_feedback.sql을 실행해 주세요)":"");sm.className="msg bad";});
+      };
+      dl.onclick=function(){
+        if(!confirm("이날의 총평을 지울까요?\n학생 앱에서도 사라져요."))return;
+        dl.disabled=true;
+        sb.from("daily_feedback").delete().eq("user_id",g.user).eq("day",g.day).then(function(rr){chk(rr);dl.disabled=false;delete DFB[k];cur=null;ta.value="";dl.classList.add("hide");sm.textContent="지웠어요.";sm.className="msg";})
+          .catch(function(e){dl.disabled=false;sm.textContent=errText(e);sm.className="msg bad";});
+      };
+      box.appendChild(el("div",{cls:"dgrp"},[
+        el("div",{cls:"dhead"},[el("b",{text:s?(s.name||s.login_id):"(삭제된 학생)"}),el("span",{cls:"muted",text:dayLabel(g.day)+" · 녹음 "+g.items.length+"개"}),el("span",{cls:"new",text:nn?"● 새 녹음 "+nn+"개":""}),el("span",{cls:"sp"})]),
+        el("div",{cls:"row",style:"margin-top:10px"},[pall,pstop,stat]),
+        ul,
+        el("div",{cls:"row",style:"margin-bottom:6px"},[el("b",{text:"📝 이날의 총평"}),el("span",{cls:"sp"}),tpl]),
+        ta,el("div",{cls:"row",style:"margin-top:6px"},[sv,dl,sm])
       ]));
     });
   }

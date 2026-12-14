@@ -116,6 +116,7 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
 .recbox{border:1px dashed var(--line2);border-radius:12px;padding:12px;margin:4px 0 10px}
 .recrow{display:flex;gap:8px;flex-wrap:wrap}.recrow button{flex:1 1 30%;min-width:0;padding:10px 6px;font-size:14px}
 #recbtn.on{background:var(--no);border-color:var(--no);color:#fff;font-weight:700}
+.fbk.sum{border-left-color:var(--pri)}
 .fbk{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:14px;text-align:left;white-space:pre-line}
 .asg{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px;background:var(--bg)}
 .asg h3{font-size:14px;margin:0 0 8px;color:var(--sub)}
@@ -146,6 +147,7 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
 
 <section id="setup" class="card hide">
   <div class="stat" id="stat"></div>
+  <div id="dfbnote" class="asg hide"></div>
   <div id="asg" class="asg hide"></div>
   <button class="ghost" id="opennotes" style="width:100%;margin:-4px 0 12px;padding:9px 12px">📒 내 오답 노트 (0)</button>
   <input id="q" type="search" class="inp" style="font-size:16px;padding:10px 12px" placeholder="🔍 문장 검색 (한국어 또는 영어)" aria-label="문장 검색" autocomplete="off">
@@ -246,7 +248,7 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
 (function(){
   var $=function(i){return document.getElementById(i)};
   var GROUPS=[];
-  var CFG=window.APP_CONFIG||{},sb=null,ME=null,EN2ID={},SID2P={},SESS=[],RECS={},ASG=[],curAsg=null,lastAsg=null;
+  var CFG=window.APP_CONFIG||{},sb=null,ME=null,EN2ID={},SID2P={},SESS=[],RECS={},DFB=[],ASG=[],curAsg=null,lastAsg=null;
   var cur=[],idx=0,revealed=false,runId=0,sel={},curG=0,lastList=[],openT={},openS={},LV=0,mode="speak",bres={},bself={},bstate=null;var LVN=["","초급","중급","고급"];
   var noTts=!("speechSynthesis" in window)||typeof SpeechSynthesisUtterance==="undefined";
 
@@ -570,11 +572,34 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
     if(ME&&ME.role==="teacher"){var tb=document.createElement("a");tb.className="ghost";tb.href="teacher.html";tb.style.cssText="padding:6px 10px;font-size:13px;border-radius:10px;text-decoration:none";tb.textContent="선생님 화면";bx.appendChild(tb);}
     el.appendChild(bx);
     $("opennotes").textContent="📒 내 오답 노트 ("+nkeys().length+")";
-    renderAsg();
+    renderAsg();renderDfbNote();
   }
   /* ---- 숙제 ---- */
   function asgDone(a){var mx=0;SESS.forEach(function(e){if(e.asg===a.id&&e.n>mx)mx=e.n;});return mx;}
   function asgList(a){var o=[];(a.sentence_ids||[]).forEach(function(id){var p=SID2P[id];if(p&&!(a.mode==="blank"&&p[3]==="s"))o.push(p);});return o;}
+  /* 선생님 하루 총평 (6_daily_feedback.sql이 없으면 조용히 건너뜀) */
+  function loadDfb(){
+    if(!sb||!ME)return Promise.resolve([]);
+    return sb.from("daily_feedback").select("day,feedback,feedback_at").eq("user_id",ME.id).order("day",{ascending:false}).range(0,59)
+      .then(function(r){return r&&!r.error&&r.data?r.data:[];},function(){return [];});
+  }
+  var DWN=["일","월","화","수","목","금","토"];
+  function dfbDay(d){var x=new Date(d+"T00:00:00Z");return (x.getUTCMonth()+1)+"/"+x.getUTCDate()+" ("+DWN[x.getUTCDay()]+")";}
+  function dfbSeen(){try{return localStorage.getItem("speak-dfb-seen-"+(ME&&ME.id))||"";}catch(e){return "";}}
+  function dfbMarkSeen(){var t=DFB[0]?DFB.reduce(function(m,x){return x.feedback_at>m?x.feedback_at:m;},""):"";try{if(t)localStorage.setItem("speak-dfb-seen-"+(ME&&ME.id),t);}catch(e){}}
+  function renderDfbNote(){
+    var box=$("dfbnote");box.innerHTML="";
+    var seen=dfbSeen(),nw=DFB.filter(function(x){return x.feedback_at>seen;});
+    if(!nw.length){box.classList.add("hide");return;}
+    box.classList.remove("hide");
+    var h=document.createElement("h3");h.textContent="📝 선생님 총평이 도착했어요";box.appendChild(h);
+    var d=document.createElement("div");d.className="ai";
+    var nwd=document.createElement("div");nwd.className="nw";
+    var b=document.createElement("b");b.textContent=dfbDay(nw[0].day)+" 녹음"+(nw.length>1?" 외 "+(nw.length-1)+"개":"");nwd.appendChild(b);
+    var sp=document.createElement("span");sp.textContent=String(nw[0].feedback).split("\n")[0].slice(0,40);nwd.appendChild(sp);
+    var bt=document.createElement("button");bt.textContent="보기";bt.onclick=function(){show("log");};
+    d.appendChild(nwd);d.appendChild(bt);box.appendChild(d);
+  }
   function renderAsg(){
     var box=$("asg");box.innerHTML="";
     var today=dkey(new Date());
@@ -614,6 +639,11 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
     var ns=document.createElement("span");ns.textContent=(nk||"이름 없음")+(ME&&ME.login_id?" ("+ME.login_id+")":"");nbx.appendChild(ns);
     $("lnote").textContent="기록은 계정에 저장돼요. 휴대폰과 컴퓨터 어디서 로그인해도 이어서 볼 수 있어요.";
     var fl=$("fblist");fl.innerHTML="";
+    if(DFB.length){
+      var h0=document.createElement("p");h0.className="sec";h0.textContent="📝 선생님 총평 ("+DFB.length+")";fl.appendChild(h0);
+      DFB.slice(0,30).forEach(function(x){var d0=document.createElement("div");d0.className="fbk sum";d0.textContent=dfbDay(x.day)+" 녹음 총평\n"+x.feedback;fl.appendChild(d0);});
+      dfbMarkSeen();
+    }
     var fs=Object.keys(RECS).map(function(k){return RECS[k];}).filter(function(r){return r.feedback;}).sort(function(a,b){return (b.feedback_at||"").localeCompare(a.feedback_at||"");});
     if(fs.length){
       var h=document.createElement("p");h.className="sec";h.textContent="💬 선생님 피드백 ("+fs.length+")";fl.appendChild(h);
@@ -1082,7 +1112,8 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
         one(sb.from("wrong_notes").select("sentence_id,n,m").eq("user_id",ME.id)),
         one(sb.from("recordings").select("sentence_id,path,feedback,feedback_at,updated_at").eq("user_id",ME.id)),
         one(sb.from("assignments").select("*").order("created_at",{ascending:false}).range(0,49)),
-        sb.rpc("my_teacher_info").then(function(r){return r&&!r.error&&r.data?r.data:[];},function(){return [];})
+        sb.rpc("my_teacher_info").then(function(r){return r&&!r.error&&r.data?r.data:[];},function(){return [];}),
+        loadDfb()
       ]);
     }).then(function(res){
       var TI=res[5][0];
@@ -1095,6 +1126,7 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
       SESS=res[1].map(function(s){return {t:Date.parse(s.created_at),m:s.mode,n:s.n,ok:s.ok,tot:s.tot,lab:s.label||"연습",asg:s.assignment_id};}).reverse();
       notes={};res[2].forEach(function(w){var p=SID2P[w.sentence_id];if(p)notes[p[1]]={k:p[0],n:w.n||0,m:w.m?1:0,s:p[3]==="s"?1:0,id:w.sentence_id};});
       RECS={};res[3].forEach(function(x){RECS[x.sentence_id]=x;});
+      DFB=res[6]||[];
       ASG=res[4];lastRefresh=Date.now();
       flushRows();
       if(!GROUPS.length){$("loadmsg").textContent="아직 등록된 문장이 없어요. 선생님께 알려 주세요.";return;}
@@ -1111,10 +1143,11 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
     if(!sb||!ME||Date.now()-lastRefresh<20000)return;lastRefresh=Date.now();
     Promise.all([
       one(sb.from("assignments").select("*").order("created_at",{ascending:false}).range(0,49)),
-      one(sb.from("recordings").select("sentence_id,path,feedback,feedback_at,updated_at").eq("user_id",ME.id))
+      one(sb.from("recordings").select("sentence_id,path,feedback,feedback_at,updated_at").eq("user_id",ME.id)),
+      loadDfb()
     ]).then(function(res){
-      ASG=res[0];RECS={};res[1].forEach(function(x){RECS[x.sentence_id]=x;});
-      if(!$("setup").classList.contains("hide"))renderAsg();
+      ASG=res[0];RECS={};res[1].forEach(function(x){RECS[x.sentence_id]=x;});DFB=res[2]||[];
+      if(!$("setup").classList.contains("hide")){renderAsg();renderDfbNote();}
       if(!$("log").classList.contains("hide"))renderLog();
     }).catch(netErr);
   }
