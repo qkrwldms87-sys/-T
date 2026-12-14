@@ -7,8 +7,8 @@
 <meta name="robots" content="noindex">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#F7EFE7;--card:#FFFDFA;--ink:#3A2A26;--sub:#7E675E;--line:#E6D8CC;--line2:#D2BFB1;--pri:#BC5B46;--prit:#FFFFFF;--hl:#FFD84D;--ok:#1F8A5B;--no:#B02A47;--warn:#B7791F}
-@media (prefers-color-scheme:dark){:root{--bg:#1C1513;--card:#271D1A;--ink:#F1E6DE;--sub:#B79F94;--line:#41312C;--line2:#6A5249;--pri:#DB8873;--prit:#2A1410;--hl:#E5B800;--ok:#5FD39B;--no:#F27A93;--warn:#E7B35A}}
+:root{--bg:#F8F0EA;--card:#FFFDFB;--ink:#332A29;--sub:#80706B;--line:#EBDDD5;--line2:#DBC8BF;--pri:#D2603F;--prit:#FFFFFF;--hl:#FFD84D;--ok:#1F8A5B;--no:#B02A47;--warn:#B7791F}
+@media (prefers-color-scheme:dark){:root{--bg:#1A1617;--card:#252022;--ink:#F3EBE7;--sub:#B5A6A2;--line:#3A3133;--line2:#5F5153;--pri:#EE8A6A;--prit:#2A1510;--hl:#E5B800;--ok:#5FD39B;--no:#F27A93;--warn:#E7B35A}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.5;word-break:keep-all}
 main{max-width:980px;margin:0 auto;padding:20px 16px 60px}
@@ -146,6 +146,14 @@ details.tp .chips{padding:0 12px 12px}
       <button class="ghost sm" id="dpw">비밀번호 바꾸기</button>
       <button class="danger sm" id="ddel">계정 삭제</button>
       <span class="msg" id="dmsg"></span>
+    </div>
+    <div class="row" style="margin-bottom:12px;flex-wrap:wrap;gap:6px">
+      <b style="font-size:14px">이용 기간</b><span id="dperiod"></span><span class="sp"></span>
+      <button class="ghost sm" id="dp3">+3일 체험</button>
+      <button class="ghost sm" id="dp1m">+1개월</button>
+      <input type="date" id="dpdate" style="width:auto">
+      <button class="ghost sm" id="dpsave">날짜로 저장</button>
+      <button class="ghost sm" id="dpnone">무제한</button>
     </div>
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
       <div><div class="sec">최근 연습 기록</div><div id="dsess"></div></div>
@@ -328,8 +336,10 @@ details.tp .chips{padding:0 12px 12px}
 
   /* ---------- 학생 ---------- */
   function loadStudents(){
-    return sb.rpc("teacher_student_summary").then(function(r){
-      STU=chk(r)||[];STUMAP={};STU.forEach(function(s){STUMAP[s.id]=s;});
+    return Promise.all([sb.rpc("teacher_student_summary"),
+      sb.from("profiles").select("id,paid_until").eq("teacher_id",ME.id).then(function(r){return r.error?[]:(r.data||[]);},function(){return [];})
+    ]).then(function(rs){var r=rs[0],PU={};rs[1].forEach(function(x){PU[x.id]=x.paid_until;});
+      STU=chk(r)||[];STUMAP={};STU.forEach(function(s){s.paid_until=PU[s.id]||null;STUMAP[s.id]=s;});
       drawStudents();fillRecFilter();loadRecs(true);
     }).catch(function(e){alert("학생 목록을 불러오지 못했어요: "+errText(e));});
   }
@@ -337,12 +347,13 @@ details.tp .chips{padding:0 12px 12px}
     var t=$("stbl");t.innerHTML="";
     $("sempty").classList.toggle("hide",STU.length>0);
     if(!STU.length)return;
-    t.appendChild(el("tr",null,["이름 (아이디)","연속","최근 학습","7일 문장","빈칸 정답률 (30일)","오답 노트","새 녹음"].map(function(h,i){return el("th",{cls:i?"num":"",text:h});})));
+    t.appendChild(el("tr",null,["이름 (아이디)","이용 기간","연속","최근 학습","7일 문장","빈칸 정답률 (30일)","오답 노트","새 녹음"].map(function(h,i){return el("th",{cls:i?"num":"",text:h});})));
     STU.forEach(function(s){
       var st=streak(s.days),rate=s.blank_tot?Math.round(s.blank_ok/s.blank_tot*100):null;
       var rp=rate===null?el("span",{cls:"muted",text:"–"}):el("span",{cls:"pill "+(rate>=80?"ok":rate>=60?"warn":"no"),text:rate+"% ("+s.blank_ok+"/"+s.blank_tot+")"});
       var tr=el("tr",{cls:"click"+(curDetail&&curDetail.id===s.id?" sel":"")},[
         el("td",null,[el("b",{text:s.name||"(이름 없음)"})," ",el("span",{cls:"muted",text:shortId(s)})]),
+        el("td",{cls:"num"},[periodPill(s.paid_until)]),
         el("td",{cls:"num",text:st?"🔥 "+st+"일":"–"}),
         el("td",{cls:"num",text:ago(s.last_at)}),
         el("td",{cls:"num",text:String(s.week_n||0)}),
@@ -386,7 +397,7 @@ details.tp .chips{padding:0 12px 12px}
   $("credcopy").onclick=function(){copy($("cred").textContent,$("credcopy"));};
 
   function openDetail(s){
-    curDetail=s;$("p-detail").classList.remove("hide");drawStudents();
+    curDetail=s;$("p-detail").classList.remove("hide");drawStudents();drawPeriod();
     $("dname").textContent=(s.name||"(이름 없음)")+" · "+shortId(s);msg("dmsg","");
     $("dsess").innerHTML='<p class="hint">불러오는 중…</p>';$("dnotes").innerHTML="";
     Promise.all([
@@ -413,6 +424,28 @@ details.tp .chips{padding:0 12px 12px}
       });
     }).catch(function(e){$("dsess").textContent="불러오지 못했어요: "+errText(e);});
   }
+  /* ---------- 학생 이용 기간 ---------- */
+  function daysLeft(d){return Math.round((new Date(d+"T12:00:00")-new Date(today()+"T12:00:00"))/864e5);}
+  function addDays(d,n){var x=new Date(d+"T12:00:00");x.setDate(x.getDate()+n);return dkey(x);}
+  function addMonth(d){var x=new Date(d+"T12:00:00"),day=x.getDate();x.setDate(1);x.setMonth(x.getMonth()+1);var last=new Date(x.getFullYear(),x.getMonth()+1,0).getDate();x.setDate(Math.min(day,last));return dkey(x);}
+  function shortD(d){var a=d.split("-");return (+a[1])+"."+(+a[2]);}
+  function periodPill(d){
+    if(!d)return el("span",{cls:"muted",text:"무제한"});
+    var n=daysLeft(d);
+    return el("span",{cls:"pill "+(n<0?"no":n<=5?"warn":"ok"),text:n<0?"만료 ("+shortD(d)+")":n===0?"오늘까지":"~"+shortD(d)+" · "+n+"일"});
+  }
+  function drawPeriod(){var s=curDetail;if(!s)return;var b=$("dperiod");b.innerHTML="";b.appendChild(periodPill(s.paid_until));$("dpdate").value=s.paid_until||"";}
+  /* 새 기간의 시작: 아직 기간이 남아 있으면 끝난 다음 날, 아니면 오늘 */
+  function nextStart(s){return s.paid_until&&s.paid_until>=today()?addDays(s.paid_until,1):today();}
+  function setPeriod(d,txt){
+    var s=curDetail;if(!s)return;
+    sb.from("profiles").update({paid_until:d}).eq("id",s.id).then(function(r){chk(r);s.paid_until=d;drawPeriod();drawStudents();msg("dmsg",txt,"good");}).catch(function(e){msg("dmsg","이용 기간을 저장하지 못했어요: "+errText(e)+" (7_student_period.sql 을 실행했는지 확인해 주세요)","bad");});
+  }
+  $("dp3").onclick=function(){var s=curDetail;if(!s)return;var e=addDays(nextStart(s),2);setPeriod(e,"3일 체험: "+shortD(e)+"까지 쓸 수 있어요.");};
+  $("dp1m").onclick=function(){var s=curDetail;if(!s)return;var e=addDays(addMonth(nextStart(s)),-1);
+    if(!confirm(s.name+" 학생 이용 기간을 "+e+"까지로 할까요?"))return;setPeriod(e,shortD(e)+"까지로 늘렸어요.");};
+  $("dpsave").onclick=function(){var d=$("dpdate").value;if(!d){msg("dmsg","날짜를 골라 주세요.","bad");return;}setPeriod(d,shortD(d)+"까지로 저장했어요.");};
+  $("dpnone").onclick=function(){if(!confirm("이 학생을 기간 제한 없이 쓰게 할까요?"))return;setPeriod(null,"무제한으로 바꿨어요.");};
   $("dclose").onclick=function(){curDetail=null;$("p-detail").classList.add("hide");drawStudents();};
   $("drename").onclick=function(){
     var s=curDetail;if(!s)return;var n=prompt("새 이름",s.name||"");if(n===null)return;n=n.trim().slice(0,20);if(!n)return;
@@ -680,7 +713,7 @@ details.tp .chips{padding:0 12px 12px}
   }
   var DFB_TPL="👍 잘한 점: \n✏️ 고칠 점: \n🎯 다음 목표: ";
   function drawDays(){
-    $("rhint").textContent="하루에 녹음한 문장을 한 묶음으로 보여 줘요. '묶음으로 듣기'를 누르면 차례대로 이어서 재생되고, 문장을 누르면 그 문장만 들을 수 있어요. 총평은 학생 앱의 '나의 기록'과 첫 화면에 보여요.";
+    $("rhint").textContent="하루에 녹음한 문장을 한 묶음으로 보여 줘요. '묶음으로 듣기'를 누르면 차례대로 이어서 재생되고, 문장을 누르면 그 문장만 들을 수 있고, ✏️ 문장 피드백으로 문장 하나에도 피드백을 줄 수 있어요. 총평은 학생 앱의 '나의 기록'과 첫 화면에 보여요.";
     var box=$("rlist");box.innerHTML="";
     var f=$("rstu").value,onlyNew=$("rnew").checked,old=$("rold").checked;
     var list=RECS.filter(function(x){return (!f||x.user_id===f)&&(old||x.path);});
@@ -706,12 +739,25 @@ details.tp .chips{padding:0 12px 12px}
           el("div",{cls:"e",style:"white-space:pre-line",text:r?r.en:"(삭제된 문장)"}),
           el("div",{cls:"k",style:"white-space:pre-line",text:(r?koOf(r.ko):"")+(x.heard?"":"  ● 새 녹음")+(x.feedback?"  💬 문장 피드백 있음":"")+(x.path?"":"  · 녹음 파일 없음")})
         ]);
-        var row=el("div",{cls:"ditem"},[pb,tx]);
+        var fbtn=el("button",{cls:"ghost sm",style:"flex:none",text:x.feedback?"💬 피드백 수정":"✏️ 문장 피드백"});
+        var row=el("div",{cls:"ditem"},[pb,tx,fbtn]);
         if(x.path){
           var one=function(e){if(e)e.stopPropagation();plStart([x],[row],stat,null,pstop,0,true);};
           pb.onclick=one;row.onclick=one;
         }else{pb.disabled=true;}
-        ul.appendChild(row);if(x.path)rows.push(row);
+        /* 문장 하나에 피드백 (학생 앱의 그 문장 화면과 '나의 기록'에 보여요) */
+        var fta=el("textarea",{cls:"inp",rows:"2",placeholder:"이 문장 피드백 (예: th 발음을 혀를 내밀어 다시 해 보세요)",maxlength:"500"});fta.value=x.feedback||"";
+        var fsv=el("button",{cls:"primary",style:"padding:6px 12px;font-size:13px",text:"저장"}),fsm=el("span",{cls:"msg"});
+        var fbox=el("div",{cls:"hide",style:"padding:6px 6px 10px 50px;border-bottom:1px solid var(--line)"},[fta,el("div",{cls:"row",style:"margin-top:6px"},[fsv,fsm])]);
+        fbox.onclick=function(e){e.stopPropagation();};
+        fbtn.onclick=function(e){e.stopPropagation();fbox.classList.toggle("hide");if(!fbox.classList.contains("hide"))fta.focus();};
+        fsv.onclick=function(){
+          var t=fta.value.trim();fsv.disabled=true;
+          sb.from("recordings").update({feedback:t||null,feedback_at:t?new Date().toISOString():null,heard:true}).eq("user_id",x.user_id).eq("sentence_id",x.sentence_id)
+            .then(function(rr){chk(rr);fsv.disabled=false;x.feedback=t||null;x.heard=true;fsm.textContent=t?"저장했어요 ✓":"피드백을 지웠어요";fsm.className="msg good";fbtn.textContent=t?"💬 피드백 수정":"✏️ 문장 피드백";loadRecs(true);})
+            .catch(function(e){fsv.disabled=false;fsm.textContent=errText(e);fsm.className="msg bad";});
+        };
+        ul.appendChild(row);ul.appendChild(fbox);if(x.path)rows.push(row);
       });
       pall.onclick=function(){if(!playable.length){alert("들을 녹음이 없어요.");return;}plStart(playable,rows,stat,pall,pstop,0,false);};
       pstop.onclick=function(){plStop();};
