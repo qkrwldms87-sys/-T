@@ -50,6 +50,17 @@ textarea.inp{font-size:15px;min-height:140px;resize:vertical}
 .dsc{font-size:44px;font-weight:700;text-align:center;margin:4px 0}
 .rate{display:flex;gap:8px;margin-bottom:12px}.rate button{flex:1;padding:10px 4px;font-size:13px;background:var(--bg);border:1px solid var(--line);color:var(--ink)}.rate button.on{background:var(--hl);color:#14213D;font-weight:700;border-color:var(--hl)}
 .pleft{font-weight:700;color:var(--pri);white-space:nowrap}.pleft.warn{color:#c0392b}
+.mrday{border:1px solid var(--line);border-radius:12px;margin:8px 0;background:var(--card);overflow:hidden}
+.mrhead{display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:pointer}
+.mrhead b{font-size:15px}.mrhead .muted{font-size:13px;color:var(--sub)}.mrhead .arr{margin-left:auto;color:var(--sub);font-size:12px}
+.mrall{padding:5px 10px;font-size:13px;border-radius:9px;color:var(--pri);font-weight:700}
+.mritem{display:flex;align-items:center;gap:10px;padding:9px 12px;border-top:1px solid var(--line);cursor:pointer}
+.mritem.on{background:color-mix(in srgb,var(--pri) 10%,var(--card))}
+.mritem .pb{flex:0 0 32px;height:32px;border-radius:50%;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--pri);background:var(--card)}
+.mritem.on .pb{background:var(--pri);color:var(--prit);border-color:var(--pri)}
+.mritem .tx{flex:1;min-width:0}.mritem .fe{font-weight:600;font-size:14px}.mritem .fk{font-size:12px;color:var(--sub);margin-top:2px}
+.mrfirst{flex:0 0 auto;width:auto;padding:5px 9px;font-size:12px;border-radius:9px;color:var(--sub)}
+.mritem .ft{font-size:11px;color:var(--ok);font-weight:700;margin-top:2px}
 .sumrow{display:flex;gap:8px;margin-bottom:12px}.sumrow div{flex:1;text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 4px;font-size:12px;color:var(--sub)}.sumrow b{display:block;font-size:20px;color:var(--ink)}
 .week{display:flex;gap:6px;margin-bottom:14px}.week div{flex:1;text-align:center;border:1px solid var(--line);border-radius:8px;padding:6px 0;font-size:11px;color:var(--sub);background:var(--bg)}.week div.on{background:var(--hl);color:#14213D;border-color:var(--hl);font-weight:700}
 .lgd{font-weight:700;font-size:14px;margin:8px 0 0;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:10px;cursor:pointer;display:flex;justify-content:space-between}.lgb{padding:0 4px 4px}.lge{font-size:13px;color:var(--sub);padding:6px 0;border-bottom:1px solid var(--line)}.lge b{color:var(--ink)}
@@ -226,7 +237,9 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
       <div class="recrow">
         <button class="ghost" id="recbtn">🎙 녹음하기</button>
         <button class="ghost hide" id="recplay">▶ 내 목소리</button>
-        <button class="ghost hide" id="reccmp">🔁 비교 듣기</button>
+        <button class="ghost hide" id="reccmp">🔁 원어민과 비교</button>
+        <button class="ghost hide" id="recold">▶ 지난번 내 녹음</button>
+        <button class="ghost hide" id="recfirst">🆚 처음 녹음과 비교</button>
       </div>
       <p class="hint c" id="recmsg" style="margin:8px 0 0">내 목소리를 녹음해서 원어민 발음과 비교해 보세요.</p>
     </div>
@@ -293,7 +306,7 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
   var cur=[],idx=0,revealed=false,runId=0,sel={},curG=0,lastList=[],openT={},openS={},LV=0,mode="speak",bres={},bself={},bstate=null;var LVN=["","초급","중급","고급"];
   var noTts=!("speechSynthesis" in window)||typeof SpeechSynthesisUtterance==="undefined";
 
-  function show(id){document.body.classList.remove("kb");if(id!=="card")recReset();["gate","loading","setup","card","done","log","notes","fbbox"].forEach(function(s){$(s).classList.toggle("hide",s!==id)});$("opensearch").classList.toggle("hide",id!=="setup"||searchOpen);if(id==="fbbox")renderFbBox();if(id==="setup"){updStat();if(typeof refreshLive==="function")refreshLive();}if(id==="log")renderLog();if(id==="notes")renderNotes();}
+  function show(id){document.body.classList.remove("kb");if(id!=="log"&&MR&&MR.list)mrStop();if(id!=="card")recReset();["gate","loading","setup","card","done","log","notes","fbbox"].forEach(function(s){$(s).classList.toggle("hide",s!==id)});$("opensearch").classList.toggle("hide",id!=="setup"||searchOpen);if(id==="fbbox")renderFbBox();if(id==="setup"){updStat();if(typeof refreshLive==="function")refreshLive();}if(id==="log")renderLog();if(id==="notes")renderNotes();}
   var NOTES={};
   var ALTS={};
   function note(m){var n=$("ttsnote");n.textContent=m;n.classList.toggle("hide",!m);}
@@ -530,16 +543,31 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
   /* ---- 오답 노트 / 문장 저장 ---- */
   /* 오답 노트는 서버(wrong_notes)에 저장. 화면에서는 영어 문장을 키로 씀 */
   var notes={},fromNotes=false,lastPv="speak";
+  /* 숨김 칸(9번 SQL)이 아직 없으면 그 칸 없이 다시 저장 */
+  function noCol(e){return e&&/t_hidden|s_hidden|column|schema cache/i.test(e.message||"");}
+  function safeUp(table,row,conf,drop){
+    return sb.from(table).upsert(row,{onConflict:conf}).then(function(r){
+      if(r&&r.error&&noCol(r.error)){var x={};Object.keys(row).forEach(function(k){if(drop.indexOf(k)<0)x[k]=row[k];});return sb.from(table).upsert(x,{onConflict:conf});}
+      return r;
+    });
+  }
+  /* 학생이 오답 노트에서 빼기: 학생 앱에서만 숨김 (선생님 화면에는 남음) */
+  function hideNote(id){
+    return sb.from("wrong_notes").update({s_hidden:true}).eq("user_id",ME.id).eq("sentence_id",id).then(function(r){
+      if(r&&r.error&&noCol(r.error))return sb.from("wrong_notes").delete().eq("user_id",ME.id).eq("sentence_id",id);
+      return r;
+    });
+  }
   function saveNote(k){
     var o=notes[k],id=o?o.id:(EN2ID[k]||null);if(!id||!sb||!ME)return;
-    if(o){sb.from("wrong_notes").upsert({user_id:ME.id,sentence_id:id,n:o.n||0,m:!!o.m,updated_at:new Date().toISOString()},{onConflict:"user_id,sentence_id"}).then(netErr);}
-    else{sb.from("wrong_notes").delete().eq("user_id",ME.id).eq("sentence_id",id).then(netErr);}
+    if(o){safeUp("wrong_notes",{user_id:ME.id,sentence_id:id,n:o.n||0,m:!!o.m,updated_at:new Date().toISOString(),s_hidden:false,t_hidden:false},"user_id,sentence_id",["s_hidden","t_hidden"]).then(netErr);}
+    else{hideNote(id).then(netErr);}
   }
   function nkeys(){return Object.keys(notes);}
   function inNote(en){return Object.prototype.hasOwnProperty.call(notes,en);}
   function addAuto(p){var k=p[1];if(inNote(k)){notes[k].n=(notes[k].n||0)+1;}else{notes[k]={k:p[0],n:1,m:0,s:p[3]==="s"?1:0,id:p.id||EN2ID[k]};}saveNote(k);}
   function toggleNote(p){var k=p[1],id=p.id||EN2ID[k];if(inNote(k)){id=notes[k].id||id;delete notes[k];saveNoteDel(id);}else{notes[k]={k:p[0],n:0,m:1,s:p[3]==="s"?1:0,id:id};saveNote(k);}}
-  function saveNoteDel(id){if(id&&sb&&ME)sb.from("wrong_notes").delete().eq("user_id",ME.id).eq("sentence_id",id).then(netErr);}
+  function saveNoteDel(id){if(id&&sb&&ME)hideNote(id).then(netErr);}
   function noteItems(){return nkeys().map(function(k){var o=notes[k];return SID2P[o.id]||(function(){var a=[o.k,k,1];if(o.s)a.push("s");a.id=o.id;return a;})();});}
   function updMark(p){
     var b=$("mark"),on=inNote(p[1]);b.classList.toggle("on",on);
@@ -729,8 +757,84 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
     var nbx=$("nickbox"),nk=getNick();nbx.innerHTML="";
     var ns=document.createElement("span");ns.textContent=(nk||"이름 없음")+(ME&&ME.login_id?" ("+ME.login_id+")":"");nbx.appendChild(ns);
     $("lnote").textContent="기록은 계정에 저장돼요. 휴대폰과 컴퓨터 어디서 로그인해도 이어서 볼 수 있어요.";
-    var fl=$("fblist");fl.innerHTML="";
     renderPeriod();
+    renderMyRecs();
+  }
+  /* ---- 나의 기록: 내 녹음 (날짜별) ---- */
+  var MR={open:{},shown:7,list:null,i:0,rows:null,btn:null,urls:{}};
+  function mrKday(t){return new Date(Date.parse(t)+9*3600e3).toISOString().slice(0,10);}
+  function mrStop(){MR.list=null;var a=rec.audio;if(a){try{a.pause();}catch(e){}a.onended=null;}
+    if(MR.rows)MR.rows.forEach(function(r){r.classList.remove("on");});if(MR.btn)MR.btn.textContent="▶ 전체 듣기";MR.rows=null;MR.btn=null;}
+  function mrUrls(items){
+    var need=items.filter(function(x){var u=MR.urls[x.path];return !u||u.t<Date.now();}).map(function(x){return x.path;});
+    if(!need.length)return Promise.resolve();
+    return sb.storage.from("recordings").createSignedUrls(need,3600).then(function(r){
+      if(r.error)throw r.error;(r.data||[]).forEach(function(d){if(d&&d.signedUrl)MR.urls[d.path]={u:d.signedUrl,t:Date.now()+50*60e3};});
+    });
+  }
+  function mrPlay(items,rows,start,btn,all){
+    mrStop();stop();MR.list=items;MR.rows=rows;MR.btn=all?btn:null;
+    var my=MR.list;
+    mrUrls(items).then(function(){
+      if(MR.list!==my)return;
+      var a=recAudio();
+      function step(i){
+        if(MR.list!==my)return;
+        if(i>=items.length||(!all&&i>start)){mrStop();return;}
+        var u=MR.urls[items[i].path];rows.forEach(function(r,j){r.classList.toggle("on",j===i);});
+        if(MR.btn)MR.btn.textContent="⏹ 멈추기 ("+(i+1)+"/"+items.length+")";
+        if(!u){step(i+1);return;}
+        a.muted=false;a.src=u.u;a.onended=function(){setTimeout(function(){step(i+1);},all?500:0);};
+        var pr=a.play();if(pr&&pr.catch)pr.catch(function(){mrStop();});
+      }
+      step(start);
+    }).catch(function(){mrStop();alert("녹음을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.");});
+  }
+  function renderMyRecs(){
+    mrStop();
+    var box=$("fblist");box.innerHTML="";
+    var h=document.createElement("p");h.className="fbsec";h.innerHTML='<span class="ci s"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></span>내 녹음';box.appendChild(h);
+    var items=Object.keys(RECS).map(function(k){return RECS[k];}).filter(function(x){return x.path&&x.updated_at&&SID2P[x.sentence_id];});
+    if(!items.length){var e=document.createElement("p");e.className="hint c";e.style.margin="8px 0 4px";e.textContent="아직 녹음이 없어요. 말하기 연습에서 녹음하면 여기서 날짜별로 다시 들을 수 있어요.";box.appendChild(e);return;}
+    items.sort(function(a,b){return a.updated_at<b.updated_at?1:-1;});
+    var G={},order=[];items.forEach(function(x){var d=mrKday(x.updated_at);if(!G[d]){G[d]=[];order.push(d);}G[d].push(x);});
+    if(!Object.keys(MR.open).length)MR.open[order[0]]=1;
+    order.slice(0,MR.shown).forEach(function(d){
+      var g=G[d].slice().reverse(),wrap=document.createElement("div");wrap.className="mrday";
+      var hd=document.createElement("div");hd.className="mrhead";
+      var b=document.createElement("b");b.textContent=dfbDay(d);
+      var m=document.createElement("span");m.className="muted";m.textContent="녹음 "+g.length+"개";
+      var all=document.createElement("button");all.className="ghost mrall";all.textContent="▶ 전체 듣기";all.style.width="auto";
+      var ar=document.createElement("span");ar.className="arr";ar.textContent=MR.open[d]?"접기 ▲":"펼치기 ▼";
+      hd.appendChild(b);hd.appendChild(m);hd.appendChild(ar);hd.appendChild(all);wrap.appendChild(hd);
+      var body=document.createElement("div");if(!MR.open[d])body.className="hide";
+      var rows=[];
+      g.forEach(function(x,i){
+        var p=SID2P[x.sentence_id],row=document.createElement("div");row.className="mritem";
+        var pb=document.createElement("span");pb.className="pb";pb.textContent="▶";
+        var tx=document.createElement("div");tx.className="tx";
+        var en=document.createElement("div");en.className="fe";en.textContent=oneLine(p[1]);
+        var ko=document.createElement("div");ko.className="fk";ko.textContent=oneLine(split(p[0])[0])+" · "+tstr(Date.parse(x.updated_at));
+        tx.appendChild(en);tx.appendChild(ko);
+        if(x.feedback){var ft=document.createElement("div");ft.className="ft";ft.textContent="💬 선생님 피드백 있음 (피드백함에서 보기)";tx.appendChild(ft);}
+        row.appendChild(pb);row.appendChild(tx);
+        if(x.first_path){var fbn=document.createElement("button");fbn.className="ghost mrfirst";var fd=x.first_at?new Date(Date.parse(x.first_at)):null;
+          fbn.textContent="처음"+(fd?" "+(fd.getMonth()+1)+"/"+fd.getDate():"")+" ▶";
+          fbn.onclick=function(e){e.stopPropagation();mrStop();stop();var a=recAudio();fbn.disabled=true;
+            recUrl(x.first_path).then(function(u){fbn.disabled=false;a.muted=false;a.src=u;a.onended=null;var pr=a.play();if(pr&&pr.catch)pr.catch(function(){});},function(){fbn.disabled=false;alert("처음 녹음을 불러오지 못했어요.");});};
+          row.appendChild(fbn);}
+        row.onclick=function(){if(MR.list&&row.classList.contains("on")){mrStop();return;}mrPlay(g,rows,i,null,false);};
+        body.appendChild(row);rows.push(row);
+      });
+      all.onclick=function(e){e.stopPropagation();if(MR.btn===all){mrStop();return;}
+        if(!MR.open[d]){MR.open[d]=1;body.classList.remove("hide");ar.textContent="접기 ▲";}
+        mrPlay(g,rows,0,all,true);};
+      hd.onclick=function(){if(MR.open[d]){delete MR.open[d];body.classList.add("hide");ar.textContent="펼치기 ▼";}else{MR.open[d]=1;body.classList.remove("hide");ar.textContent="접기 ▲";}};
+      wrap.appendChild(body);box.appendChild(wrap);
+    });
+    if(order.length>MR.shown){var more=document.createElement("button");more.className="ghost";more.style.width="100%";more.textContent="이전 날짜 더 보기 ("+(order.length-MR.shown)+"일)";
+      more.onclick=function(){MR.shown+=7;renderMyRecs();};box.appendChild(more);}
+    var nt=document.createElement("p");nt.className="hint c";nt.style.margin="6px 0 0";nt.textContent="문장마다 '처음 녹음'과 '가장 최근 녹음'이 남아요. 다시 녹음한 문장은 최근 녹음한 날짜에 보이고, 오른쪽 '처음' 버튼으로 처음 목소리를 들을 수 있어요.";box.appendChild(nt);
   }
   /* 이용 기간 (선생님이 정한 마지막 날, 한국 시간 기준 그날까지 사용 가능) */
   function kToday(){return new Date(Date.now()+9*3600e3).toISOString().slice(0,10);}
@@ -760,7 +864,7 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
     var b=$("recbtn");if(!b)return;
     rec.auto=false;rec.token=null;
     b.classList.remove("on");b.textContent="🎙 녹음하기";b.classList.toggle("hide",autoWanted());
-    $("recplay").classList.add("hide");$("reccmp").classList.add("hide");$("fbk").classList.add("hide");
+    $("recplay").classList.add("hide");$("reccmp").classList.add("hide");$("recold").classList.add("hide");$("recfirst").classList.add("hide");rec.first=null;$("fbk").classList.add("hide");
     recMsg(autoWanted()?"🎙 3번 같이 읽기의 3번째에 내 목소리가 자동으로 녹음돼요.":"내 목소리를 녹음해서 원어민 발음과 비교해 보세요.");
   }
   /* 3번 같이 읽기 3번째 자동 녹음: 학생이 말하는 동안만 녹음하고 원어민 소리가 날 때는 멈춤 */
@@ -807,7 +911,7 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
       mr.onstop=recDone;
       mr.start();rec.t0=Date.now();
       var b=$("recbtn");b.classList.add("on");b.textContent="⏹ 녹음 끝내기";
-      $("recplay").classList.add("hide");$("reccmp").classList.add("hide");
+      $("recplay").classList.add("hide");$("reccmp").classList.add("hide");$("recold").classList.add("hide");$("recfirst").classList.add("hide");
       recMsg("🔴 녹음 중 0초 · 영어로 말해 보세요");
       rec.timer=setInterval(function(){var s=Math.floor((Date.now()-rec.t0)/1000);recMsg("🔴 녹음 중 "+s+"초 · 영어로 말해 보세요");if(s>=max)recStop();},250);
     }).catch(function(e){recStopStream();recMsg(e&&e.name==="NotAllowedError"?"마이크 사용이 막혀 있어요. 브라우저 설정에서 이 사이트의 마이크를 허용해 주세요.":"마이크를 켤 수 없어요.");});
@@ -822,20 +926,42 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
     if(rec.url){try{URL.revokeObjectURL(rec.url);}catch(e){}}
     rec.url=URL.createObjectURL(blob);
     $("recplay").classList.remove("hide");$("reccmp").classList.remove("hide");
-    recMsg("선생님께 보내는 중… 먼저 🔁 비교 듣기를 해 보세요.");
+    $("recfirst").classList.toggle("hide",!(rec.first&&p&&rec.first.id===p.id));
+    recMsg("선생님께 보내는 중… 먼저 🔁 원어민과 비교를 해 보세요.");
     recUpload(p,blob,type);
   }
   function recUpload(p,blob,type){
-    var sid=p&&p.id;if(!sid||!sb||!ME){recMsg("▶ 내 목소리 또는 🔁 비교 듣기를 눌러 보세요.");return;}
-    var path=ME.id+"/"+sid;
+    var sid=p&&p.id;if(!sid||!sb||!ME){recMsg("▶ 내 목소리 또는 🔁 원어민과 비교를 눌러 보세요.");return;}
+    /* 문장마다 '처음 녹음'과 '가장 최근 녹음' 2개만 남겨요 */
+    var old=RECS[sid],now=new Date().toISOString(),path=ME.id+"/"+sid+"/"+Date.now();
+    var row={user_id:ME.id,sentence_id:sid,path:path,updated_at:now,heard:false,feedback:null,feedback_at:null,t_hidden:false,first_path:null,first_at:null};
+    var drop=null;
+    if(old&&old.path){
+      if(old.first_path){row.first_path=old.first_path;row.first_at=old.first_at;if(old.path!==old.first_path)drop=old.path;}
+      else{row.first_path=old.path;row.first_at=old.updated_at||null;}
+    }else if(old&&old.first_path){row.first_path=old.first_path;row.first_at=old.first_at;}
+    var full=true;
     sb.storage.from("recordings").upload(path,blob,{upsert:true,contentType:String(type).split(";")[0]}).then(function(r){
       if(r&&r.error)throw r.error;
-      return sb.from("recordings").upsert({user_id:ME.id,sentence_id:sid,path:path,updated_at:new Date().toISOString(),heard:false,feedback:null,feedback_at:null},{onConflict:"user_id,sentence_id"});
+      return sb.from("recordings").upsert(row,{onConflict:"user_id,sentence_id"}).then(function(r2){
+        if(r2&&r2.error&&noCol(r2.error)){full=false;var x={};Object.keys(row).forEach(function(k){if(["t_hidden","first_path","first_at"].indexOf(k)<0)x[k]=row[k];});return sb.from("recordings").upsert(x,{onConflict:"user_id,sentence_id"});}
+        return r2;
+      });
     }).then(function(r){
       if(r&&r.error)throw r.error;
-      RECS[sid]={sentence_id:sid,path:path,feedback:null};
-      if(rec.p===p)recMsg("✓ 선생님께 보냈어요. 🔁 비교 듣기로 원어민과 비교해 보세요.");
+      RECS[sid]={sentence_id:sid,path:path,feedback:null,updated_at:now,first_path:full?row.first_path:null,first_at:full?row.first_at:null};
+      if(full&&drop)sb.storage.from("recordings").remove([drop]).then(netErr,function(){});
+      if(rec.p===p)recMsg("✓ 선생님께 보냈어요. "+(rec.first&&rec.first.id===sid?"🆚 처음 녹음과 비교해 보세요.":"🔁 원어민과 비교로 원어민과 비교해 보세요."));
     }).catch(function(e){netErr({error:e});if(rec.p===p)recMsg("녹음은 됐지만 선생님께 보내지 못했어요. 인터넷 연결을 확인하고 다시 녹음해 주세요.");});
+  }
+  /* 저장된 녹음 주소 받기 (1시간짜리, 캐시) */
+  var SURL={};
+  function recUrl(path){
+    var c=SURL[path];if(c&&c.t>Date.now())return Promise.resolve(c.u);
+    return sb.storage.from("recordings").createSignedUrl(path,3600).then(function(res){
+      if(res.error||!res.data||!res.data.signedUrl)throw res.error||new Error("no url");
+      SURL[path]={u:res.data.signedUrl,t:Date.now()+50*60e3};return res.data.signedUrl;
+    });
   }
   function recPlay(after){
     if(!rec.url)return;
@@ -856,8 +982,35 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
   function showFeedback(q){
     var r=q&&q.id?RECS[q.id]:null,f=$("fbk");
     if(r&&r.feedback){f.textContent="💬 선생님 피드백\n"+r.feedback;f.classList.remove("hide");}else{f.classList.add("hide");}
-    if(r&&!rec.url)recMsg("이 문장은 녹음해서 보낸 적이 있어요. 다시 녹음하면 새 녹음으로 바뀌어요.");
+    var has=!!(r&&r.path&&!rec.url);$("recold").classList.toggle("hide",!has);$("recold").textContent="▶ 지난번 내 녹음";
+    if(!rec.url)rec.first=r&&(r.first_path||r.path)?{id:q.id,path:r.first_path||r.path,at:r.first_path?r.first_at:r.updated_at}:null;
+    if(has)recMsg("지난번에 녹음한 목소리를 들어 볼 수 있어요. 다시 녹음하면 새 녹음으로 바뀌어요.");
+    else if(r&&!rec.url)recMsg("이 문장은 녹음해서 보낸 적이 있어요. 다시 녹음하면 새 녹음으로 바뀌어요.");
   }
+  /* 지난번에 저장된 내 녹음 다시 듣기 (선생님이 녹음을 지웠으면 안 보여요) */
+  $("recold").onclick=function(){
+    var q=cur[idx],r=q&&q.id?RECS[q.id]:null,b=$("recold");if(!r||!r.path||!sb)return;
+    stop();var a=recAudio();try{a.pause();}catch(e){}
+    b.disabled=true;b.textContent="불러오는 중…";
+    recUrl(r.path).then(function(u){
+      b.disabled=false;a.muted=false;a.src=u;a.onended=function(){b.textContent="▶ 지난번 내 녹음";};b.textContent="🔊 재생 중…";
+      var pr=a.play();if(pr&&pr.catch)pr.catch(function(){b.textContent="▶ 지난번 내 녹음";recMsg("재생이 막혔어요. 버튼을 다시 눌러 주세요.");});
+    }).catch(function(){b.disabled=false;b.textContent="▶ 지난번 내 녹음";recMsg("지난 녹음을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.");});
+  };
+  /* 처음 녹음 → 지금 녹음 이어서 듣기 */
+  $("recfirst").onclick=function(){
+    var f=rec.first,b=$("recfirst");if(!f||!rec.url)return;
+    stop();var a=recAudio();try{a.pause();}catch(e){}var my=runId;
+    b.disabled=true;
+    recUrl(f.path).then(function(u){
+      b.disabled=false;if(my!==runId)return;
+      var d=f.at?new Date(Date.parse(f.at)):null,dl=d?(d.getMonth()+1)+"/"+d.getDate():"";
+      recMsg("⏮ 처음 녹음"+(dl?" ("+dl+")":"")+" → 🎙 지금");
+      a.muted=false;a.src=u;a.onended=function(){if(my!==runId)return;setTimeout(function(){if(my!==runId)return;recMsg("🎙 지금 녹음");recPlay(function(){recMsg("처음보다 어떤 점이 좋아졌나요? 👏");});},500);};
+      var pr=a.play();if(pr&&pr.catch)pr.catch(function(){recMsg("재생이 막혔어요. 버튼을 다시 눌러 주세요.");});
+    }).catch(function(){b.disabled=false;recMsg("처음 녹음을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.");});
+  };
+
   function copyText(t,btn,label){
     function ok(){btn.textContent="복사됨! 카톡에 붙여넣으세요";setTimeout(function(){btn.textContent=label;},2500);}
     function fb(){var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");ok();}catch(e){}document.body.removeChild(ta);}
@@ -1219,8 +1372,8 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
       return Promise.all([
         fetchAll(function(a,b){return sb.from("sentences").select("id,grp,sec,topic,sub,ko,en,lv,story,note,alts").order("id").range(a,b);}),
         one(sb.from("sessions").select("created_at,mode,n,ok,tot,label,assignment_id").eq("user_id",ME.id).order("created_at",{ascending:false}).range(0,999)),
-        one(sb.from("wrong_notes").select("sentence_id,n,m").eq("user_id",ME.id)),
-        one(sb.from("recordings").select("sentence_id,path,feedback,feedback_at,updated_at").eq("user_id",ME.id)),
+        one(sb.from("wrong_notes").select("*").eq("user_id",ME.id)).then(function(a){return a.filter(function(w){return !w.s_hidden;});}),
+        one(sb.from("recordings").select("*").eq("user_id",ME.id)),
         one(sb.from("assignments").select("*").order("created_at",{ascending:false}).range(0,49)),
         sb.rpc("my_teacher_info").then(function(r){return r&&!r.error&&r.data?r.data:[];},function(){return [];}),
         loadDfb()
@@ -1254,7 +1407,7 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
     if(!sb||!ME||Date.now()-lastRefresh<20000)return;lastRefresh=Date.now();
     Promise.all([
       one(sb.from("assignments").select("*").order("created_at",{ascending:false}).range(0,49)),
-      one(sb.from("recordings").select("sentence_id,path,feedback,feedback_at,updated_at").eq("user_id",ME.id)),
+      one(sb.from("recordings").select("*").eq("user_id",ME.id)),
       loadDfb()
     ]).then(function(res){
       ASG=res[0];RECS={};res[1].forEach(function(x){RECS[x.sentence_id]=x;});DFB=res[2]||[];
