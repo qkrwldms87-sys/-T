@@ -42,6 +42,9 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:0 0 4px}
 .tbl td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
 .tbl tr.click{cursor:pointer}.tbl tr.click:hover td{background:var(--bg)}
 .tbl tr.sel td{background:var(--bg)}
+.tbl tr.today td{background:color-mix(in srgb,var(--pri) 5%,var(--card,#fff))}.tbl tr.today td:first-child{box-shadow:inset 4px 0 0 var(--pri)}
+.tbl tr.today .tdy{color:var(--pri);font-weight:700}
+.fl{width:15px;height:15px;vertical-align:-2px;color:#E8663D;margin-right:3px}
 .num{text-align:right;white-space:nowrap}
 .muted{color:var(--sub)}
 .pill{display:inline-block;padding:1px 8px;border-radius:9px;font-size:12px;border:1px solid var(--line2);color:var(--sub);white-space:nowrap}
@@ -373,11 +376,13 @@ details.tp .chips{padding:0 12px 12px}
     STU.forEach(function(s){
       var st=streak(s.days),rate=s.blank_tot?Math.round(s.blank_ok/s.blank_tot*100):null;
       var rp=rate===null?el("span",{cls:"muted",text:"–"}):el("span",{cls:"pill "+(rate>=80?"ok":rate>=60?"warn":"no"),text:rate+"% ("+s.blank_ok+"/"+s.blank_tot+")"});
-      var tr=el("tr",{cls:"click"+(curDetail&&curDetail.id===s.id?" sel":"")},[
+      var isT=s.last_at&&dkey(new Date(s.last_at))===dkey(new Date());
+      var stTd=el("td",{cls:"num"});if(st){stTd.innerHTML='<svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5c-4 0-6.8-2.7-6.8-6.4 0-3.3 2.2-5.4 3.7-7.5.3 1.7 1.2 2.9 2.4 3.4-.3-3.2 1.3-6.2 3.8-8 .2 3 2 4.8 3.2 6.6.9 1.4 1.4 2.9 1.4 4.4 0 4.3-3 7.5-7.7 7.5z" fill="currentColor"/></svg>';stTd.appendChild(document.createTextNode(st+"일"));}else stTd.textContent="–";
+      var tr=el("tr",{cls:"click"+(isT?" today":"")+(curDetail&&curDetail.id===s.id?" sel":"")},[
         el("td",null,[el("b",{text:s.name||"(이름 없음)"})," ",el("span",{cls:"muted",text:shortId(s)})]),
         el("td",{cls:"num"},[periodPill(s.paid_until)]),
-        el("td",{cls:"num",text:st?"🔥 "+st+"일":"–"}),
-        el("td",{cls:"num",text:ago(s.last_at)}),
+        stTd,
+        el("td",{cls:"num"+(isT?" tdy":""),text:ago(s.last_at)}),
         el("td",{cls:"num",text:String(s.week_n||0)}),
         el("td",{cls:"num"},[rp]),
         el("td",{cls:"num",text:String(s.notes_n||0)}),
