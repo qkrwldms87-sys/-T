@@ -73,7 +73,7 @@
       <h2>3. 음성 만들기</h2>
       <div class="small" id="sumLine">문장을 불러오는 중…</div>
       <div class="row" style="margin-top:12px">
-        <button id="makeMissing">빠진 음성만 만들기 (3개 나라)</button>
+        <button id="makeMissing">빠진·바뀐 음성 만들기 (3개 나라)</button>
         <button id="stopBtn" class="ghost" disabled>멈추기</button>
       </div>
       <label>특정 번호만 다시 만들기 (문장을 고쳤을 때)</label>
@@ -103,7 +103,7 @@
     {code:"au",lang:"en-AU",flag:"🇦🇺",name:"호주"}
   ];
   var DEFAULT_VOICE="Aoede";
-  var sb=null,SENT=[],HAVE={},STOP=false,BUSY=false;
+  var sb=null,SENT=[],HAVE={},IDX={},DIRTY={},STOP=false,BUSY=false;
   function $(id){return document.getElementById(id);}
   function msg(id,t,cls){var e=$(id);e.textContent=t||"";e.className="msg"+(cls?" "+cls:"");}
   function log(t){var e=$("log");e.textContent+=t+"\n";e.scrollTop=e.scrollHeight;}
@@ -185,7 +185,7 @@
           var sel=$("v-"+c.code);
           names.forEach(function(n){var o=document.createElement("option");o.value=n;o.textContent=n.replace(c.lang+"-Chirp3-HD-","");sel.appendChild(o);});
           sel.value=def;store(voiceKey(c.code),def);
-          sel.onchange=function(){store(voiceKey(c.code),sel.value);};
+          sel.onchange=function(){store(voiceKey(c.code),sel.value);if(SENT.length)refresh();};
           $("p-"+c.code).onclick=function(){preview(c);};
         }
         $("all-"+c.code).onclick=function(){
@@ -206,7 +206,32 @@
     if(/\n/.test(en))return en.split("\n").map(function(l,i){return {name:s.id+"-"+(i+1),text:l};}).filter(function(u){return cleanText(u.text);});
     return [{name:String(s.id),text:en}];
   }
-  function hasAll(c,s){return units(s).every(function(u){return HAVE[c.code][u.name];});}
+  /* 어떤 영어 문장을 어떤 목소리로 만들었는지 기록(나라별 _index.json)해 두고, 바뀐 것만 다시 만들어요 */
+  function sig(c,text){
+    var v=$("v-"+c.code),t=(v?v.value:"")+"|"+cleanText(text),h=5381;
+    for(var i=0;i<t.length;i++)h=((h*33)^t.charCodeAt(i))>>>0;
+    return h.toString(36)+t.length.toString(36);
+  }
+  function fresh(c,u){var x=IDX[c.code]&&IDX[c.code][u.name];return !!HAVE[c.code][u.name]&&(x===undefined||x===sig(c,u.text));}
+  function hasAll(c,s){return units(s).every(function(u){return fresh(c,u);});}
+  function loadIdx(c){
+    IDX[c.code]={};
+    return sb.storage.from(BUCKET).download(c.code+"/_index.json").then(function(r){
+      if(r.error||!r.data)return;
+      return r.data.text().then(function(t){try{var o=JSON.parse(t);if(o&&typeof o==="object")IDX[c.code]=o;}catch(e){}});
+    },function(){});
+  }
+  /* 기록이 없는 예전 음성은 지금 문장으로 만든 것으로 보고 기록에 넣어 둬요 */
+  function adopt(c){
+    SENT.forEach(function(s){units(s).forEach(function(u){if(HAVE[c.code][u.name]&&IDX[c.code][u.name]===undefined){IDX[c.code][u.name]=sig(c,u.text);DIRTY[c.code]=1;}});});
+  }
+  function saveIdx(c){
+    if(!DIRTY[c.code])return Promise.resolve();DIRTY[c.code]=0;
+    var b=new Blob([JSON.stringify(IDX[c.code])],{type:"application/json"});
+    return sb.storage.from(BUCKET).upload(c.code+"/_index.json",b,{upsert:true,contentType:"application/json",cacheControl:"0"})
+      .then(function(r){if(r.error){DIRTY[c.code]=1;log("기록 저장 실패: "+(r.error.message||r.error));}},function(){DIRTY[c.code]=1;});
+  }
+  function saveAllIdx(){return Promise.all(COUNTRIES.map(saveIdx));}
   function cleanText(t){return String(t||"").replace(/~/g," ").replace(/\s*\n\s*/g," ").replace(/\s{2,}/g," ").trim();}
   function synth(c,text){
     var v=$("v-"+c.code);if(!v||!v.value)return Promise.reject(new Error(c.name+" 목소리가 없어요."));
@@ -237,8 +262,8 @@
       });
     }
     $("sumLine").textContent="문장을 불러오는 중…";
-    page().then(function(){return Promise.all(COUNTRIES.map(listHave));})
-      .then(function(){refresh();})
+    page().then(function(){return Promise.all(COUNTRIES.map(function(c){return Promise.all([listHave(c),loadIdx(c)]);}));})
+      .then(function(){COUNTRIES.forEach(function(c){if($("v-"+c.code))adopt(c);});refresh();return saveAllIdx();})
       .catch(function(e){$("sumLine").textContent="문장을 불러오지 못했어요: "+(e.message||e);});
   }
   function listHave(c){
@@ -253,15 +278,19 @@
     return page();
   }
   function refresh(){
-    var total=SENT.length,miss=0;
+    var total=SENT.length,miss=0,chg=0;
     COUNTRIES.forEach(function(c){
-      var n=SENT.filter(function(s){return HAVE[c.code]&&hasAll(c,s);}).length;
-      miss+=total-n;
+      if(!HAVE[c.code])return;
+      var n=0;
+      SENT.forEach(function(s){
+        if(hasAll(c,s)){n++;return;}
+        if(units(s).every(function(u){return HAVE[c.code][u.name];}))chg++;else miss++;
+      });
       var b=$("b-"+c.code),s=$("s-"+c.code);
       if(b)b.style.width=(total?Math.round(n/total*100):0)+"%";
       if(s)s.textContent=n+" / "+total+"개 완료";
     });
-    $("sumLine").textContent="전체 문장 "+total+"개 · 아직 안 만든 음성 "+miss+"개 (3개 나라 합계)";
+    $("sumLine").textContent="전체 문장 "+total+"개 · 새로 만들 음성 "+(miss+chg)+"개 (아직 없음 "+miss+" · 영어나 목소리가 바뀜 "+chg+", 3개 나라 합계)";
   }
 
   /* ---------- 만들기 ---------- */
@@ -272,10 +301,10 @@
   function one(job){
     var tries=0;
     function go(){
-      var todo=units(job.s).filter(function(u){return job.force||!HAVE[job.c.code][u.name];});
+      var todo=units(job.s).filter(function(u){return job.force||!fresh(job.c,u);});
       return todo.reduce(function(pr,u){
         return pr.then(function(){return synth(job.c,cleanText(u.text));}).then(function(blob){return upload(job.c,u.name,blob);})
-          .then(function(){HAVE[job.c.code][u.name]=1;});
+          .then(function(){HAVE[job.c.code][u.name]=1;IDX[job.c.code][u.name]=sig(job.c,u.text);DIRTY[job.c.code]=1;});
       },Promise.resolve())
         .catch(function(e){
           tries++;
@@ -303,10 +332,11 @@
       }).then(function(){
         msg("mmsg","만드는 중… "+(done+fail)+" / "+total+(fail?" (실패 "+fail+")":""));
         if((done+fail)%20===0)refresh();
+        if((done+fail)%50===0)saveAllIdx();
         return worker();
       });
     }
-    Promise.all([worker(),worker(),worker()]).then(function(){
+    Promise.all([worker(),worker(),worker()]).then(saveAllIdx).then(function(){
       BUSY=false;refresh();
       ["makeMissing","remakeIds"].forEach(function(id){$(id).disabled=false;});
       $("stopBtn").disabled=true;
