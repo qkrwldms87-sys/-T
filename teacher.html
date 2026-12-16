@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>회화연습 · 선생님 화면</title>
+<title>GROW · 선생님 화면</title>
+<link rel="icon" href="favicon-grow-64.png">
 <meta name="robots" content="noindex">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -33,6 +34,14 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:0 0 4px}
 @media (max-width:700px){.g3,.g4{grid-template-columns:1fr}}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .top .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:7px;font-size:12.5px;letter-spacing:.16em;color:var(--sub);opacity:.75;font-weight:500;text-transform:uppercase;padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.brand .mk{width:18px;height:13px;flex:none;transform:translateY(-1px)}.brand b{font-weight:700;color:var(--ink)}
+#tname{margin-left:4px}
+details.dday{border-top:1px solid var(--line)}details.dday>summary{list-style:none;cursor:pointer;padding:9px 2px;display:flex;align-items:center;gap:8px;font-size:14px}
+details.dday>summary::-webkit-details-marker{display:none}details.dday>summary:before{content:"";width:6px;height:6px;border-right:1.5px solid var(--sub);border-bottom:1.5px solid var(--sub);transform:rotate(-45deg);transition:transform .15s;flex:none;margin-right:2px}
+details.dday[open]>summary:before{transform:rotate(45deg)}details.dday>summary b{font-weight:700;white-space:nowrap}details.dday>summary .muted{font-size:13px}
+details.dday .rec{padding:6px 0 6px 16px!important;border-top:0}
+.morebtn{width:100%;margin-top:8px}
 .tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;scrollbar-width:none}
 .tab{flex:0 0 auto;white-space:nowrap;padding:9px 16px;background:transparent;border:1px solid var(--line2);color:var(--ink);font-size:15px;border-radius:999px}
 .tab.on{background:var(--ink);color:var(--bg);font-weight:700}
@@ -72,6 +81,7 @@ details.tp .chips{padding:0 12px 12px}
 .qc .qa{background:var(--bg);border-radius:10px;padding:10px 12px;margin-top:8px;white-space:pre-line;line-height:1.6;font-size:14px}
 .qc textarea{margin-top:8px}.qc .qrow{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}
 .cpill{margin-left:6px}
+.qseg{display:inline-flex;border:1px solid var(--line2);border-radius:10px;overflow:hidden;margin-bottom:8px}.qseg button{background:none;border:0;padding:8px 14px;font-size:14px;color:var(--sub)}.qseg button+button{border-left:1px solid var(--line2)}.qseg button.on{background:var(--ink);color:var(--card);font-weight:700}.qseg span{font-weight:400;opacity:.8}
 .dgrp{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0;background:var(--bg)}
 .dhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .dhead b{font-size:16px}
@@ -107,6 +117,7 @@ details.tp .chips{padding:0 12px 12px}
 </section>
 
 <div id="app" class="hide">
+  <div class="brand"><svg class="mk" viewBox="0 0 28 16" aria-hidden="true"><rect x="1" y="6" width="1.8" height="4" rx=".9" fill="currentColor"/><rect x="4.6" y="3.5" width="1.8" height="9" rx=".9" fill="currentColor"/><rect x="8.2" y="1" width="1.8" height="14" rx=".9" fill="currentColor"/><rect x="11.8" y="4.5" width="1.8" height="7" rx=".9" fill="currentColor"/><rect x="15.4" y="2" width="1.8" height="12" rx=".9" fill="currentColor"/><rect x="19" y="5.5" width="1.8" height="5" rx=".9" fill="currentColor"/><rect x="22.6" y="3" width="1.8" height="10" rx=".9" fill="currentColor"/><rect x="26.2" y="6" width="1.8" height="4" rx=".9" fill="currentColor"/></svg><span id="tbrand"><b>GROW</b></span></div>
   <div class="top">
     <h1>선생님 화면 <span class="muted" id="tname" style="font-size:15px;font-weight:400"></span></h1>
     <div class="r"><a class="ghost hide" id="adminlink" href="admin.html" style="text-decoration:none;border-radius:10px">관리자</a><a class="ghost" id="stulink" href="speaking.html" style="text-decoration:none;border-radius:10px">학생 앱 열기</a><button class="ghost" id="logout">로그아웃</button></div>
@@ -162,6 +173,7 @@ details.tp .chips{padding:0 12px 12px}
     <div class="row" style="margin-bottom:12px;flex-wrap:wrap;gap:6px">
       <b style="font-size:14px">이용 기간</b><span id="dperiod"></span><span class="sp"></span>
       <button class="ghost sm" id="dp3">+3일 체험</button>
+      <button class="ghost sm" id="dp7">+1주일 무료체험</button>
       <button class="ghost sm" id="dp1m">+1개월</button>
       <input type="date" id="dpdate" style="width:auto">
       <button class="ghost sm" id="dpsave">날짜로 저장</button>
@@ -171,9 +183,10 @@ details.tp .chips{padding:0 12px 12px}
       <b style="font-size:14px">코스</b><select id="dcourse" class="inp" style="width:auto"><option value="self">셀프 (피드백·질문 없음)</option><option value="light">라이트</option><option value="standard">스탠다드</option><option value="premium">프리미엄</option></select>
       <span class="hint" style="margin:0">셀프 코스는 질문 쪽지를 보낼 수 없어요.</span>
     </div>
-    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))">
       <div><div class="sec">연습 기록</div><div id="dsum" class="hint" style="margin:0 0 6px"></div><div id="dsess"></div></div>
       <div><div class="sec">오답 노트 (많이 틀린 순 · 이 기간에 틀리거나 저장한 문장)</div><div id="dnotes"></div></div>
+      <div id="dqwrap" class="hide" style="grid-column:1/-1"><div class="sec">질문과 답장</div><div id="dqs"></div></div>
     </div>
   </section>
 
@@ -218,8 +231,8 @@ details.tp .chips{padding:0 12px 12px}
   <section id="p-q" class="card hide">
     <div class="row" style="margin-bottom:10px"><h2 style="margin:0">학생 질문</h2><span class="sp"></span>
       <select id="qstu" class="inp" style="width:auto"></select>
-      <label class="hint" style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="qopen" checked> 답장 안 한 것만</label>
       <button class="ghost" id="qreload">새로고침</button></div>
+    <div class="qseg" id="qseg"><button class="on" data-v="all">전체 <span id="qn0"></span></button><button data-v="open">답장할 질문 <span id="qn1"></span></button><button data-v="done">답장한 질문 <span id="qn2"></span></button></div>
     <p class="msg" id="qmsg"></p>
     <p class="hint" style="margin-top:0">피드백 코스(라이트·스탠다드·프리미엄) 학생은 질문을 제한 없이 보낼 수 있어요. 셀프 코스 학생은 질문할 수 없어요. 학생 코스는 <b>학생</b> 탭에서 학생을 눌러 바꿔요.</p>
     <div id="qlist"></div>
@@ -321,7 +334,7 @@ details.tp .chips{padding:0 12px 12px}
   $("slinkcopy").onclick=function(){copy(stuLink(),$("slinkcopy"));};
   $("ttitlesave").onclick=function(){
     var t=$("ttitle").value.trim();
-    sb.rpc("teacher_set_title",{t:t}).then(function(r){chk(r);ME.app_title=t||null;msg("ttitlemsg","저장했어요 ✓","good");})
+    sb.rpc("teacher_set_title",{t:t}).then(function(r){chk(r);ME.app_title=t||null;setBrand(t);msg("ttitlemsg","저장했어요 ✓","good");})
       .catch(function(e){msg("ttitlemsg",/function|schema cache/i.test(errText(e))?"4_multi_teacher.sql을 먼저 실행해 주세요.":errText(e),"bad");});
   };
   function boot(user){
@@ -329,7 +342,7 @@ details.tp .chips{padding:0 12px 12px}
     sb.from("profiles").select("*").eq("id",user.id).maybeSingle().then(function(r){
       var p=chk(r);
       if(!p||p.role!=="teacher"){sb.auth.signOut();throw new Error("선생님 계정이 아니에요. 설치 안내서의 '선생님 계정 지정' 단계를 확인해 주세요.");}
-      ME=p;$("tname").textContent=p.name?"· "+p.name:"";drawInfo();
+      ME=p;$("tname").textContent=p.name||"";setBrand(p.app_title);drawInfo();
       return Promise.all([fetchAll(function(a,b){return sb.from("sentences").select("id,grp,sec,topic,sub,ko,en,story").order("id").range(a,b);}),
         sb.from("cat_order").select("grp,data").then(function(r){return r&&!r.error&&r.data?r.data:[];},function(){return [];})]);
     }).then(function(res){
@@ -470,11 +483,24 @@ details.tp .chips{padding:0 12px 12px}
       $("dsum").textContent=pn+": 연습 "+ss.length+"번 · 학습일 "+Object.keys(days).length+"일 · 말하기 "+sp+"문장"+(btot?" · 빈칸 정답률 "+Math.round(bok/btot*100)+"%":"");
       var a=$("dsess");a.innerHTML="";
       if(!ss.length)a.appendChild(el("p",{cls:"hint",text:pn+" 동안 연습 기록이 없어요."}));
-      ss.forEach(function(x){
+      /* 날짜별로 접어서 보여 주기 (오늘만 펼침, 7일치 먼저) */
+      var DW=["일","월","화","수","목","금","토"],byDay={},order=[];
+      ss.forEach(function(x){var k=kday(x.created_at);if(!byDay[k]){byDay[k]=[];order.push(k);}byDay[k].push(x);});
+      var tdk=kday(new Date().toISOString()),moreDays=[];
+      order.forEach(function(k,i){
+        var list=byDay[k],spn=0,bo=0,bt=0;list.forEach(function(x){if(x.mode==="blank"||x.mode==="prep"){bo+=x.ok||0;bt+=x.tot||0;}else spn+=x.n||0;});
+        var dd=new Date(k+"T12:00:00"),lab=(dd.getMonth()+1)+"/"+dd.getDate()+" ("+DW[dd.getDay()]+")"+(k===tdk?" 오늘":"");
+        var det=el("details",{cls:"dday"});if(k===tdk)det.open=true;
+        det.appendChild(el("summary",null,[el("b",{text:lab}),el("span",{cls:"muted",text:"연습 "+list.length+"번"+(spn?" · 말하기 "+spn+"문장":"")+(bt?" · 빈칸 "+bo+"/"+bt:"")})]));
+        list.forEach(function(x){det.appendChild(sessRow(x));});
+        if(i<7)a.appendChild(det);else{det.classList.add("hide");moreDays.push(det);a.appendChild(det);}
+      });
+      if(moreDays.length){var mb=el("button",{cls:"ghost sm morebtn",text:"이전 기록 더 보기 ("+moreDays.length+"일)"});mb.onclick=function(){moreDays.forEach(function(d){d.classList.remove("hide");});mb.remove();};a.appendChild(mb);}
+      function sessRow(x){
         var bk=x.mode==="blank";
         var del=el("button",{cls:"ghost sm xdel",text:"🗑",title:"이 연습 기록 삭제"});
         var row=el("div",{cls:"rec",style:"padding:7px 0;display:flex;gap:8px;align-items:flex-start"},[el("div",{style:"flex:1"},[
-          el("span",{cls:"muted",text:when(x.created_at)+" · "}),
+          el("span",{cls:"muted",text:(function(d){return pad(d.getHours())+":"+pad(d.getMinutes());})(new Date(x.created_at))+" · "}),
           el("span",{text:(bk?"빈칸 ":"말하기 ")}),
           el("b",{text:bk?(x.ok+"/"+x.tot):(x.n+"문장")}),
           el("div",{cls:"hint",style:"margin:0",text:x.label||""})]),del]);
@@ -484,9 +510,9 @@ details.tp .chips{padding:0 12px 12px}
           sb.from("sessions").update({t_hidden:true}).eq("id",x.id).select("id").then(function(r){var d=chk(r);if(!d||!d.length)throw new Error("지워지지 않았어요 (0개)");row.remove();msg("dmsg","연습 기록을 지웠어요.","good");loadStudentsQuiet();})
             .catch(function(e){del.disabled=false;msg("dmsg",delErr(e),"bad");});
         };
-        a.appendChild(row);
-      });
-      var b=$("dnotes");b.innerHTML="";
+        return row;
+      }
+      var b=$("dnotes");b.innerHTML="";var nshow=0,nmore=[];
       if(!ns.length)b.appendChild(el("p",{cls:"hint",text:pn+" 동안 오답 노트에 들어간 문장이 없어요."}));
       ns.forEach(function(x){var r=SENT[x.sentence_id];if(!r)return;
         var del=el("button",{cls:"ghost sm xdel",text:"🗑",title:"오답 노트에서 빼기"});
@@ -499,8 +525,10 @@ details.tp .chips{padding:0 12px 12px}
           sb.from("wrong_notes").update({t_hidden:true}).eq("user_id",s.id).eq("sentence_id",x.sentence_id).select("sentence_id").then(function(rr){var d=chk(rr);if(!d||!d.length)throw new Error("지워지지 않았어요 (0개)");row.remove();msg("dmsg","오답 노트에서 뺐어요.","good");loadStudentsQuiet();})
             .catch(function(e){del.disabled=false;msg("dmsg",delErr(e),"bad");});
         };
-        b.appendChild(row);
+        if(nshow<5){nshow++;b.appendChild(row);}else{row.classList.add("hide");nmore.push(row);b.appendChild(row);}
       });
+      drawDetailQs(s);
+      if(nmore.length){var nb=el("button",{cls:"ghost sm morebtn",text:"오답 더 보기 ("+nmore.length+"개)"});nb.onclick=function(){nmore.forEach(function(r){r.classList.remove("hide");});nb.remove();};b.appendChild(nb);}
     }).catch(function(e){$("dsess").textContent="불러오지 못했어요: "+errText(e);});
   }
   /* ---------- 학생 이용 기간 ---------- */
@@ -521,6 +549,7 @@ details.tp .chips{padding:0 12px 12px}
     sb.from("profiles").update({paid_until:d}).eq("id",s.id).then(function(r){chk(r);s.paid_until=d;drawPeriod();drawStudents();msg("dmsg",txt,"good");}).catch(function(e){msg("dmsg","이용 기간을 저장하지 못했어요: "+errText(e)+" (7_student_period.sql 을 실행했는지 확인해 주세요)","bad");});
   }
   $("dp3").onclick=function(){var s=curDetail;if(!s)return;var e=addDays(nextStart(s),2);setPeriod(e,"3일 체험: "+shortD(e)+"까지 쓸 수 있어요.");};
+  $("dp7").onclick=function(){var s=curDetail;if(!s)return;var e=addDays(nextStart(s),6);setPeriod(e,"1주일 무료체험: "+shortD(e)+"까지 쓸 수 있어요.");};
   $("dp1m").onclick=function(){var s=curDetail;if(!s)return;var e=addDays(addMonth(nextStart(s)),-1);
     if(!confirm(s.name+" 학생 이용 기간을 "+e+"까지로 할까요?"))return;setPeriod(e,shortD(e)+"까지로 늘렸어요.");};
   $("dpsave").onclick=function(){var d=$("dpdate").value;if(!d){msg("dmsg","날짜를 골라 주세요.","bad");return;}setPeriod(d,shortD(d)+"까지로 저장했어요.");};
@@ -539,14 +568,19 @@ details.tp .chips{padding:0 12px 12px}
     return sb.from("questions").select("*").order("created_at",{ascending:false}).range(0,499).then(function(r){
       if(r.error)throw r.error;QOK=true;QALL=(r.data||[]).filter(function(q){return !q.t_hidden;});
       var n=QALL.filter(function(q){return !q.answer;}).length;$("qbadge").innerHTML="";if(n)$("qbadge").appendChild(el("span",{cls:"badge",text:String(n)}));
-      drawStudents();if(!badgeOnly)drawQs();
+      drawStudents();qCounts();if(!badgeOnly)drawQs();
     }).catch(function(e){QOK=false;QALL=[];$("qbadge").innerHTML="";
       if(!badgeOnly){$("qlist").innerHTML="";msg("qmsg",/questions|schema cache|does not exist/i.test(errText(e))?"22_questions.sql 을 실행하면 학생 질문을 받을 수 있어요.":"불러오지 못했어요: "+errText(e),"bad");}});
   }
+  function qCounts(){var who=$("qstu").value,mine=QALL.filter(function(q){return !who||q.user_id===who;});$("qn0").textContent=mine.length;$("qn1").textContent=mine.filter(function(q){return !q.answer;}).length;$("qn2").textContent=mine.filter(function(q){return q.answer;}).length;}
   function drawQs(){
-    var box=$("qlist");box.innerHTML="";var who=$("qstu").value,open=$("qopen").checked;
-    var list=QALL.filter(function(q){return (!who||q.user_id===who)&&(!open||!q.answer||qEdit[q.id]);});
-    if(!list.length){box.appendChild(el("div",{cls:"empty",text:open?"답장할 질문이 없어요.":"아직 받은 질문이 없어요."}));return;}
+    var box=$("qlist");box.innerHTML="";var who=$("qstu").value,open=QVIEW==="open";
+    var mine=QALL.filter(function(q){return !who||q.user_id===who;});
+    $("qn1").textContent=mine.filter(function(q){return !q.answer;}).length;$("qn2").textContent=mine.filter(function(q){return q.answer;}).length;
+    $("qn0").textContent=mine.length;
+    var list=QVIEW==="all"?mine:mine.filter(function(q){return open?!q.answer:!!q.answer;});
+    if(QVIEW==="done")list.sort(function(a,b){return (b.answered_at||"").localeCompare(a.answered_at||"");});
+    if(!list.length){box.appendChild(el("div",{cls:"empty",text:QVIEW==="all"?"아직 받은 질문이 없어요.":open?"답장할 질문이 없어요.":"아직 답장한 질문이 없어요."}));return;}
     list.forEach(function(q){box.appendChild(qCard(q));});
   }
   function qCard(q){
@@ -573,13 +607,25 @@ details.tp .chips{padding:0 12px 12px}
     }
     return c;
   }
+  function drawDetailQs(s){
+    var w=$("dqwrap"),b=$("dqs");b.innerHTML="";var list=QALL.filter(function(q){return q.user_id===s.id;});
+    w.classList.toggle("hide",!QOK||!list.length);if(!list.length)return;
+    list.forEach(function(q,i){
+      var det=el("details",{cls:"dday"});if(!q.answer)det.open=true;
+      det.appendChild(el("summary",null,[el("b",{text:when(q.created_at)}),el("span",{cls:"muted",text:(q.answer?"답장함 · ":"● 답장 전 · ")+first(q.body).slice(0,30)})]));
+      var c=qCard(q);c.style.margin="0 0 10px";det.appendChild(c);
+      if(i>=5)det.classList.add("hide");b.appendChild(det);
+    });
+    if(list.length>5){var mb=el("button",{cls:"ghost sm morebtn",text:"질문 더 보기 ("+(list.length-5)+"개)"});mb.onclick=function(){Array.prototype.forEach.call(b.querySelectorAll("details.hide"),function(d){d.classList.remove("hide");});mb.remove();};b.appendChild(mb);}
+  }
   function msg2(m,t,k){m.textContent=t||"";m.className="msg"+(k?" "+k:"");}
   function hideBtn(q,c,m){var b=el("button",{cls:"ghost sm xdel",text:"🗑",title:"선생님 화면에서 지우기"});
     b.onclick=function(){if(!confirm("이 질문을 선생님 화면에서 지울까요?\n학생 앱에는 그대로 남아요."))return;b.disabled=true;
       sb.from("questions").update({t_hidden:true}).eq("id",q.id).select("id").then(function(r){var d=chk(r);if(!d||!d.length)throw new Error("지워지지 않았어요 (0개)");QALL=QALL.filter(function(x){return x.id!==q.id;});c.remove();loadQs(true);})
         .catch(function(e){b.disabled=false;msg2(m,errText(e),"bad");});};
     return b;}
-  $("qstu").onchange=drawQs;$("qopen").onchange=drawQs;$("qreload").onclick=function(){loadQs();};
+  var QVIEW="all";$("qstu").onchange=drawQs;Array.prototype.forEach.call($("qseg").children,function(b){b.onclick=function(){QVIEW=b.dataset.v;Array.prototype.forEach.call($("qseg").children,function(x){x.classList.toggle("on",x===b);});drawQs();};});$("qreload").onclick=function(){loadQs();};
+  function setBrand(t){t=(t||"GROW").trim();var b=$("tbrand"),sp=t.indexOf(" ");b.textContent="";b.appendChild(el("b",{text:sp>0?t.slice(0,sp):t}));if(sp>0)b.appendChild(document.createTextNode(t.slice(sp)));}
   function delErr(e){var m=errText(e);return m+(/permission|policy|row-level|0개|t_hidden|column|schema cache/i.test(m)?" (9_separate_delete.sql 을 실행했는지 확인해 주세요)":"");}
   /* 표만 조용히 새로고침 (상세 창은 그대로) */
   function loadStudentsQuiet(){
