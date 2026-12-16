@@ -739,7 +739,7 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
   function contRow(){
     var loc=contTarget();if(!loc)return null;
     var st=subStat(loc.s),pl=subPlan(loc);if(!pl)return null;
-    var r=aiRow((st.started?"":"다음: ")+subName(loc),st.pct+"% · "+pl.what,st.started?"이어서":"시작",false,function(){startLoc(loc);});
+    var r=aiRow((st.started?"":"다음: ")+(loc.t.subs.length>1?loc.s.n:loc.t.n.replace(/^\d+\.\s*/,"")),st.pct+"% · "+pl.what,st.started?"이어서":"시작",false,function(){startLoc(loc);});
     var tb=r.querySelector(".nw b");if(tb)setCircText(tb,tb.textContent);
     var nw=r.querySelector(".nw");if(nw){var bar=pgBar(st);bar.style.marginTop="4px";nw.appendChild(bar);}
     return r;
