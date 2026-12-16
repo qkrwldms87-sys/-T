@@ -1059,7 +1059,7 @@ button>.i:first-child,.ib>.i:first-child{margin-right:.38em}button>.i:last-child
     });
     if(order.length>MR.shown){var more=document.createElement("button");more.className="ghost";more.style.width="100%";more.textContent="이전 날짜 더 보기 ("+(order.length-MR.shown)+"일)";
       more.onclick=function(){MR.shown+=7;renderMyRecs();};box.appendChild(more);}
-    var nt=document.createElement("p");nt.className="hint c";nt.style.margin="6px 0 0";nt.textContent="문장마다 '처음 녹음'과 '가장 최근 녹음'이 남아요. 다시 녹음한 문장은 최근 녹음한 날짜에 보이고, 오른쪽 '처음' 버튼으로 처음 목소리를 들을 수 있어요. X를 누르면 그 녹음을 지울 수 있어요.";box.appendChild(nt);
+    var nt=document.createElement("p");nt.className="hint c";nt.style.margin="6px 0 0";nt.textContent="오른쪽 '처음' 버튼으로 처음 기록과 최근 기록을 비교해 볼 수 있어요. X를 누르면 녹음 기록을 지울 수 있어요. (선생님에게서도 기록은 함께 지워집니다.)";box.appendChild(nt);
   }
   /* 이용 기간 (선생님이 정한 마지막 날, 한국 시간 기준 그날까지 사용 가능) */
   function kToday(){return new Date(Date.now()+9*3600e3).toISOString().slice(0,10);}
