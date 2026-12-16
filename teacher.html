@@ -257,11 +257,12 @@ details.tp .chips{padding:0 12px 12px}
     <div class="row" style="margin-top:10px;justify-content:flex-start;gap:8px">
       <select id="rview" class="inp" style="width:auto"><option value="day">📅 하루 묶음</option><option value="one">📄 낱개</option></select>
       <select id="rper" class="inp" style="width:auto"><option value="7">최근 1주일</option><option value="14">최근 2주일</option><option value="30">최근 1개월</option><option value="90">최근 3개월</option><option value="180">최근 6개월</option><option value="365">최근 1년</option><option value="0">전체</option></select></div>
-    <div class="row" style="margin-bottom:4px;justify-content:flex-start;gap:6px"><span class="hint" style="margin:0">한꺼번에 지우기:</span>
+    <div class="row" style="margin-bottom:4px;justify-content:flex-start;gap:6px"><span class="hint" style="margin:0">선생님 화면에서 숨기기 (파일은 그대로):</span>
       <button class="ghost sm" id="rclean">🗑 들은 녹음</button>
       <button class="ghost sm" id="rcleannew">🗑 안 들은 녹음</button>
       <button class="danger sm" id="rcleanall">🗑 전체</button></div>
     <p class="hint" style="margin:6px 0 0" id="rhint"></p>
+    <p class="hint" style="margin:8px 0 0" id="rstat"></p>
     </details>
     <p class="msg" id="rmsg"></p>
     <div id="rlist"></div>
@@ -389,7 +390,7 @@ details.tp .chips{padding:0 12px 12px}
       var rows=res[0],ORD={};res[1].forEach(function(x){ORD[x.grp]=x.data||{};});
       buildTree(rows);orderTree(ORD);
       $("gate").classList.add("hide");$("app").classList.remove("hide");msg("gmsg","");
-      loadStudents();loadRecs(true);loadQs(true);
+      loadStudents();loadRecs(true);loadQs(true);setTimeout(recAutoClean,1500);
     }).catch(function(e){$("gate").classList.remove("hide");$("app").classList.add("hide");msg("gmsg",errText(e),"bad");});
   }
   $("login").onclick=login;
@@ -659,7 +660,6 @@ details.tp .chips{padding:0 12px 12px}
       var items=[];
       rs[0].forEach(function(x){if(x.feedback&&!x.t_hidden)items.push({t:x.feedback_at||x.updated_at,k:"sent",x:x});});
       rs[1].forEach(function(x){if(x.feedback)items.push({t:x.feedback_at,k:"day",x:x});});
-      QALL.forEach(function(q){if(q.user_id===s.id&&q.answer)items.push({t:q.answered_at,k:"q",x:q});});
       if(since)items=items.filter(function(it){return (it.t||"")>=since;});
       items.sort(function(a,c){return (c.t||"").localeCompare(a.t||"");});
       w.classList.toggle("hide",!items.length);if(!items.length)return;
@@ -676,7 +676,6 @@ details.tp .chips{padding:0 12px 12px}
     var items=[];
     RECS.forEach(function(x){if(x.feedback&&(!f||x.user_id===f))items.push({t:x.feedback_at||x.updated_at,k:"sent",x:x,u:x.user_id});});
     Object.keys(DFB).forEach(function(k){var x=DFB[k];if(x.feedback&&(!f||x.user_id===f))items.push({t:x.feedback_at,k:"day",x:x,u:x.user_id});});
-    QALL.forEach(function(q){if(q.answer&&(!f||q.user_id===f))items.push({t:q.answered_at,k:"q",x:q,u:q.user_id});});
     if(since)items=items.filter(function(it){return (it.t||"")>=since;});
     items.sort(function(a,c){return (c.t||"").localeCompare(a.t||"");});
     if(!items.length){box.appendChild(el("div",{cls:"empty",text:"아직 남긴 피드백이 없어요."}));return;}
@@ -860,13 +859,50 @@ details.tp .chips{padding:0 12px 12px}
       DFB_ERR="";DFB={};(r.data||[]).forEach(function(x){DFB[x.user_id+"|"+x.day]=x;});
     },function(e){DFB_ERR=errText(e);});
   }
+  /* ---- 녹음 저장 공간 자동 정리 (23_recording_auto_cleanup.sql) ----
+     전체 파일이 REC_MAX를 넘으면, 선생님이 이미 들은 30일 지난 녹음 파일을 오래된 순으로 지워 REC_TARGET 아래로 맞춰요.
+     피드백 글은 지우지 않아요. */
+  var MB=1024*1024,REC_MAX=800*MB,REC_TARGET=600*MB,RSTAT=null;
+  function fmtMB(b){return b>=1024*MB?(b/1024/MB).toFixed(2)+"GB":Math.round(b/MB)+"MB";}
+  function drawRstat(){var p=$("rstat");if(!p)return;
+    if(!RSTAT){p.textContent="23_recording_auto_cleanup.sql 을 실행하면 녹음 저장 공간을 자동으로 관리해요.";return;}
+    p.textContent="파일 저장 공간 "+fmtMB(RSTAT.all)+" / 1GB 사용 중 (학생 녹음 "+fmtMB(RSTAT.rec)+"). "+fmtMB(REC_MAX)+"를 넘으면 이미 들은 30일 지난 녹음 파일부터 자동으로 지워요. 피드백 글은 그대로 남아요."+(RSTAT.cleaned?" · 최근 자동 정리: 녹음 파일 "+RSTAT.cleaned+"개":"");}
+  function recAutoClean(){
+    if(!sb||!ME)return;
+    sb.rpc("rec_storage_total").then(function(r){
+      if(r.error||!r.data||!r.data.length){RSTAT=null;drawRstat();return;}
+      RSTAT={all:+r.data[0].all_bytes||0,rec:+r.data[0].rec_bytes||0,cleaned:0};drawRstat();
+      if(RSTAT.all<=REC_MAX||!active())return;
+      return sb.rpc("rec_cleanup_candidates",{max_rows:2000}).then(function(r2){
+        var c=r2&&!r2.error&&r2.data?r2.data:[],need=RSTAT.all-REC_TARGET,pick=[],sum=0;
+        for(var i=0;i<c.length&&sum<need;i++){pick.push(c[i]);sum+=+c[i].bytes||0;}
+        if(!pick.length)return;
+        var chunks=[];for(var j=0;j<pick.length;j+=100)chunks.push(pick.slice(j,j+100));
+        var done=0,freed=0;
+        return chunks.reduce(function(pr,ch){return pr.then(function(){
+          return sb.storage.from("recordings").remove(ch.map(function(x){return x.path;})).then(function(rr){
+            if(rr&&rr.error)throw rr.error;
+            return Promise.all(ch.map(function(x){
+              return Promise.all([
+                sb.from("recordings").update({path:null}).eq("user_id",x.user_id).eq("sentence_id",x.sentence_id).eq("path",x.path),
+                sb.from("recordings").update({first_path:null}).eq("user_id",x.user_id).eq("sentence_id",x.sentence_id).eq("first_path",x.path)
+              ]).then(function(){done++;freed+=+x.bytes||0;});
+            }));
+          });
+        });},Promise.resolve()).then(function(){
+          RSTAT.all-=freed;RSTAT.rec-=freed;RSTAT.cleaned=done;drawRstat();
+          msg("rmsg","저장 공간이 차서 오래된 녹음 파일 "+done+"개("+fmtMB(freed)+")를 자동으로 정리했어요. 피드백 글은 그대로예요.","good");loadRecs(true);
+        });
+      });
+    }).catch(function(e){if(window.console)console.warn(e);});
+  }
   function loadRecs(badgeOnly){
     var q=sb.from("recordings").select("*").order("updated_at",{ascending:false}).range(0,999);
     (badgeOnly?Promise.resolve():loadDFB()).then(function(){return q;}).then(function(r){
       RECS=(chk(r)||[]).filter(function(x){return x.user_id!==ME.id&&!x.t_hidden;});
       var nn=RECS.filter(function(x){return !x.heard;}).length;
       $("recbadge").innerHTML="";if(nn)$("recbadge").appendChild(el("span",{cls:"badge",text:String(nn)}));
-      if(!badgeOnly)drawRecs();
+      if(!badgeOnly){drawRecs();drawRstat();}
     }).catch(function(e){if(!badgeOnly)$("rlist").textContent="불러오지 못했어요: "+errText(e);});
   }
   $("rreload").onclick=function(){loadRecs();};
