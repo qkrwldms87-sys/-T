@@ -54,6 +54,13 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:0 0 4px}
 .chip{padding:6px 10px;font-size:13px;background:var(--card);border:1px solid var(--line2);color:var(--ink);border-radius:999px}
 .chip.on{background:var(--hl);border-color:var(--hl);color:#14213D;font-weight:700}
 .chip.part{border-color:var(--hl);border-width:2px}
+.cm{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:12px;margin:10px 0}
+.cmr{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 8px;border-radius:8px}
+.cmr:hover{background:var(--card)}
+.cmr .nm{flex:1;min-width:140px}.cmr .nm small{color:var(--sub);font-size:12px;margin-left:6px}
+.cmr.l0{font-weight:700;border-top:1px solid var(--line2);margin-top:8px;padding-top:10px}.cmr.l0:first-child{border-top:0;margin-top:0}
+.cmr.l1{padding-left:18px;font-weight:600}.cmr.l2{padding-left:40px;font-size:14px}
+.cmr select{font-size:13px;padding:4px 6px;border:1px solid var(--line2);border-radius:8px;background:var(--card);color:var(--ink);max-width:170px}
 details.tp{border:1px solid var(--line);border-radius:10px;background:var(--card);margin-bottom:6px}
 details.tp>summary{padding:9px 12px;cursor:pointer;font-size:14px;display:flex;justify-content:space-between;gap:8px}
 details.tp .chips{padding:0 12px 12px}
@@ -118,9 +125,15 @@ details.tp .chips{padding:0 12px 12px}
   <section class="card">
     <div class="row" style="margin-bottom:10px"><h2 style="margin:0">문장 관리</h2><span class="muted" id="scount" style="font-size:13px"></span><span class="sp"></span>
       <input id="sq" type="search" class="inp" style="width:230px;padding:8px 10px" placeholder="🔍 한국어·영어로 찾기" autocomplete="off">
-      <button class="primary" id="snew">+ 문장 추가</button></div>
+      <button class="ghost" id="scat">🗂 카테고리 관리</button><button class="primary" id="snew">+ 문장 추가</button></div>
     <div class="tabs" id="sgtabs" style="margin-bottom:8px"></div>
     <div class="row" id="snav"><select id="stopic" class="inp" style="flex:1;min-width:200px"></select><select id="ssub" class="inp" style="flex:1;min-width:200px"></select></div>
+
+    <div id="cman" class="cm hide">
+      <div class="row" style="margin-bottom:6px"><b id="cmtitle">카테고리 관리</b><span class="sp"></span><button class="ghost sm" id="cmtab">탭 이름 바꾸기</button><button class="ghost sm" id="cmtabup">◀ 탭 앞으로</button><button class="ghost sm" id="cmtabdn">탭 뒤로 ▶</button><button class="ghost sm" id="cmclose">닫기</button></div>
+      <p class="hint" style="margin:0 0 8px">이름 바꾸기·옮기기·순서 바꾸기는 학생 기록(진행률·녹음·오답 노트)에 영향을 주지 않아요. 새 섹션·주제·소주제는 '+ 문장 추가'에서 만들어요.</p>
+      <div id="cmlist"></div><span class="msg" id="cmmsg"></span>
+    </div>
 
     <div id="sform" class="box hide">
       <h2 id="sftitle" style="font-size:16px">문장 추가</h2>
@@ -299,7 +312,9 @@ details.tp .chips{padding:0 12px 12px}
   function fetchAll(q){var out=[],size=1000;function page(i){return q(i,i+size-1).then(function(r){chk(r);var d=r.data||[];out=out.concat(d);return d.length<size?out:page(i+size);});}return page(0);}
   function splitKo(ko){var m=String(ko).match(/^([\s\S]*?)\s*\(([A-Za-z][A-Za-z' ,\/-]*)\)\s*$/);return m?[m[1],m[2]]:[ko,""];}
   function loadS(keep){
-    return fetchAll(function(a,b){return sb.from("sentences").select("*").order("id").range(a,b);}).then(function(rows){
+    return Promise.all([fetchAll(function(a,b){return sb.from("sentences").select("*").order("id").range(a,b);}),
+      sb.from("cat_order").select("grp,data").then(function(r){return r&&!r.error&&r.data?r.data:[];},function(){return [];})]).then(function(res){
+      var rows=res[0];ORD={};ORDOK=true;res[1].forEach(function(x){ORD[x.grp]=x.data||{};});
       SROWS=rows;buildS();$("scount").textContent="· 전체 "+rows.length+"문장";
       if(!keep){sG=0;sT=0;sS=0;}drawNav();drawList();
     }).catch(function(e){$("slist").textContent="문장을 불러오지 못했어요: "+errText(e);});
@@ -313,11 +328,38 @@ details.tp .chips{padding:0 12px 12px}
       var s=t._s[r.sub];if(!s){s={n:r.sub,rows:[]};t._s[r.sub]=s;t.subs.push(s);}
       s.rows.push(r);
     });
+    orderTree();
+  }
+  /* ---- 카테고리 순서 (cat_order 표) ---- */
+  var ORD={},ORDOK=false;
+  function byList(arr,nameOf,list){
+    list=list||[];return arr.map(function(x,i){return [x,i];}).sort(function(a,b){
+      var ia=list.indexOf(nameOf(a[0])),ib=list.indexOf(nameOf(b[0]));if(ia<0)ia=1e6+a[1];if(ib<0)ib=1e6+b[1];return ia-ib;}).map(function(p){return p[0];});
+  }
+  function orderTree(){
+    STREE=byList(STREE,function(g){return g.n;},(ORD.__tabs__||{}).tabs);
+    STREE.forEach(function(g){
+      var o=ORD[g.n]||{};g.secs=byList(g.secs,function(x){return x;},o.secs);
+      var tps=byList(g.topics,function(t){return t.n;},o.topics);
+      g.topics=tps.map(function(t,i){return [t,i];}).sort(function(a,b){var sa=g.secs.indexOf(a[0].sec),sb2=g.secs.indexOf(b[0].sec);return (sa-sb2)||(a[1]-b[1]);}).map(function(p){return p[0];});
+      g.topics.forEach(function(t){t.subs=byList(t.subs,function(x){return x.n;},(o.subs||{})[t.n]);});
+    });
+  }
+  /* 지금 화면 순서를 그대로 저장 */
+  function saveOrd(gnames){
+    var rows=gnames.map(function(gn){
+      if(gn==="__tabs__")return {grp:"__tabs__",data:{tabs:STREE.map(function(g){return g.n;})},updated_at:new Date().toISOString()};
+      var g=STREE.filter(function(x){return x.n===gn;})[0];if(!g)return null;
+      var subs={};g.topics.forEach(function(t){subs[t.n]=t.subs.map(function(x){return x.n;});});
+      return {grp:gn,data:{secs:g.secs.slice(),topics:g.topics.map(function(t){return t.n;}),subs:subs},updated_at:new Date().toISOString()};
+    }).filter(Boolean);
+    rows.forEach(function(r){ORD[r.grp]=r.data;});
+    return sb.from("cat_order").upsert(rows,{onConflict:"grp"}).then(chk);
   }
   function cur(){var g=STREE[sG]||STREE[0],t=g&&(g.topics[sT]||g.topics[0]),s=t&&(t.subs[sS]||t.subs[0]);return {g:g,t:t,s:s};}
   function drawNav(){
     var tb=$("sgtabs");tb.innerHTML="";
-    STREE.forEach(function(g,i){var b=el("button",{cls:"tab"+(i===sG?" on":""),text:g.n});b.onclick=function(){sG=i;sT=0;sS=0;$("sq").value="";drawNav();drawList();};tb.appendChild(b);});
+    STREE.forEach(function(g,i){var b=el("button",{cls:"tab"+(i===sG?" on":""),text:g.n});b.onclick=function(){sG=i;sT=0;sS=0;$("sq").value="";drawNav();drawList();if(!$("cman").classList.contains("hide"))drawCm();};tb.appendChild(b);});
     var c=cur(),ts=$("stopic"),ss=$("ssub");ts.innerHTML="";ss.innerHTML="";if(!c.g)return;
     c.g.topics.forEach(function(t,i){var n=0;t.subs.forEach(function(s){n+=s.rows.length;});ts.appendChild(el("option",{value:i,text:t.n+" ("+n+")"}));});
     ts.value=sT;
@@ -359,6 +401,81 @@ details.tp .chips{padding:0 12px 12px}
     if(bad)throw new Error("대체 정답은 '단어=대체1,대체2; 단어2=대체3' 형식으로 써 주세요.");
     return Object.keys(o).length?o:null;
   }
+  /* ---- 카테고리 관리 ---- */
+  function cmBusy(t){msg("cmmsg",t||"");Array.prototype.forEach.call($("cman").querySelectorAll("button,select"),function(b){b.disabled=!!t;});}
+  function cmErr(e){cmBusy("");var t=errText(e);msg("cmmsg",/cat_order|relation|schema cache/i.test(t)?"19_categories.sql을 먼저 실행해 주세요.":/policy|permission/i.test(t)?"권한이 없어요. 관리자 계정인지 확인해 주세요.":t,"bad");}
+  function cmDone(t){return loadS(true).then(function(){drawCm();cmBusy("");msg("cmmsg",t||"저장했어요 ✓","good");});}
+  function upd(patch,filt){var q=sb.from("sentences").update(patch);Object.keys(filt).forEach(function(k){q=filt[k]===null?q.is(k,null):q.eq(k,filt[k]);});return q.then(chk);}
+  function del(filt){var q=sb.from("sentences").delete();Object.keys(filt).forEach(function(k){q=filt[k]===null?q.is(k,null):q.eq(k,filt[k]);});return q.then(chk);}
+  function cnt(t){var n=0;t.subs.forEach(function(s){n+=s.rows.length;});return n;}
+  function ask(label,old){var v=prompt(label,old);if(v==null)return null;v=v.trim();if(!v||v===old)return null;return v;}
+  function swap(arr,i,j){if(j<0||j>=arr.length)return false;var t=arr[i];arr[i]=arr[j];arr[j]=t;return true;}
+  function btn(text,fn,cls){var b=el("button",{cls:(cls||"ghost")+" sm",text:text});b.onclick=fn;return b;}
+  function drawCm(){
+    var g=cur().g,box=$("cmlist");box.innerHTML="";if(!g)return;
+    $("cmtitle").textContent="카테고리 관리 · "+g.n;
+    var secs=g.secs.slice();if(g.topics.some(function(t){return !t.sec;}))secs.push(null);
+    secs.forEach(function(sec,si){
+      var tops=g.topics.filter(function(t){return (t.sec||null)===sec;});
+      var r0=el("div",{cls:"cmr l0"},[el("span",{cls:"nm"},[sec||"(섹션 없음)",el("small",{text:"주제 "+tops.length+"개"})])]);
+      if(sec){
+        r0.appendChild(btn("이름 바꾸기",function(){var v=ask("섹션 새 이름",sec);if(!v)return;
+          if(g.secs.indexOf(v)>=0&&!confirm("'"+v+"' 섹션이 이미 있어요. 두 섹션을 합칠까요?"))return;
+          cmBusy("바꾸는 중…");upd({sec:v},{grp:g.n,sec:sec}).then(function(){var i=g.secs.indexOf(sec);if(g.secs.indexOf(v)<0)g.secs[i]=v;else g.secs.splice(i,1);return saveOrd([g.n]);}).then(function(){return cmDone();}).catch(cmErr);}));
+        r0.appendChild(btn("▲",function(){if(swap(g.secs,si,si-1)){cmBusy("저장 중…");saveOrd([g.n]).then(function(){return cmDone();}).catch(cmErr);}}));
+        r0.appendChild(btn("▼",function(){if(swap(g.secs,si,si+1)){cmBusy("저장 중…");saveOrd([g.n]).then(function(){return cmDone();}).catch(cmErr);}}));
+      }
+      box.appendChild(r0);
+      tops.forEach(function(t,ti){
+        var r1=el("div",{cls:"cmr l1"},[el("span",{cls:"nm"},[t.n,el("small",{text:"소주제 "+t.subs.length+"개 · "+cnt(t)+"문장"})])]);
+        r1.appendChild(btn("이름",function(){var v=ask("주제 새 이름",t.n);if(!v)return;
+          if(g.topics.some(function(x){return x.n===v;})){alert("이미 있는 주제 이름이에요.");return;}
+          cmBusy("바꾸는 중…");upd({topic:v},{grp:g.n,topic:t.n}).then(function(){var o=t.n;t.n=v;return saveOrd([g.n]).then(function(){return o;});}).then(function(){return cmDone();}).catch(cmErr);}));
+        if(g.secs.length>1||(g.secs.length&&!t.sec)){
+          var ms=el("select",{"aria-label":"섹션 옮기기"});ms.appendChild(el("option",{value:"",text:"섹션 옮기기…"}));
+          g.secs.forEach(function(x){if(x!==t.sec)ms.appendChild(el("option",{value:x,text:x}));});
+          ms.onchange=function(){var to=ms.value;if(!to)return;cmBusy("옮기는 중…");upd({sec:to},{grp:g.n,topic:t.n}).then(function(){t.sec=to;return saveOrd([g.n]);}).then(function(){return cmDone();}).catch(cmErr);};
+          r1.appendChild(ms);
+        }
+        var gi=g.topics.indexOf(t);
+        r1.appendChild(btn("▲",function(){var j=ti-1;if(j<0)return;var a=g.topics.indexOf(tops[j]);swap(g.topics,gi,a);cmBusy("저장 중…");saveOrd([g.n]).then(function(){return cmDone();}).catch(cmErr);}));
+        r1.appendChild(btn("▼",function(){var j=ti+1;if(j>=tops.length)return;var a=g.topics.indexOf(tops[j]);swap(g.topics,gi,a);cmBusy("저장 중…");saveOrd([g.n]).then(function(){return cmDone();}).catch(cmErr);}));
+        r1.appendChild(btn("삭제",function(){var n=cnt(t);
+          if(!confirm("'"+t.n+"' 주제를 지울까요?\n문장 "+n+"개가 모두 지워지고, 학생들의 이 문장 기록(진행률·녹음·오답 노트)도 함께 지워져요. 되돌릴 수 없어요."))return;
+          if(prompt("정말 지우려면 '삭제'라고 입력해 주세요.")!=="삭제")return;
+          cmBusy("지우는 중…");del({grp:g.n,topic:t.n}).then(function(){return cmDone("지웠어요");}).catch(cmErr);},"danger"));
+        box.appendChild(r1);
+        t.subs.forEach(function(s,si2){
+          var r2=el("div",{cls:"cmr l2"},[el("span",{cls:"nm"},[s.n,el("small",{text:s.rows.length+"문장"})])]);
+          r2.appendChild(btn("이름",function(){var v=ask("소주제 새 이름",s.n);if(!v)return;
+            if(t.subs.some(function(x){return x.n===v;})&&!confirm("'"+v+"' 소주제가 이미 있어요. 두 소주제를 합칠까요?"))return;
+            cmBusy("바꾸는 중…");upd({sub:v},{grp:g.n,topic:t.n,sub:s.n}).then(function(){if(t.subs.some(function(x){return x.n===v;}))t.subs.splice(si2,1);else s.n=v;return saveOrd([g.n]);}).then(function(){return cmDone();}).catch(cmErr);}));
+          if(g.topics.length>1){
+            var mt=el("select",{"aria-label":"다른 주제로 옮기기"});mt.appendChild(el("option",{value:"",text:"다른 주제로…"}));
+            g.topics.forEach(function(x,xi){if(x!==t)mt.appendChild(el("option",{value:String(xi),text:x.n}));});
+            mt.onchange=function(){if(mt.value==="")return;var to=g.topics[+mt.value];
+              cmBusy("옮기는 중…");upd({topic:to.n,sec:to.sec||null},{grp:g.n,topic:t.n,sub:s.n}).then(function(){t.subs.splice(si2,1);if(!to.subs.some(function(x){return x.n===s.n;}))to.subs.push(s);return saveOrd([g.n]);}).then(function(){return cmDone();}).catch(cmErr);};
+            r2.appendChild(mt);
+          }
+          r2.appendChild(btn("▲",function(){if(swap(t.subs,si2,si2-1)){cmBusy("저장 중…");saveOrd([g.n]).then(function(){return cmDone();}).catch(cmErr);}}));
+          r2.appendChild(btn("▼",function(){if(swap(t.subs,si2,si2+1)){cmBusy("저장 중…");saveOrd([g.n]).then(function(){return cmDone();}).catch(cmErr);}}));
+          r2.appendChild(btn("삭제",function(){
+            if(!confirm("'"+s.n+"' 소주제를 지울까요?\n문장 "+s.rows.length+"개가 모두 지워지고, 학생들의 이 문장 기록(진행률·녹음·오답 노트)도 함께 지워져요. 되돌릴 수 없어요."))return;
+            if(prompt("정말 지우려면 '삭제'라고 입력해 주세요.")!=="삭제")return;
+            cmBusy("지우는 중…");del({grp:g.n,topic:t.n,sub:s.n}).then(function(){return cmDone("지웠어요");}).catch(cmErr);},"danger"));
+          box.appendChild(r2);
+        });
+      });
+    });
+  }
+  $("scat").onclick=function(){var c=$("cman");c.classList.toggle("hide");if(!c.classList.contains("hide")){$("sform").classList.add("hide");drawCm();msg("cmmsg","");}};
+  $("cmclose").onclick=function(){$("cman").classList.add("hide");};
+  $("cmtab").onclick=function(){var g=cur().g;if(!g)return;var v=ask("탭 새 이름",g.n);if(!v)return;
+    if(STREE.some(function(x){return x.n===v;})){alert("이미 있는 탭 이름이에요.");return;}
+    cmBusy("바꾸는 중…");upd({grp:v},{grp:g.n}).then(function(){var old=g.n;g.n=v;ORD[v]=ORD[old];
+      return sb.from("cat_order").delete().eq("grp",old).then(function(){return saveOrd([v,"__tabs__"]);});}).then(function(){return cmDone();}).catch(cmErr);};
+  function tabMove(d){var j=sG+d;if(!swap(STREE,sG,j))return;sG=j;cmBusy("저장 중…");saveOrd(["__tabs__"]).then(function(){return cmDone();}).catch(cmErr);}
+  $("cmtabup").onclick=function(){tabMove(-1);};$("cmtabdn").onclick=function(){tabMove(1);};
   /* 폼 */
   var NEW="__new__";
   function fillSel(sel,items,val,newLabel){sel.innerHTML="";items.forEach(function(x){sel.appendChild(el("option",{value:x,text:x}));});if(newLabel)sel.appendChild(el("option",{value:NEW,text:newLabel}));if(val!=null)sel.value=val;}
@@ -368,7 +485,7 @@ details.tp .chips{padding:0 12px 12px}
   function formSubs(val){var t=fT();fillSel($("fsub"),t?t.subs.map(function(s){return s.n;}):[],val,"➕ 새 소주제 만들기");if(!t)$("fsub").value=NEW;formNewToggles();}
   function formNewToggles(){
     var nt=$("ftopic").value===NEW;$("ftopicnew").classList.toggle("hide",!nt);$("fsec").classList.toggle("hide",!nt);
-    if(nt){var g=fG();fillSel($("fsec"),g?g.secs:[],null,null);$("fsec").insertBefore(el("option",{value:"",text:"(섹션 없음)"}),$("fsec").firstChild);if(g&&g.secs.length)$("fsec").value=g.secs[g.secs.length-1];
+    if(nt){var g=fG();fillSel($("fsec"),g?g.secs:[],null,"➕ 새 섹션 만들기");$("fsec").insertBefore(el("option",{value:"",text:"(섹션 없음)"}),$("fsec").firstChild);if(g&&g.secs.length)$("fsec").value=g.secs[g.secs.length-1];
       $("ftopicnew").placeholder="예: "+((g?g.topics.length:0)+1)+". 새 주제 이름";}
     $("fsubnew").classList.toggle("hide",$("fsub").value!==NEW);
   }
@@ -406,6 +523,7 @@ details.tp .chips{padding:0 12px 12px}
     try{
       var grp=$("fgrp").value,topic=$("ftopic").value,sub=$("fsub").value,sec=null,t=fT();
       if(topic===NEW){topic=$("ftopicnew").value.trim();sec=$("fsec").value||null;if(!topic)throw new Error("새 주제 이름을 입력해 주세요.");
+        if(sec===NEW){sec=(prompt("새 섹션 이름을 입력해 주세요. (예: F. 새 섹션)")||"").trim();if(!sec)throw new Error("새 섹션 이름을 입력해 주세요.");}
         if(fG().topics.some(function(x){return x.n===topic;}))throw new Error("이미 있는 주제 이름이에요. 목록에서 골라 주세요.");}
       else sec=t?t.sec:null;
       if(sub===NEW||topic!==$("ftopic").value){sub=$("fsubnew").value.trim()||sub;}

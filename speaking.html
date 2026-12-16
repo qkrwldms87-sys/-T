@@ -1494,12 +1494,31 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
     rows.forEach(function(r){
       var g=gi[r.grp];if(!g){g={g:r.grp,topics:[],_t:{}};gi[r.grp]=g;GROUPS.push(g);}
       var t=g._t[r.topic];
-      if(!t){t={n:r.topic,subs:[],_s:{}};if(r.sec&&r.sec!==lastSec[r.grp])t.sec=r.sec;lastSec[r.grp]=r.sec;g._t[r.topic]=t;g.topics.push(t);}
+      if(!t){t={n:r.topic,subs:[],_s:{},_sec:r.sec||null};g._t[r.topic]=t;g.topics.push(t);}
       var s=t._s[r.sub];if(!s){s={n:r.sub,p:[]};t._s[r.sub]=s;t.subs.push(s);}
       var p=[r.ko,r.en,r.lv||1];if(r.story)p.push("s");p.id=r.id;p.loc={g:g,t:t,s:s};
       s.p.push(p);SID2P[r.id]=p;if(!EN2ID[r.en])EN2ID[r.en]=r.id;
       if(/\n/.test(r.en)){r.en.split("\n").forEach(function(l,li){if(l&&!TXT2N[l])TXT2N[l]=r.id+"-"+(li+1);});}else if(!TXT2N[r.en])TXT2N[r.en]=String(r.id);
       if(r.note)NOTES[r.en]=r.note;if(r.alts)ALTS[r.en]=r.alts;
+    });
+  }
+  /* 관리자가 정한 카테고리 순서(cat_order) 적용 · 없으면 문장 번호 순서 그대로 */
+  var ORD={};
+  function byList(arr,nameOf,list){
+    list=list||[];return arr.map(function(x,i){return [x,i];}).sort(function(a,b){
+      var ia=list.indexOf(nameOf(a[0])),ib=list.indexOf(nameOf(b[0]));if(ia<0)ia=1e6+a[1];if(ib<0)ib=1e6+b[1];return ia-ib;}).map(function(p){return p[0];});
+  }
+  function orderGroups(){
+    GROUPS=byList(GROUPS,function(g){return g.g;},(ORD.__tabs__||{}).tabs);
+    GROUPS.forEach(function(g){
+      var o=ORD[g.g]||{},secs=[];
+      g.topics.forEach(function(t){if(t._sec&&secs.indexOf(t._sec)<0)secs.push(t._sec);});
+      secs=byList(secs,function(x){return x;},o.secs);
+      var tps=byList(g.topics,function(t){return t.n;},o.topics);
+      g.topics=tps.map(function(t,i){return [t,i];}).sort(function(a,b){
+        var sa=a[0]._sec?secs.indexOf(a[0]._sec):1e6,sb2=b[0]._sec?secs.indexOf(b[0]._sec):1e6;return (sa-sb2)||(a[1]-b[1]);}).map(function(p){return p[0];});
+      var last=null;
+      g.topics.forEach(function(t){t.sec=(t._sec&&t._sec!==last)?t._sec:undefined;last=t._sec;t.subs=byList(t.subs,function(x){return x.n;},(o.subs||{})[t.n]);});
     });
   }
   function boot(user){
@@ -1516,7 +1535,8 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
         one(sb.from("assignments").select("*").order("created_at",{ascending:false}).range(0,49)),
         sb.rpc("my_teacher_info").then(function(r){return r&&!r.error&&r.data?r.data:[];},function(){return [];}),
         loadDfb(),
-        fetchAll(function(a,b){return sb.from("progress").select("sentence_id,spoke,blanked,updated_at").eq("user_id",ME.id).range(a,b);}).catch(function(){return [];})
+        fetchAll(function(a,b){return sb.from("progress").select("sentence_id,spoke,blanked,updated_at").eq("user_id",ME.id).range(a,b);}).catch(function(){return [];}),
+        sb.from("cat_order").select("grp,data").then(function(r){return r&&!r.error&&r.data?r.data:[];},function(){return [];})
       ]);
     }).then(function(res){
       var TI=res[5][0];
@@ -1526,7 +1546,8 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
         if(!TI.active){$("loadmsg").textContent="이용 기간이 끝났어요. 선생님께 문의해 주세요. (연습 기록은 그대로 남아 있어요)";$("logout2").classList.remove("hide");return;}
       }
       if(ME.role==="student"&&periodLeft()!==null&&periodLeft()<0){$("loadmsg").textContent="이용 기간이 "+periodDate(ME.paid_until)+"에 끝났어요. 계속하려면 선생님께 문의해 주세요. (연습 기록과 피드백은 그대로 남아 있어요)";$("logout2").classList.remove("hide");return;}
-      buildGroups(res[0]);
+      ORD={};(res[8]||[]).forEach(function(x){ORD[x.grp]=x.data||{};});
+      buildGroups(res[0]);orderGroups();
       SESS=res[1].map(function(s){return {t:Date.parse(s.created_at),m:s.mode,n:s.n,ok:s.ok,tot:s.tot,lab:s.label||"연습",asg:s.assignment_id};}).reverse();
       notes={};res[2].forEach(function(w){var p=SID2P[w.sentence_id];if(p)notes[p[1]]={k:p[0],n:w.n||0,m:w.m?1:0,s:p[3]==="s"?1:0,id:w.sentence_id};});
       RECS={};res[3].forEach(function(x){RECS[x.sentence_id]=x;});

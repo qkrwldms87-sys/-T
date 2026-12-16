@@ -304,9 +304,11 @@ details.tp .chips{padding:0 12px 12px}
       var p=chk(r);
       if(!p||p.role!=="teacher"){sb.auth.signOut();throw new Error("선생님 계정이 아니에요. 설치 안내서의 '선생님 계정 지정' 단계를 확인해 주세요.");}
       ME=p;$("tname").textContent=p.name?"· "+p.name:"";drawInfo();
-      return fetchAll(function(a,b){return sb.from("sentences").select("id,grp,sec,topic,sub,ko,en,story").order("id").range(a,b);});
-    }).then(function(rows){
-      buildTree(rows);
+      return Promise.all([fetchAll(function(a,b){return sb.from("sentences").select("id,grp,sec,topic,sub,ko,en,story").order("id").range(a,b);}),
+        sb.from("cat_order").select("grp,data").then(function(r){return r&&!r.error&&r.data?r.data:[];},function(){return [];})]);
+    }).then(function(res){
+      var rows=res[0],ORD={};res[1].forEach(function(x){ORD[x.grp]=x.data||{};});
+      buildTree(rows);orderTree(ORD);
       $("gate").classList.add("hide");$("app").classList.remove("hide");msg("gmsg","");
       loadStudents();loadRecs(true);
     }).catch(function(e){$("gate").classList.remove("hide");$("app").classList.add("hide");msg("gmsg",errText(e),"bad");});
@@ -335,6 +337,22 @@ details.tp .chips{padding:0 12px 12px}
       var t=g._t[r.topic];if(!t){t={n:r.topic,sec:r.sec,subs:[],_s:{}};g._t[r.topic]=t;g.topics.push(t);}
       var s=t._s[r.sub];if(!s){s={n:r.sub,ids:[]};t._s[r.sub]=s;t.subs.push(s);}
       s.ids.push(r.id);
+    });
+  }
+
+  /* 관리자가 정한 카테고리 순서(cat_order) 적용 */
+  function byList(arr,nameOf,list){
+    list=list||[];return arr.map(function(x,i){return [x,i];}).sort(function(a,b){
+      var ia=list.indexOf(nameOf(a[0])),ib=list.indexOf(nameOf(b[0]));if(ia<0)ia=1e6+a[1];if(ib<0)ib=1e6+b[1];return ia-ib;}).map(function(p){return p[0];});
+  }
+  function orderTree(ORD){
+    TREE=byList(TREE,function(g){return g.n;},(ORD.__tabs__||{}).tabs);
+    TREE.forEach(function(g){
+      var o=ORD[g.n]||{},secs=[];g.topics.forEach(function(t){if(t.sec&&secs.indexOf(t.sec)<0)secs.push(t.sec);});
+      secs=byList(secs,function(x){return x;},o.secs);
+      var tps=byList(g.topics,function(t){return t.n;},o.topics);
+      g.topics=tps.map(function(t,i){return [t,i];}).sort(function(a,b){var sa=a[0].sec?secs.indexOf(a[0].sec):1e6,sb2=b[0].sec?secs.indexOf(b[0].sec):1e6;return (sa-sb2)||(a[1]-b[1]);}).map(function(p){return p[0];});
+      g.topics.forEach(function(t){t.subs=byList(t.subs,function(x){return x.n;},(o.subs||{})[t.n]);});
     });
   }
 
