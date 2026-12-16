@@ -190,7 +190,7 @@
         }
         $("all-"+c.code).onclick=function(){
           if(!confirm(c.name+" 음성을 전부 새로 만들까요? (약 "+SENT.length+"개, 몇 분 걸려요)"))return;
-          run(SENT.map(function(s){return {c:c,s:s};}));
+          run(SENT.map(function(s){return {c:c,s:s,force:true};}));
         };
       });
       $("voiceCard").classList.remove("hide");$("makeCard").classList.remove("hide");
@@ -200,6 +200,13 @@
   }
   $("loadVoices").onclick=loadVoices;
 
+  /* 이야기는 줄마다 따로 만들어요 (앱이 한 줄씩 읽어서). 파일 이름: 번호.mp3 / 번호-줄.mp3 */
+  function units(s){
+    var en=String(s.en||"");
+    if(/\n/.test(en))return en.split("\n").map(function(l,i){return {name:s.id+"-"+(i+1),text:l};}).filter(function(u){return cleanText(u.text);});
+    return [{name:String(s.id),text:en}];
+  }
+  function hasAll(c,s){return units(s).every(function(u){return HAVE[c.code][u.name];});}
   function cleanText(t){return String(t||"").replace(/~/g," ").replace(/\s*\n\s*/g," ").replace(/\s{2,}/g," ").trim();}
   function synth(c,text){
     var v=$("v-"+c.code);if(!v||!v.value)return Promise.reject(new Error(c.name+" 목소리가 없어요."));
@@ -239,7 +246,7 @@
     function page(){
       return sb.storage.from(BUCKET).list(c.code,{limit:1000,offset:off,sortBy:{column:"name",order:"asc"}}).then(function(r){
         if(r.error)throw r.error;
-        (r.data||[]).forEach(function(f){var m=/^(\d+)\.mp3$/.exec(f.name);if(m)HAVE[c.code][m[1]]=1;});
+        (r.data||[]).forEach(function(f){var m=/^(\d+(?:-\d+)?)\.mp3$/.exec(f.name);if(m)HAVE[c.code][m[1]]=1;});
         if(r.data&&r.data.length===1000){off+=1000;return page();}
       });
     }
@@ -248,7 +255,7 @@
   function refresh(){
     var total=SENT.length,miss=0;
     COUNTRIES.forEach(function(c){
-      var n=SENT.filter(function(s){return HAVE[c.code]&&HAVE[c.code][s.id];}).length;
+      var n=SENT.filter(function(s){return HAVE[c.code]&&hasAll(c,s);}).length;
       miss+=total-n;
       var b=$("b-"+c.code),s=$("s-"+c.code);
       if(b)b.style.width=(total?Math.round(n/total*100):0)+"%";
@@ -258,15 +265,18 @@
   }
 
   /* ---------- 만들기 ---------- */
-  function upload(c,id,blob){
-    return sb.storage.from(BUCKET).upload(c.code+"/"+id+".mp3",blob,{upsert:true,contentType:"audio/mpeg",cacheControl:"86400"})
+  function upload(c,name,blob){
+    return sb.storage.from(BUCKET).upload(c.code+"/"+name+".mp3",blob,{upsert:true,contentType:"audio/mpeg",cacheControl:"86400"})
       .then(function(r){if(r.error)throw r.error;});
   }
   function one(job){
     var tries=0;
     function go(){
-      return synth(job.c,cleanText(job.s.en)).then(function(blob){return upload(job.c,job.s.id,blob);})
-        .then(function(){HAVE[job.c.code][job.s.id]=1;})
+      var todo=units(job.s).filter(function(u){return job.force||!HAVE[job.c.code][u.name];});
+      return todo.reduce(function(pr,u){
+        return pr.then(function(){return synth(job.c,cleanText(u.text));}).then(function(blob){return upload(job.c,u.name,blob);})
+          .then(function(){HAVE[job.c.code][u.name]=1;});
+      },Promise.resolve())
         .catch(function(e){
           tries++;
           if((e.status===429||e.status>=500)&&tries<4){return sleep(2000*tries).then(go);}
@@ -308,7 +318,7 @@
     var jobs=[];
     COUNTRIES.forEach(function(c){
       if(!$("v-"+c.code))return;
-      SENT.forEach(function(s){if(!HAVE[c.code][s.id])jobs.push({c:c,s:s});});
+      SENT.forEach(function(s){if(!hasAll(c,s))jobs.push({c:c,s:s});});
     });
     run(jobs);
   };
@@ -322,7 +332,7 @@
     var pick=SENT.filter(function(s){return want[s.id];});
     if(!pick.length){msg("mmsg","해당 번호의 문장을 찾지 못했어요.","bad");return;}
     var jobs=[];
-    COUNTRIES.forEach(function(c){if($("v-"+c.code))pick.forEach(function(s){jobs.push({c:c,s:s});});});
+    COUNTRIES.forEach(function(c){if($("v-"+c.code))pick.forEach(function(s){jobs.push({c:c,s:s,force:true});});});
     run(jobs);
   };
   $("stopBtn").onclick=function(){STOP=true;$("stopBtn").disabled=true;msg("mmsg","지금 만드는 것까지만 하고 멈출게요…");};

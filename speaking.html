@@ -121,6 +121,7 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
 .opts span:before{content:"";width:14px;height:14px;border:1.5px solid var(--line2);border-radius:4px;flex:none}
 .opts input:checked+span{border-color:var(--pri);color:var(--ink)}
 .opts input:checked+span:before{background:var(--pri) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 7.5l2.5 2.5L11 4.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat;border-color:var(--pri)}
+.acc{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}.acc label{position:relative;display:block;cursor:pointer}.acc input{position:absolute;opacity:0;pointer-events:none}.acc span{display:block;text-align:center;padding:8px 2px;border:1px solid var(--line2);border-radius:10px;font-size:13px;color:var(--ink);white-space:nowrap}.acc input:checked+span{background:var(--pri);border-color:var(--pri);color:var(--prit);font-weight:700}.acc input:focus-visible+span{outline:3px solid var(--hl);outline-offset:2px}
 .seg2 input:focus-visible+span,.opts input:focus-visible+span{outline:3px solid var(--hl);outline-offset:2px}
 .tabs{display:flex;gap:6px;margin:4px -18px 10px;padding:2px 18px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tabs::-webkit-scrollbar{display:none}
 .tab{flex:0 0 auto;white-space:nowrap;padding:9px 14px;background:transparent;border:1px solid var(--line2);color:var(--ink);font-size:14px;border-radius:999px}
@@ -211,6 +212,8 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
       <label class="pl"><input type="checkbox" id="slow"><span>천천히 읽기</span></label>
       <label class="pl"><input type="checkbox" id="autorec" checked><span>3번째 자동 녹음</span></label>
     </div>
+    <p class="lab" style="margin:12px 0 0">원어민 목소리</p>
+    <div class="acc" id="acc"><label><input type="radio" name="acc" value="us" checked><span>🇺🇸 미국</span></label><label><input type="radio" name="acc" value="gb"><span>🇬🇧 영국</span></label><label><input type="radio" name="acc" value="au"><span>🇦🇺 호주</span></label><label><input type="radio" name="acc" value="phone"><span>📱 기본</span></label></div>
   </div>
   <button class="primary" id="start">연습 시작</button>
 </section>
@@ -310,11 +313,46 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
   var NOTES={};
   var ALTS={};
   function note(m){var n=$("ttsnote");n.textContent=m;n.classList.toggle("hide",!m);}
-  function stop(){runId++;try{if(!noTts)speechSynthesis.cancel();}catch(e){}}
+  function stop(){runId++;aiStop();try{if(!noTts)speechSynthesis.cancel();}catch(e){}}
   function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
 
+  /* ---- AI 원어민 음성 (voice.html로 만든 mp3) · 없으면 휴대폰 음성 ---- */
+  var TXT2N={},AIMISS={},aiA=null,aiTok=0,aiUnlocked=false;
+  function accent(){var r=document.querySelector('input[name="acc"]:checked');return r?r.value:"us";}
+  function aiUrl(t){
+    var n=TXT2N[t],a=accent();if(!n||a==="phone"||!CFG.SUPABASE_URL)return null;
+    var u=CFG.SUPABASE_URL.replace(/\/$/,"")+"/storage/v1/object/public/tts/"+a+"/"+n+".mp3";
+    return AIMISS[u]?null:u;
+  }
+  function aiEl(){if(!aiA){aiA=new Audio();aiA.preload="auto";}return aiA;}
+  function aiStop(){aiTok++;if(aiA){try{aiA.pause();}catch(e){}aiA.onended=aiA.onerror=aiA.onloadedmetadata=null;}}
+  /* 아이폰: 첫 터치 때 한 번 소리 없이 재생해 둬야 나중에 자동으로 이어서 재생돼요 */
+  function aiUnlock(){
+    if(aiUnlocked)return;aiUnlocked=true;
+    try{var a=aiEl();a.muted=true;a.src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";var pr=a.play();
+      var back=function(){if(String(a.src).indexOf("data:")===0){try{a.pause();}catch(e){}a.muted=false;}};if(pr&&pr.then)pr.then(back,back);else back();}catch(e){}
+  }
+  document.addEventListener("click",aiUnlock,true);document.addEventListener("touchend",aiUnlock,true);document.addEventListener("keydown",aiUnlock,true);
   function speak(t,done,lang){
     var fin=false;function end(){if(fin)return;fin=true;if(done)done();}
+    var au=(!lang||lang==="en-US")?aiUrl(t):null;
+    if(au){
+      aiStop();try{if(!noTts)speechSynthesis.cancel();}catch(e){}
+      var my=aiTok,a=aiEl(),started=false,safety=0;
+      function fallback(){if(my!==aiTok)return;clearTimeout(safety);AIMISS[au]=1;aiStop();ttsSpeak(t,end,lang);}
+      a.onerror=fallback;
+      a.onloadedmetadata=function(){if(my!==aiTok)return;clearTimeout(safety);var d=isFinite(a.duration)?a.duration:8;safety=setTimeout(function(){if(my===aiTok)end();},(d/(a.playbackRate||1))*1000+2500);};
+      a.onended=function(){if(my!==aiTok)return;clearTimeout(safety);note("");end();};
+      safety=setTimeout(function(){if(my===aiTok&&!started)fallback();},8000);
+      a.muted=false;a.src=au;a.playbackRate=$("slow").checked?0.75:1.0;try{a.preservesPitch=true;}catch(e){}
+      var pr=a.play();
+      if(pr&&pr.then)pr.then(function(){started=true;},function(e){if(my!==aiTok)return;clearTimeout(safety);if(e&&e.name==="NotAllowedError"){aiStop();ttsSpeak(t,end,lang);}else fallback();});
+      else started=true;
+      return;
+    }
+    ttsSpeak(t,end,lang);
+  }
+  function ttsSpeak(t,end,lang){
     if(noTts){note("이 화면에서는 음성을 지원하지 않아요. Safari나 Chrome에서 열어 주세요.");setTimeout(end,1200);return;}
     try{
       if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();}
@@ -1302,6 +1340,8 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
   $("home").onclick=function(){stop();sel={};drawSets();show("setup");};
 
   try{if(localStorage.getItem("speak-autorec")==="0")$("autorec").checked=false;}catch(e){}
+  try{var sa=localStorage.getItem("speak-accent");if(sa)Array.prototype.forEach.call(document.querySelectorAll('input[name="acc"]'),function(r){r.checked=r.value===sa;});}catch(e){}
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="acc"]'),function(r){r.onchange=function(){try{localStorage.setItem("speak-accent",accent());}catch(e){}runId++;stop();var sp1=SID2P[1]||SID2P[Object.keys(SID2P)[0]];if(sp1&&accent()!=="phone"&&sp1[3]!=="s")speak(sp1[1]);};});
   $("autorec").onchange=function(){try{localStorage.setItem("speak-autorec",this.checked?"1":"0");}catch(e){}};
   try{var sm=localStorage.getItem("speak-mode");if(sm==="blank"||sm==="speak"){Array.prototype.forEach.call(document.querySelectorAll('input[name="pm"]'),function(r){r.checked=r.value===sm;});}}catch(e){}
 
@@ -1351,7 +1391,7 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
   }
   function one(pr){return pr.then(function(r){if(r.error)throw r.error;return r.data||[];});}
   function buildGroups(rows){
-    GROUPS=[];NOTES={};ALTS={};EN2ID={};SID2P={};
+    GROUPS=[];NOTES={};ALTS={};EN2ID={};SID2P={};TXT2N={};
     var gi={},lastSec={};
     rows.forEach(function(r){
       var g=gi[r.grp];if(!g){g={g:r.grp,topics:[],_t:{}};gi[r.grp]=g;GROUPS.push(g);}
@@ -1360,6 +1400,7 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
       var s=t._s[r.sub];if(!s){s={n:r.sub,p:[]};t._s[r.sub]=s;t.subs.push(s);}
       var p=[r.ko,r.en,r.lv||1];if(r.story)p.push("s");p.id=r.id;
       s.p.push(p);SID2P[r.id]=p;if(!EN2ID[r.en])EN2ID[r.en]=r.id;
+      if(/\n/.test(r.en)){r.en.split("\n").forEach(function(l,li){if(l&&!TXT2N[l])TXT2N[l]=r.id+"-"+(li+1);});}else if(!TXT2N[r.en])TXT2N[r.en]=String(r.id);
       if(r.note)NOTES[r.en]=r.note;if(r.alts)ALTS[r.en]=r.alts;
     });
   }
