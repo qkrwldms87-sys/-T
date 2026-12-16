@@ -1111,13 +1111,16 @@ details.tp>summary>span:first-child,.set{font-weight:500}
     return Object.keys(RECS).map(function(k){return RECS[k];}).filter(function(r){return r.feedback&&SID2P[r.sentence_id];})
       .sort(function(a,b){return (b.feedback_at||"").localeCompare(a.feedback_at||"");});
   }
+  /* 시각 비교는 숫자로 (서버 시각 표기 방식이 달라도 정확하게) */
+  function tms(t){var n=Date.parse(t||"");return isNaN(n)?0:n;}
+  function isNewT(t,seen){return tms(t)>tms(seen);}
   function fbNew(){
     var seen=fbSeen();
-    return {sum:DFB.filter(function(x){return x.feedback_at>seen;}),sent:sentFb().filter(function(r){return (r.feedback_at||"")>seen;}),q:QS.filter(function(q){return q.answer&&(q.answered_at||"")>seen;}),seen:seen};
+    return {sum:DFB.filter(function(x){return isNewT(x.feedback_at,seen);}),sent:sentFb().filter(function(r){return isNewT(r.feedback_at,seen);}),q:QS.filter(function(q){return q.answer&&isNewT(q.answered_at,seen);}),seen:seen};
   }
   function fbMarkSeen(){
-    var t="";DFB.forEach(function(x){if(x.feedback_at>t)t=x.feedback_at;});sentFb().forEach(function(r){if((r.feedback_at||"")>t)t=r.feedback_at;});QS.forEach(function(q){if(q.answer&&(q.answered_at||"")>t)t=q.answered_at;});
-    try{if(t&&t>fbSeen())localStorage.setItem(fbSeenKey(),t);}catch(e){}
+    var m=0,f=function(x){var n=tms(x);if(n>m)m=n;};DFB.forEach(function(x){f(x.feedback_at);});sentFb().forEach(function(r){f(r.feedback_at);});QS.forEach(function(q){if(q.answer)f(q.answered_at);});
+    try{if(m&&m>tms(fbSeen()))localStorage.setItem(fbSeenKey(),new Date(m).toISOString());}catch(e){}
   }
   function aiRow(title,sub,btnText,light,onClick,dot){
     var d=document.createElement("div");d.className="ai";
@@ -1168,8 +1171,8 @@ details.tp>summary>span:first-child,.set{font-weight:500}
       box.className="hide"; /* 숙제가 없으면 아무것도 띄우지 않아요 */
     }
     $("sc-nn").textContent=String(nc);
-    $("sc-fn").textContent=String(DFB.length+sentFb().length+QS.filter(function(q){return q.answer;}).length);
-    $("sc-fdot").className=nn?"dot":"";
+    $("sc-fn").textContent=nn?String(nn):""; /* 아직 안 읽은 피드백·답변 수만 (읽으면 사라져요) */
+    $("sc-fdot").className="";
   }
   /* ---- 질문 쪽지 (22_questions.sql) ---- */
   var QS=[],QQ=null,askP=null,toastT=0;
@@ -1220,7 +1223,7 @@ details.tp>summary>span:first-child,.set{font-weight:500}
       if(q.sentence_ko){var ko=document.createElement("div");ko.className="fk";ko.textContent=oneLine(q.sentence_ko);sw.appendChild(ko);}
       d.appendChild(sw);}
     var b=document.createElement("div");b.className="qbody";b.textContent=q.body;d.appendChild(b);
-    if(q.answer){var a=document.createElement("div");a.className="qans";a.appendChild(fbHead(q.answered_at,(q.answered_at||"")>seen));
+    if(q.answer){var a=document.createElement("div");a.className="qans";a.appendChild(fbHead(q.answered_at,isNewT(q.answered_at,seen)));
       var t=document.createElement("div");t.className="fbq";t.textContent=q.answer;a.appendChild(t);d.appendChild(a);}
     else{var w=document.createElement("div");w.className="qwait";var sp=document.createElement("span");sp.textContent="답변을 기다리고 있어요";w.appendChild(sp);
       var c=document.createElement("button");c.textContent="질문 취소";c.onclick=function(){if(!confirm("이 질문을 취소할까요?"))return;c.disabled=true;
@@ -1250,7 +1253,7 @@ details.tp>summary>span:first-child,.set{font-weight:500}
       var h=document.createElement("p");h.className="fbsec";h.innerHTML='<span class="ci s">'+ICO.check+'</span>하루 녹음 총평';box.appendChild(h);
       DFB.slice(0,30).forEach(function(x){
         var d=document.createElement("div");d.className="fbk sum";
-        d.appendChild(fbHead(x.feedback_at,x.feedback_at>seen));
+        d.appendChild(fbHead(x.feedback_at,isNewT(x.feedback_at,seen)));
         var t=document.createElement("div");t.className="fk";t.textContent=dfbDay(x.day)+"에 녹음한 문장들을 듣고";d.appendChild(t);
         var b=document.createElement("div");b.className="fbq";b.textContent=x.feedback;d.appendChild(b);
         box.appendChild(d);
@@ -1260,7 +1263,7 @@ details.tp>summary>span:first-child,.set{font-weight:500}
       var h2=document.createElement("p");h2.className="fbsec";h2.innerHTML='<span class="ci s">'+ICO.msg+'</span>문장 피드백';box.appendChild(h2);
       sents.slice(0,50).forEach(function(r){
         var p=SID2P[r.sentence_id],d=document.createElement("div");d.className="fbk";
-        d.appendChild(fbHead(r.feedback_at,(r.feedback_at||"")>seen));
+        d.appendChild(fbHead(r.feedback_at,isNewT(r.feedback_at,seen)));
         var sw=document.createElement("div");sw.className="fbs";
         var en=document.createElement("div");en.className="fe";en.textContent=oneLine(p[1]);sw.appendChild(en);
         var ko=document.createElement("div");ko.className="fk";ko.textContent=oneLine(split(p[0])[0]);sw.appendChild(ko);d.appendChild(sw);
