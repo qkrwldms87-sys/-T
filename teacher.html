@@ -36,7 +36,7 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:0 0 4px}
 .top .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .brand{display:flex;align-items:center;justify-content:space-between;gap:7px;font-size:12.5px;letter-spacing:.16em;color:var(--sub);opacity:.75;font-weight:500;text-transform:uppercase;padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid var(--line)}
 .brand .mk{width:18px;height:13px;flex:none;transform:translateY(-1px)}.brand b{font-weight:700;color:var(--ink)}
-#tname{margin-left:4px}
+#tname{margin-left:4px}.brand .ver{font-size:11px;opacity:.55}
 .brand .bl{display:flex;align-items:center;gap:7px;min-width:0}
 .brand .br{display:flex;gap:14px;align-items:center;letter-spacing:0;text-transform:none;font-size:13px}.brand .br a,.brand .br button{color:var(--sub);text-decoration:none;background:none;border:0;padding:4px 0;font-size:13px;cursor:pointer}
 .brand .br a:hover,.brand .br button:hover{color:var(--ink)}
@@ -151,7 +151,7 @@ details.tp .chips{padding:0 12px 12px}
 
 <div id="app" class="hide">
   <div class="brand"><span class="bl"><svg class="mk" viewBox="0 0 28 16" aria-hidden="true"><rect x="1" y="6" width="1.8" height="4" rx=".9" fill="currentColor"/><rect x="4.6" y="3.5" width="1.8" height="9" rx=".9" fill="currentColor"/><rect x="8.2" y="1" width="1.8" height="14" rx=".9" fill="currentColor"/><rect x="11.8" y="4.5" width="1.8" height="7" rx=".9" fill="currentColor"/><rect x="15.4" y="2" width="1.8" height="12" rx=".9" fill="currentColor"/><rect x="19" y="5.5" width="1.8" height="5" rx=".9" fill="currentColor"/><rect x="22.6" y="3" width="1.8" height="10" rx=".9" fill="currentColor"/><rect x="26.2" y="6" width="1.8" height="4" rx=".9" fill="currentColor"/></svg><span id="tbrand"><b>GROW</b></span></span>
-    <span class="br"><a class="hide" id="adminlink" href="admin.html">관리자</a><a id="stulink" href="speaking.html">학생 앱</a><button id="logout">로그아웃</button></span></div>
+    <span class="br"><a class="hide" id="adminlink" href="admin.html">관리자</a><a id="stulink" href="speaking.html">학생 앱</a><button id="logout">로그아웃</button><span class="ver" title="화면 버전">v1217d</span></span></div>
   <div class="top">
     <h1>선생님 화면 <span class="muted" id="tname" style="font-size:15px;font-weight:400"></span></h1>
   </div>
@@ -651,7 +651,7 @@ details.tp .chips{padding:0 12px 12px}
     }
     return c;
   }
-  /* 학생에게 남긴 피드백 모아 보기: 총평 + 문장 피드백 + 질문 답장, 날짜별로 접기 */
+  /* 학생에게 남긴 녹음 피드백 모아 보기: 총평 + 문장 피드백 (질문 답장은 "질문과 답장"에 따로), 날짜별로 접기 */
   function drawDetailFb(s,since,pn){
     var w=$("dfbwrap"),b=$("dfbs");b.innerHTML="";w.classList.add("hide");
     var safe=function(p){return p.then(function(r){return r&&!r.error&&r.data?r.data:[];},function(){return [];});};
@@ -690,14 +690,13 @@ details.tp .chips{padding:0 12px 12px}
         var list=by[k],dd=new Date(k+"T12:00:00");
         var det=el("details",{cls:"dday"});if(i===0)det.open=true;
         var c={day:0,sent:0,q:0};list.forEach(function(it){c[it.k]++;});
-        det.appendChild(el("summary",null,[el("b",{text:(dd.getMonth()+1)+"/"+dd.getDate()+" ("+DW[dd.getDay()]+")"}),el("span",{cls:"muted",text:[c.day?"총평":"",c.sent?"문장 피드백 "+c.sent:"",c.q?"질문 답장 "+c.q:""].filter(Boolean).join(" · ")})]));
+        det.appendChild(el("summary",null,[el("b",{text:(dd.getMonth()+1)+"/"+dd.getDate()+" ("+DW[dd.getDay()]+")"}),el("span",{cls:"muted",text:[c.day?"총평":"",c.sent?"문장 피드백 "+c.sent:""].filter(Boolean).join(" · ")})]));
         list.forEach(function(it){
           var x=it.x,row=el("div",{cls:"fbrow"});
           if(withName){var su=STUMAP[it.u];row.appendChild(el("div",{cls:"fbname",text:su?(su.name||su.login_id):"(학생)"}));}
           if(it.k==="day"){var d2=new Date(x.day+"T12:00:00");row.appendChild(el("div",{cls:"fbl",text:"📝 총평 · "+(d2.getMonth()+1)+"/"+d2.getDate()+" 녹음"}));}
           else if(it.k==="sent"){var r=SENT[x.sentence_id];row.appendChild(el("div",{cls:"fbl",text:"✏️ 문장 피드백"}));if(r)row.appendChild(el("div",{cls:"fbsn"},[el("div",{cls:"en",text:first(r.en)}),el("div",{cls:"muted",style:"font-size:12.5px",text:first(koOf(r.ko))})]));}
-          else{row.appendChild(el("div",{cls:"fbl",text:"💬 질문 답장"}));row.appendChild(el("div",{cls:"fbsn"},[el("div",{cls:"muted",style:"font-size:13px",text:"Q. "+first(x.body)})]));}
-          row.appendChild(el("div",{cls:"fbt",text:it.k==="q"?x.answer:x.feedback}));
+          row.appendChild(el("div",{cls:"fbt",text:x.feedback}));
           det.appendChild(row);
         });
         if(i>=7){det.classList.add("hide");more.push(det);}b.appendChild(det);
