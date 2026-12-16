@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>회화연습</title>
+<title>GROW</title>
 <meta name="theme-color" content="#F8F0EA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1A1617" media="(prefers-color-scheme: dark)">
-<link rel="manifest" href="manifest-speak.json">
-<link rel="apple-touch-icon" href="apple-touch-icon-speak.png">
+<link rel="manifest" href="manifest-grow.json">
+<link rel="apple-touch-icon" href="apple-touch-icon-grow.png">
+<link rel="icon" type="image/png" href="favicon-grow-64.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="회화연습">
+<meta name="apple-mobile-web-app-title" content="GROW">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
 <style>
@@ -210,7 +211,7 @@ button>.i:first-child,.ib>.i:first-child{margin-right:.38em}button>.i:last-child
 .ghero>*,.dhero>*,.lhero>*{position:relative;z-index:1}
 .ghero{text-align:center;padding:26px 16px 22px;margin:-4px 0 16px}
 .ghero .gico{width:58px;height:58px;border-radius:18px;background:#fff;color:#D2603F;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:32px;box-shadow:0 10px 20px -10px rgba(0,0,0,.35)}
-.ghero .gico .i{margin:0}
+.ghero .gico .i{margin:0}.ghero .gico.gimg{background:none;overflow:hidden;box-shadow:0 10px 20px -10px rgba(0,0,0,.35),0 0 0 2px rgba(255,255,255,.6)}.ghero .gico img{display:block;width:100%;height:100%}
 .ghero #gatetitle{margin:0;font-size:22px;font-weight:800}.ghero span{font-size:14px;opacity:.92}
 .dhero{text-align:center;padding:22px 16px 18px;margin-bottom:12px}
 .dhero .dico{font-size:44px;line-height:1;margin-bottom:6px}.dhero .dico .i{margin:0}
@@ -238,10 +239,10 @@ button>.i:first-child,.ib>.i:first-child{margin-right:.38em}button>.i:last-child
 </head>
 <body>
 <main>
-<div class="top"><h1 id="apptitle">회화연습</h1><button class="srch hide" id="opensearch" aria-label="문장 찾기"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/></svg> 문장 찾기</button></div>
+<div class="top"><h1 id="apptitle">GROW</h1><button class="srch hide" id="opensearch" aria-label="문장 찾기"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/></svg> 문장 찾기</button></div>
 
 <section id="gate" class="card">
-  <div class="ghero"><div class="gico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7.5L7 21v-3.5H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/><path d="M8 10.5v2M11 9v5M14 10v3M17 11v1"/></svg></div><p id="gatetitle">회화연습</p><span>매일 소리 내어 말하는 영어</span></div>
+  <div class="ghero"><div class="gico gimg"><img src="icon-grow-192.png" alt="" width="58" height="58"></div><p id="gatetitle">GROW</p><span>매일 소리 내어 말하는 영어</span></div>
   <p class="hint" id="tcodeinfo" style="margin:0 0 12px"></p>
   <input id="lid" type="text" class="inp" placeholder="아이디" autocomplete="username" autocapitalize="off" spellcheck="false">
   <input id="pw" type="password" class="inp" placeholder="비밀번호" autocomplete="current-password">
@@ -1550,7 +1551,7 @@ button>.i:first-child,.ib>.i:first-child{margin-right:.38em}button>.i:last-child
   $("lback").onclick=function(){show("setup");};
   $("dcopy").onclick=function(){
     var r=lastRes;if(!r)return;
-    var t="[회화연습 결과]\n일시: "+nowStr()+"\n방식: "+(r.kind==="blank"?"빈칸 쓰기":"말하기")+"\n범위: "+r.lab+"\n";
+    var t="[GROW 결과]\n일시: "+nowStr()+"\n방식: "+(r.kind==="blank"?"빈칸 쓰기":"말하기")+"\n범위: "+r.lab+"\n";
     t+=r.kind==="blank"?"결과: "+r.ok+" / "+r.n+" (정답률 "+Math.round(r.ok/r.n*100)+"%)":"결과: "+r.n+"문장 연습 완료";
     t+="\n"+todayLine();
     if(r.wrong&&r.wrong.length)t+="\n\n[틀린 문장]\n"+r.wrong.map(function(p,i){return (i+1)+") "+split(p[0])[0]+" → "+p[1];}).join("\n");
@@ -1575,7 +1576,7 @@ button>.i:first-child,.ib>.i:first-child{margin-right:.38em}button>.i:last-child
   }
   /* 선생님 코드: 학생용 링크(speaking.html?t=코드)로 들어오면 기억해 둠 */
   var TCODE="";
-  function setTitle(t){t=t||"회화연습";$("apptitle").textContent=t;$("gatetitle").textContent=t;document.title=t;}
+  function setTitle(t){t=t||"GROW";$("apptitle").textContent=t;$("gatetitle").textContent=t;document.title=t;}
   function initCode(){
     var q="";try{q=(new URLSearchParams(location.search).get("t")||"").trim().toLowerCase();}catch(e){}
     try{if(q&&/^[a-z0-9]{2,12}$/.test(q))localStorage.setItem("speak-tcode",q);TCODE=localStorage.getItem("speak-tcode")||"";setTitle(localStorage.getItem("speak-title"));}catch(e){}
