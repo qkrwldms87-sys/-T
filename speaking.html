@@ -385,8 +385,29 @@ details.tp>summary>span:first-child,.set{font-weight:500}
 /* 검색 버튼: 낮고 옆으로 긴 모양 + '검색' 글씨 */
 #opensearch.srch{width:auto;height:32px;padding:0 12px 0 10px;font-size:13px;font-weight:500;gap:5px;border-radius:9px;color:var(--sub)}
 #opensearch.srch .i{font-size:15px}
+#opensearch.hide{display:none}
 /* 오늘 문장·정답률: 점 없이 여백으로만 구분 */
 .strip .d{display:none}.strip{gap:10px}.strip>span:not(.d)~span:not(.d)~span:not(.d){margin-left:10px} /* 칩 뒤 간격과 글자 사이 간격을 눈으로 같게 */
+/* 질문 쪽지 */
+.cbtns{display:flex;gap:6px;align-items:center}
+.qask{display:inline-flex;align-items:center;gap:4px;padding:8px 11px;color:var(--sub)}.qask .i{margin:0;font-size:16px}.qask .lki{display:none;font-size:13px}.qask.lk .lki{display:inline-block}
+#askwrap{position:fixed;inset:0;z-index:70}#askwrap.hide{display:none}
+#askbg{position:absolute;inset:0;background:rgba(20,12,10,.42)}
+#askwrap .sheet{position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:520px;background:var(--card);border-radius:20px 20px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom,0px));max-height:88vh;overflow:auto}
+#askwrap .grab{width:44px;height:5px;border-radius:3px;background:var(--line2);margin:0 auto 12px}
+#askwrap .shh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}#askwrap .shh b{font-size:17px}#askwrap .shh .ghost{padding:7px 12px}
+.askatt{position:relative;margin:0 0 10px;padding-right:64px}.askatt .fe{font-size:14px;font-weight:600}.askatt .fk{font-size:13px;color:var(--sub)}
+.lnk{background:none;border:0;padding:4px 0;color:var(--sub);font-size:12px;text-decoration:underline;position:absolute;right:0;top:2px}
+#askq{min-height:120px;font-size:15px;line-height:1.55;margin-bottom:10px}
+.askft{display:flex;align-items:center;gap:10px}.askft .hint{flex:1}.askft .primary{width:auto;margin:0;padding:11px 22px;font-size:15px}
+.asklk{white-space:pre-line;text-align:center;font-size:15px;line-height:1.6;margin:6px 0 16px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom,0px));z-index:80;background:var(--ink);color:var(--card);padding:11px 16px;border-radius:10px;font-size:14px;max-width:calc(100% - 40px);text-align:center;line-height:1.45}#toast.hide{display:none}
+.qbar{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px 10px 14px;margin:4px 0 6px;font-size:13px;color:var(--sub)}.qbar span{flex:1}.qbar .ghost{display:inline-flex;align-items:center;gap:4px;padding:7px 12px;font-size:13px;color:var(--ink)}.qbar .ghost .i{margin:0}
+.qmine{font-size:12px;color:var(--sub);margin-bottom:6px}.qbody{line-height:1.6;white-space:pre-line}
+.qans{border-top:1px dashed var(--line);margin-top:10px;padding-top:10px}.qans .fbh{margin-bottom:0}
+.qwait{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:12px;color:var(--sub)}.qwait button{background:none;border:0;color:var(--sub);font-size:12px;text-decoration:underline;padding:2px 0}
+#cont.cfade{animation:cfade .35s ease}@keyframes cfade{from{opacity:.35;transform:translateY(3px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#cont.cfade{animation:none}}
 /* 연속 칩: 불꽃과 글자를 칩 안 가운데로 (불꽃 자체 여백 보정) */
 .strip>span:first-child{display:inline-flex;align-items:center;gap:4px;padding:6px 13px 6px 9px}.strip>span:first-child .i{margin:0}
 /* 오답 노트·피드백함·나의 기록: 한 박스 안에 얇은 세로선 */
@@ -459,7 +480,7 @@ details.tp>summary>span:first-child,.set{font-weight:500}
 </section>
 
 <section id="card" class="card hide">
-  <div class="row"><span id="prog" class="hint" style="margin:0"></span><button class="ghost" id="quit">그만하기</button></div>
+  <div class="row"><span id="prog" class="hint" style="margin:0"></span><span class="cbtns"><button class="ghost qask hide" id="askbtn" aria-label="선생님께 질문"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7.5L7 21v-3.5H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/><path d="M9.2 9.6a2.8 2.8 0 1 1 3.9 2.6c-.7.3-1.1.8-1.1 1.5"/><circle cx="12" cy="15.6" r=".5" fill="currentColor"/></svg>질문<svg class="i lki" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></button><button class="ghost" id="quit">그만하기</button></span></div>
   <div class="bar"><i id="fill"></i></div>
   <p class="lab c" id="plab">우리말을 영어로 말해 보세요</p>
   <div class="ko" id="ko"></div>
@@ -542,6 +563,18 @@ details.tp>summary>span:first-child,.set{font-weight:500}
     <button class="primary" id="nstart">오답 노트로 연습 시작</button>
   </div>
 </section>
+<div id="askwrap" class="hide"><div id="askbg"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="askt">
+  <div class="grab"></div>
+  <div class="shh"><b id="askt">선생님께 질문</b><button class="ghost" id="askx">닫기</button></div>
+  <div id="askbody">
+    <div class="fbs askatt hide" id="asks"><div class="fe" id="askse"></div><div class="fk" id="asksk"></div><button class="lnk" id="asksx">문장 빼기</button></div>
+    <textarea class="inp" id="askq" maxlength="1000" placeholder="궁금한 점을 편하게 적어 주세요.&#10;예: 이 문장에서 because 대신 since를 써도 되나요?"></textarea>
+    <div class="askft"><span class="hint" id="askn" style="margin:0"></span><button class="primary" id="askgo">보내기</button></div>
+  </div>
+  <div id="asklock" class="hide"><p class="asklk" id="asklockt"></p><button class="primary" id="askok">확인</button></div>
+  <p class="hint c" id="askmsg" style="margin:6px 0 0"></p>
+</div></div>
+<div id="toast" class="hide" role="status"></div>
 </main>
 
 <script>
@@ -552,7 +585,7 @@ details.tp>summary>span:first-child,.set{font-weight:500}
   var cur=[],idx=0,revealed=false,runId=0,sel={},curG=0,lastList=[],openT={},openS={},LV=0,mode="speak",bres={},bself={},bstate=null;var LVN=["","초급","중급","고급"];
   var noTts=!("speechSynthesis" in window)||typeof SpeechSynthesisUtterance==="undefined";
 
-  function show(id){document.body.classList.remove("kb");document.body.classList.toggle("ongate",id==="gate");closeSheet();if(id!=="log"&&MR&&MR.list)mrStop();if(id!=="card")recReset();["gate","loading","setup","card","done","log","notes","fbbox"].forEach(function(s){$(s).classList.toggle("hide",s!==id)});$("opensearch").classList.toggle("hide",id!=="setup"||searchOpen);if(id==="fbbox")renderFbBox();if(id==="setup"){updStat();if(typeof refreshLive==="function")refreshLive();}if(id==="log")renderLog();if(id==="notes")renderNotes();}
+  function show(id){document.body.classList.remove("kb");if($("askwrap"))$("askwrap").classList.add("hide");document.body.classList.toggle("ongate",id==="gate");closeSheet();if(id!=="log"&&MR&&MR.list)mrStop();if(id!=="card")recReset();["gate","loading","setup","card","done","log","notes","fbbox"].forEach(function(s){$(s).classList.toggle("hide",s!==id)});$("opensearch").classList.toggle("hide",id!=="setup"||searchOpen);if(id==="fbbox")renderFbBox();if(id==="setup"){updStat();if(typeof refreshLive==="function")refreshLive();}if(id==="log")renderLog();if(id==="notes")renderNotes();}
   var NOTES={};
   var ALTS={};
   function note(m){var n=$("ttsnote");n.textContent=m;n.classList.toggle("hide",!m);}
@@ -1022,11 +1055,16 @@ details.tp>summary>span:first-child,.set{font-weight:500}
     return null;
   }
   function startLoc(loc){var pl=subPlan(loc);if(!pl)return;begin(pl.list,subName(loc),pl.mode);}
-  function contTarget(){
+  /* 이어서 하기: 지금 고른 카테고리(탭)에서 마지막으로 하던 곳. 처음이면 그 카테고리의 첫 주제 */
+  function lastLoc(g){
     var best=null,bt=0;
-    Object.keys(PROG).forEach(function(id){var r=PROG[id],p=SID2P[id];if(p&&p.loc&&(r.t||0)>bt){bt=r.t||0;best=p;}});
-    if(!best)return null;
-    var loc=best.loc;
+    Object.keys(PROG).forEach(function(id){var r=PROG[id],p=SID2P[id];if(p&&p.loc&&(!g||p.loc.g===g)&&(r.t||0)>bt){bt=r.t||0;best=p;}});
+    return best?best.loc:null;
+  }
+  function contTarget(){
+    var g=GROUPS[curG];if(!g)return null;
+    var loc=lastLoc(g);
+    if(!loc){for(var a=0;a<g.topics.length;a++){var tp=g.topics[a];for(var b=0;b<tp.subs.length;b++){var sb2=tp.subs[b];if(sb2.p.length&&subStat(sb2).pct<100)return {g:g,t:tp,s:sb2,first:true};}}return null;}
     if(subStat(loc.s).pct<100)return loc;
     return nextSub(loc);
   }
@@ -1044,13 +1082,14 @@ details.tp>summary>span:first-child,.set{font-weight:500}
     if(!pl){c.classList.add("hide");c.onclick=null;return;}
     var st=subStat(loc.s);c.innerHTML="";
     var w=document.createElement("div");w.className="cw";
-    var k=document.createElement("div");k.className="ck";k.textContent=st.started?"이어서 하기 · "+st.pct+"%":"다음 학습";w.appendChild(k);
+    var gn=TABN[loc.g.g]||loc.g.g;
+    var k=document.createElement("div");k.className="ck";k.textContent=(st.started?"이어서 하기":loc.first?"처음 시작하기":"다음 학습")+" · "+gn+(st.started?" · "+st.pct+"%":"");w.appendChild(k);
     var t=document.createElement("div");t.className="ct";t.textContent=(loc.t.subs.length>1?loc.s.n:loc.t.n.replace(/^\d+\.\s*/,""));
     if(loc.t.subs.length>1){var sm=document.createElement("small");sm.textContent=" · "+loc.t.n;t.appendChild(sm);}
     w.appendChild(t);
     var b=document.createElement("div");b.className="cb";var bi=document.createElement("i");bi.style.width=st.pct+"%";b.appendChild(bi);w.appendChild(b);
     c.appendChild(w);var pp=document.createElement("span");pp.className="cp";pp.innerHTML=ic("play");c.appendChild(pp);
-    c.setAttribute("aria-label",(st.started?"이어서 하기: ":"다음 학습: ")+t.textContent+" · "+pl.what);
+    c.setAttribute("aria-label",(st.started?"이어서 하기: ":loc.first?"처음 시작하기: ":"다음 학습: ")+t.textContent+" · "+pl.what);
     c.onclick=function(){startLoc(loc);};c.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();startLoc(loc);}};
     c.classList.remove("hide");
   }
@@ -1074,10 +1113,10 @@ details.tp>summary>span:first-child,.set{font-weight:500}
   }
   function fbNew(){
     var seen=fbSeen();
-    return {sum:DFB.filter(function(x){return x.feedback_at>seen;}),sent:sentFb().filter(function(r){return (r.feedback_at||"")>seen;}),seen:seen};
+    return {sum:DFB.filter(function(x){return x.feedback_at>seen;}),sent:sentFb().filter(function(r){return (r.feedback_at||"")>seen;}),q:QS.filter(function(q){return q.answer&&(q.answered_at||"")>seen;}),seen:seen};
   }
   function fbMarkSeen(){
-    var t="";DFB.forEach(function(x){if(x.feedback_at>t)t=x.feedback_at;});sentFb().forEach(function(r){if((r.feedback_at||"")>t)t=r.feedback_at;});
+    var t="";DFB.forEach(function(x){if(x.feedback_at>t)t=x.feedback_at;});sentFb().forEach(function(r){if((r.feedback_at||"")>t)t=r.feedback_at;});QS.forEach(function(q){if(q.answer&&(q.answered_at||"")>t)t=q.answered_at;});
     try{if(t&&t>fbSeen())localStorage.setItem(fbSeenKey(),t);}catch(e){}
   }
   function aiRow(title,sub,btnText,light,onClick,dot){
@@ -1111,9 +1150,9 @@ details.tp>summary>span:first-child,.set{font-weight:500}
       rows.push(aiRow("숙제: "+a.title,[tot+"문장",md,due,dn?dn+"/"+tot+" 진행":""].filter(Boolean).join(" · "),"시작",false,function(){
         if(!list.length){alert("숙제 문장을 불러오지 못했어요.");return;}begin(list,"숙제: "+a.title,a.mode==="any"?null:a.mode,a);}));
     });
-    var nf=fbNew(),nn=nf.sum.length+nf.sent.length;
+    var nf=fbNew(),nn=nf.sum.length+nf.sent.length+nf.q.length;
     if(nn){
-      var parts=[];if(nf.sum.length)parts.push(dfbDay(nf.sum[0].day).replace(/ \(.\)$/,"")+" 총평"+(nf.sum.length>1?" 외 "+(nf.sum.length-1)+"개":""));if(nf.sent.length)parts.push("문장 피드백 "+nf.sent.length+"개");
+      var parts=[];if(nf.sum.length)parts.push(dfbDay(nf.sum[0].day).replace(/ \(.\)$/,"")+" 총평"+(nf.sum.length>1?" 외 "+(nf.sum.length-1)+"개":""));if(nf.sent.length)parts.push("문장 피드백 "+nf.sent.length+"개");if(nf.q.length)parts.push("질문 답변 "+nf.q.length+"개");
       rows.push(aiRow(tLabel()+" 피드백 "+nn+"개 도착",parts.join(" · "),"보기",true,function(){show("fbbox");},true));
     }
     var nc=nkeys().length;
@@ -1129,15 +1168,81 @@ details.tp>summary>span:first-child,.set{font-weight:500}
       box.className="hide"; /* 숙제가 없으면 아무것도 띄우지 않아요 */
     }
     $("sc-nn").textContent=String(nc);
-    $("sc-fn").textContent=String(DFB.length+sentFb().length);
+    $("sc-fn").textContent=String(DFB.length+sentFb().length+QS.filter(function(q){return q.answer;}).length);
     $("sc-fdot").className=nn?"dot":"";
+  }
+  /* ---- 질문 쪽지 (22_questions.sql) ---- */
+  var QS=[],QQ=null,askP=null,toastT=0;
+  function qOn(){return !!(QQ&&ME&&ME.role==="student");}
+  function qLeft(){return QQ.lim==null?null:Math.max(0,QQ.lim-QQ.used);}
+  function loadQ(){
+    if(!sb||!ME)return Promise.resolve();
+    return Promise.all([sb.rpc("my_question_quota"),sb.from("questions").select("*").eq("user_id",ME.id).order("created_at",{ascending:false}).range(0,99)])
+      .then(function(rs){var a=rs[0],b=rs[1];if(!a||a.error||!a.data||!a.data.length){QQ=null;QS=[];}else{QQ=a.data[0];QS=b&&!b.error&&b.data?b.data:[];}updAsk();},function(){QQ=null;QS=[];updAsk();});
+  }
+  function updAsk(){var b=$("askbtn");b.classList.toggle("hide",!qOn());b.classList.toggle("lk",qOn()&&QQ.course==="self");}
+  function toast(t){var x=$("toast");x.textContent=t;x.classList.remove("hide");clearTimeout(toastT);toastT=setTimeout(function(){x.classList.add("hide");},3200);}
+  function openAsk(p){
+    if(!qOn())return;askP=p||null;$("askmsg").textContent="";$("askgo").disabled=false;
+    var left=qLeft(),lock=QQ.course==="self"?"질문 쪽지는 피드백 코스에서 쓸 수 있어요.\n코스는 "+tLabel()+"께 문의해 주세요.":left===0?"이번 주 질문을 모두 보냈어요.\n월요일에 다시 채워져요.":"";
+    $("askbody").classList.toggle("hide",!!lock);$("asklock").classList.toggle("hide",!lock);$("asklockt").textContent=lock;
+    if(!lock){
+      var att=$("asks");att.classList.toggle("hide",!askP);
+      if(askP){var seen=!$("ans").classList.contains("hide")||!$("blfb").classList.contains("hide")||$("card").classList.contains("hide");
+        $("askse").textContent=seen?oneLine(askP[1]):"";$("askse").classList.toggle("hide",!seen);$("asksk").textContent=oneLine(split(askP[0])[0]);}
+      $("askn").textContent=left===null?"":"이번 주 남은 질문 "+left+"/"+QQ.lim;
+    }
+    $("askwrap").classList.remove("hide");if(!lock)setTimeout(function(){$("askq").focus();},60);
+  }
+  function closeAsk(){$("askwrap").classList.add("hide");}
+  $("askbtn").onclick=function(){openAsk(cur[idx]);};
+  $("askx").onclick=closeAsk;$("askbg").onclick=closeAsk;$("askok").onclick=closeAsk;
+  $("asksx").onclick=function(){askP=null;$("asks").classList.add("hide");};
+  $("askgo").onclick=function(){
+    var t=$("askq").value.trim();if(!t){$("askmsg").textContent="질문 내용을 적어 주세요.";$("askq").focus();return;}
+    var row={body:t};if(askP&&askP.id){row.sentence_id=askP.id;row.sentence_ko=split(askP[0])[0];row.sentence_en=askP[1];}
+    $("askgo").disabled=true;$("askmsg").textContent="보내는 중…";
+    sb.from("questions").insert(row).select().single().then(function(r){
+      if(r.error)throw r.error;QS.unshift(r.data);QQ.used++;$("askq").value="";closeAsk();
+      toast("질문을 보냈어요. 답변이 오면 피드백함에서 볼 수 있어요.");
+      if(!$("fbbox").classList.contains("hide"))renderFbBox();
+    }).catch(function(e){
+      $("askgo").disabled=false;var m=(e&&e.message)||"";
+      $("askmsg").textContent=/row-level|policy|violates/i.test(m)?"지금은 질문을 보낼 수 없어요. 이번 주 질문을 다 썼거나 이용 기간이 끝났어요.":"보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.";
+      loadQ();
+    });
+  };
+  function qCard(q,seen){
+    var d=document.createElement("div");d.className="fbk";
+    var mh=document.createElement("div");mh.className="qmine";mh.textContent="나의 질문 · "+fbTime(q.created_at);d.appendChild(mh);
+    if(q.sentence_en||q.sentence_ko){var sw=document.createElement("div");sw.className="fbs";
+      if(q.sentence_en){var en=document.createElement("div");en.className="fe";en.textContent=oneLine(q.sentence_en);sw.appendChild(en);}
+      if(q.sentence_ko){var ko=document.createElement("div");ko.className="fk";ko.textContent=oneLine(q.sentence_ko);sw.appendChild(ko);}
+      d.appendChild(sw);}
+    var b=document.createElement("div");b.className="qbody";b.textContent=q.body;d.appendChild(b);
+    if(q.answer){var a=document.createElement("div");a.className="qans";a.appendChild(fbHead(q.answered_at,(q.answered_at||"")>seen));
+      var t=document.createElement("div");t.className="fbq";t.textContent=q.answer;a.appendChild(t);d.appendChild(a);}
+    else{var w=document.createElement("div");w.className="qwait";var sp=document.createElement("span");sp.textContent="답변을 기다리고 있어요";w.appendChild(sp);
+      var c=document.createElement("button");c.textContent="질문 취소";c.onclick=function(){if(!confirm("이 질문을 취소할까요?"))return;c.disabled=true;
+        sb.from("questions").delete().eq("id",q.id).then(function(r){if(r.error)throw r.error;QS=QS.filter(function(x){return x.id!==q.id;});loadQ();renderFbBox();}).catch(function(){c.disabled=false;toast("취소하지 못했어요. 다시 눌러 주세요.");});};
+      w.appendChild(c);d.appendChild(w);}
+    return d;
   }
   /* 피드백함: 총평 + 문장 피드백 + 다시 연습 */
   function renderFbBox(){
     var box=$("fblist2");box.innerHTML="";
     var nf=fbNew(),seen=nf.seen,sents=sentFb();
     function tag(el,isNew){if(isNew){var t=document.createElement("span");t.className="newtag";t.textContent="NEW";el.appendChild(t);}}
-    if(!DFB.length&&!sents.length){
+    var qsec=null;
+    if(qOn()){
+      var qb=document.createElement("div");qb.className="qbar";var qt=document.createElement("span");qt.textContent=QQ.course==="self"?"질문 쪽지는 피드백 코스에서 쓸 수 있어요":"궁금한 점은 "+tLabel()+"께 물어보세요";qb.appendChild(qt);
+      var qbtn=document.createElement("button");qbtn.className="ghost";qbtn.innerHTML=ic("chat")+"질문하기";qbtn.onclick=function(){openAsk(null);};qb.appendChild(qbtn);box.appendChild(qb);
+      if(QS.length){qsec=document.createDocumentFragment();
+        var hq=document.createElement("p");hq.className="fbsec";hq.innerHTML='<span class="ci s">'+ICO.msg+'</span>내 질문';qsec.appendChild(hq);
+        QS.slice(0,30).forEach(function(q){qsec.appendChild(qCard(q,seen));});
+        if(nf.q.length){box.appendChild(qsec);qsec=null;}}
+    }
+    if(!DFB.length&&!sents.length&&!QS.length){
       var e=document.createElement("p");e.className="hint c";e.style.margin="24px 0";
       e.textContent="아직 받은 피드백이 없어요. 말하기 연습에서 녹음하면 "+tLabel()+"이 직접 듣고 피드백을 남겨 드려요.";box.appendChild(e);
     }
@@ -1163,6 +1268,7 @@ details.tp>summary>span:first-child,.set{font-weight:500}
         box.appendChild(d);
       });
     }
+    if(qsec)box.appendChild(qsec);
     var go=$("fbgo"),list=sents.map(function(r){return SID2P[r.sentence_id];}).filter(Boolean);
     go.classList.toggle("hide",!list.length);
     setI(go,"play","피드백 받은 문장 "+list.length+"개 다시 연습");
@@ -1557,12 +1663,13 @@ details.tp>summary>span:first-child,.set{font-weight:500}
   function unit(t){return t.subs[0]&&t.subs[0].p[0]&&t.subs[0].p[0][3]==="s"?"개 이야기":"문장";}
   function tcount(t){var n=0;t.subs.forEach(function(s){n+=SC(F(s.p));});return n;}
   function chosen(){var o=[];GROUPS.forEach(function(g,gi){g.topics.forEach(function(t,ti){t.subs.forEach(function(s,si){if(sel[gi+"-"+ti+"-"+si])o=o.concat(F(s.p));});});});return o;}
+  var TABN={"맥도날드 직원 실무":"맥도날드","비즈니스 영어":"비즈니스","이야기 만들기":"이야기"};
   function drawSets(){
     if(!GROUPS.length)return;if(curG>=GROUPS.length)curG=0;
     var t=$("tabs");t.innerHTML="";
     GROUPS.forEach(function(g,gi){
-      var x=document.createElement("button");x.className="tab"+(gi===curG?" on":"");x.textContent=({"맥도날드 직원 실무":"맥도날드","비즈니스 영어":"비즈니스","이야기 만들기":"이야기"})[g.g]||g.g;
-      x.onclick=function(){curG=gi;drawSets();};t.appendChild(x);
+      var x=document.createElement("button");x.className="tab"+(gi===curG?" on":"");x.textContent=TABN[g.g]||g.g;
+      x.onclick=function(){var ch=curG!==gi;curG=gi;drawSets();if(ch){renderCont();var c=$("cont");c.classList.remove("cfade");void c.offsetWidth;c.classList.add("cfade");}};t.appendChild(x);
     });
     var onT=t.querySelector(".on");if(onT){var tr=t.getBoundingClientRect(),or=onT.getBoundingClientRect();t.scrollLeft+=(or.left-tr.left)-(tr.width-or.width)/2;}
     var b=$("sets");b.innerHTML="";
@@ -1922,7 +2029,8 @@ details.tp>summary>span:first-child,.set{font-weight:500}
       ASG=res[4];lastRefresh=Date.now();
       flushRows();
       if(!GROUPS.length){$("loadmsg").textContent="아직 등록된 문장이 없어요. 선생님께 알려 주세요.";return;}
-      curG=0;sel={};drawSets();show("setup");
+      curG=0;var ll=lastLoc(null);if(ll&&GROUPS.indexOf(ll.g)>=0)curG=GROUPS.indexOf(ll.g);sel={};drawSets();show("setup");
+      loadQ().then(function(){if(!$("setup").classList.contains("hide"))renderToday();});
       setTimeout(migrateLocal,300);
     }).catch(function(e){
       if(e&&e.message==="noprofile"){sb.auth.signOut();show("gate");gateMsg("이 계정은 아직 등록되지 않았어요. 선생님께 문의해 주세요.");return;}
@@ -1936,7 +2044,8 @@ details.tp>summary>span:first-child,.set{font-weight:500}
     Promise.all([
       one(sb.from("assignments").select("*").order("created_at",{ascending:false}).range(0,49)),
       one(sb.from("recordings").select("*").eq("user_id",ME.id)),
-      loadDfb()
+      loadDfb(),
+      loadQ()
     ]).then(function(res){
       ASG=res[0];RECS={};res[1].forEach(function(x){RECS[x.sentence_id]=x;});DFB=res[2]||[];
       if(!$("setup").classList.contains("hide"))renderToday();
@@ -1975,7 +2084,7 @@ details.tp>summary>span:first-child,.set{font-weight:500}
   $("logout2").onclick=function(){$("logout2").classList.add("hide");$("logout").onclick();};
   $("logout").onclick=function(){
     stop();
-    var done=function(){ME=null;notes={};SESS=[];RECS={};ASG=[];GROUPS=[];$("logout2").classList.add("hide");show("gate");gateMsg("로그아웃했어요.");};
+    var done=function(){ME=null;QS=[];QQ=null;updAsk();notes={};SESS=[];RECS={};ASG=[];GROUPS=[];$("logout2").classList.add("hide");show("gate");gateMsg("로그아웃했어요.");};
     sb.auth.signOut().then(done,done);
   };
   $("pwgo").onclick=tryLogin;
