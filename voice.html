@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 음성 만들기 · 관리자</title>
+<style>
+  :root{--bg:#F6F3EF;--card:#fff;--ink:#1F2A27;--sub:#6B716E;--line:#E4DED7;--main:#21403A;--acc:#C8603C;--ok:#2E7D5B;--bad:#B3412E}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+  .wrap{max-width:760px;margin:0 auto;padding:24px 16px 60px}
+  h1{font-size:22px;margin:0 0 4px}
+  h2{font-size:17px;margin:0 0 10px}
+  .sub{color:var(--sub);font-size:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+  input,select,textarea{font:inherit;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+  label{display:block;font-size:14px;color:var(--sub);margin:10px 0 4px}
+  button{font:inherit;border:0;border-radius:10px;padding:10px 14px;background:var(--main);color:#fff;cursor:pointer}
+  button.ghost{background:#EFEAE4;color:var(--ink)}
+  button:disabled{opacity:.45;cursor:default}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .row>*{flex:0 0 auto}
+  .grow{flex:1 1 200px !important}
+  .msg{font-size:14px;margin-top:8px;min-height:20px}
+  .msg.bad{color:var(--bad)} .msg.ok{color:var(--ok)}
+  .hide{display:none !important}
+  .ctry{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+  .ctry h3{margin:0 0 6px;font-size:16px}
+  .bar{height:10px;background:#EFEAE4;border-radius:6px;overflow:hidden;margin:8px 0 4px}
+  .bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+  .small{font-size:13px;color:var(--sub)}
+  .chk{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px;color:var(--sub)}
+  .chk input{width:auto}
+  #log{white-space:pre-wrap;font:12px/1.5 ui-monospace,Menlo,monospace;background:#FAF8F5;border:1px solid var(--line);border-radius:10px;padding:10px;max-height:220px;overflow:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>AI 음성 만들기</h1>
+  <div class="sub">문장마다 원어민 AI 음성(mp3)을 한 번 만들어 저장해요. 학생 앱은 저장된 음성을 재생하고, 없는 문장은 휴대폰 음성으로 읽어요.</div>
+
+  <!-- 로그인 -->
+  <div class="card" id="gate">
+    <h2>관리자 로그인</h2>
+    <label>이메일</label><input id="em" type="email" autocomplete="username">
+    <label>비밀번호</label><input id="pw" type="password" autocomplete="current-password">
+    <div class="row" style="margin-top:12px"><button id="login">로그인</button></div>
+    <div class="msg" id="gmsg"></div>
+  </div>
+
+  <div id="app" class="hide">
+    <!-- 키 -->
+    <div class="card">
+      <h2>1. Google 음성 키</h2>
+      <label>API 키 (AIza…로 시작)</label>
+      <input id="key" type="password" placeholder="Google Cloud에서 만든 키를 붙여넣으세요" autocomplete="off">
+      <div class="chk"><input id="remember" type="checkbox"><span>이 컴퓨터에 키 기억하기 (공용 컴퓨터에서는 체크하지 마세요)</span></div>
+      <div class="row" style="margin-top:12px"><button id="loadVoices">목소리 불러오기</button></div>
+      <div class="msg" id="kmsg"></div>
+    </div>
+
+    <!-- 목소리 -->
+    <div class="card hide" id="voiceCard">
+      <h2>2. 나라별 목소리 고르기</h2>
+      <label>미리듣기 문장</label>
+      <input id="sample" value="He's good at reading the room. I'm just glad I don't have to work late anymore.">
+      <div id="ctries"></div>
+      <div class="small">목소리를 바꾸면 그 나라는 "전부 다시 만들기"를 해야 모든 문장이 새 목소리로 바뀌어요.</div>
+    </div>
+
+    <!-- 만들기 -->
+    <div class="card hide" id="makeCard">
+      <h2>3. 음성 만들기</h2>
+      <div class="small" id="sumLine">문장을 불러오는 중…</div>
+      <div class="row" style="margin-top:12px">
+        <button id="makeMissing">빠진 음성만 만들기 (3개 나라)</button>
+        <button id="stopBtn" class="ghost" disabled>멈추기</button>
+      </div>
+      <label>특정 번호만 다시 만들기 (문장을 고쳤을 때)</label>
+      <div class="row">
+        <input id="ids" class="grow" placeholder="예: 1496-1520, 33, 1700">
+        <button id="remakeIds" class="ghost">이 번호만 다시 만들기</button>
+      </div>
+      <div class="msg" id="mmsg"></div>
+      <label>진행 기록</label>
+      <div id="log"></div>
+    </div>
+
+    <div class="row"><button id="logout" class="ghost">로그아웃</button></div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+  var CFG=window.APP_CONFIG||{};
+  var BUCKET="tts";
+  var TTS="https://texttospeech.googleapis.com/v1/";
+  var COUNTRIES=[
+    {code:"us",lang:"en-US",flag:"🇺🇸",name:"미국"},
+    {code:"gb",lang:"en-GB",flag:"🇬🇧",name:"영국"},
+    {code:"au",lang:"en-AU",flag:"🇦🇺",name:"호주"}
+  ];
+  var DEFAULT_VOICE="Aoede";
+  var sb=null,SENT=[],HAVE={},STOP=false,BUSY=false;
+  function $(id){return document.getElementById(id);}
+  function msg(id,t,cls){var e=$(id);e.textContent=t||"";e.className="msg"+(cls?" "+cls:"");}
+  function log(t){var e=$("log");e.textContent+=t+"\n";e.scrollTop=e.scrollHeight;}
+  function sleep(ms){return new Promise(function(r){setTimeout(r,ms);});}
+  function store(k,v){try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){}}
+  function load(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+
+  /* ---------- 로그인 ---------- */
+  function initSb(){
+    if(sb)return true;
+    if(!window.supabase||!CFG.SUPABASE_URL){msg("gmsg","config.js 설정을 확인해 주세요.","bad");return false;}
+    sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:"speak-teacher-auth"}});
+    return true;
+  }
+  function login(){
+    if(!initSb())return;
+    var em=$("em").value.trim(),pw=$("pw").value;
+    if(!em||!pw){msg("gmsg","이메일과 비밀번호를 입력해 주세요.","bad");return;}
+    $("login").disabled=true;msg("gmsg","로그인 중…");
+    sb.auth.signInWithPassword({email:em,password:pw}).then(function(r){
+      $("login").disabled=false;
+      if(r.error){msg("gmsg",/invalid/i.test(r.error.message)?"이메일이나 비밀번호가 맞지 않아요.":r.error.message,"bad");return;}
+      $("pw").value="";boot(r.data.user);
+    },function(){$("login").disabled=false;msg("gmsg","인터넷 연결을 확인해 주세요.","bad");});
+  }
+  function boot(user){
+    msg("gmsg","확인 중…");
+    sb.from("profiles").select("is_admin").eq("id",user.id).maybeSingle().then(function(r){
+      if(r.error||!r.data||!r.data.is_admin){msg("gmsg","관리자 계정만 쓸 수 있어요.","bad");return;}
+      $("gate").classList.add("hide");$("app").classList.remove("hide");msg("gmsg","");
+      var k=load("tts-key");if(k){$("key").value=k;$("remember").checked=true;}
+    });
+  }
+  $("login").onclick=login;
+  $("pw").onkeydown=function(e){if(e.key==="Enter")login();};
+  $("logout").onclick=function(){sb.auth.signOut().then(function(){location.reload();},function(){location.reload();});};
+
+  /* ---------- Google 음성 ---------- */
+  function key(){return $("key").value.trim();}
+  function gfetch(path,body){
+    return fetch(TTS+path,{method:body?"POST":"GET",headers:Object.assign({"X-Goog-Api-Key":key()},body?{"Content-Type":"application/json"}:{}),body:body?JSON.stringify(body):undefined})
+      .then(function(res){return res.json().then(function(j){
+        if(!res.ok){var m=(j&&j.error&&j.error.message)||("오류 "+res.status);var e=new Error(m);e.status=res.status;throw e;}
+        return j;});});
+  }
+  function keyErr(e){
+    var m=e.message||"";
+    if(/API key not valid/i.test(m))return "키가 맞지 않아요. 다시 복사해서 붙여넣어 주세요.";
+    if(/has not been used|disabled|SERVICE_DISABLED/i.test(m))return "Text-to-Speech API가 아직 꺼져 있어요. Google Cloud에서 '사용'을 눌러 주세요.";
+    if(/referer|referrer|blocked/i.test(m))return "키의 웹사이트 제한 때문에 막혔어요. 이 페이지 주소가 허용 목록에 있는지 확인해 주세요.";
+    if(/billing/i.test(m))return "결제 계정 연결이 필요해요. Google Cloud에서 결제를 설정해 주세요.";
+    if(e.status===429)return "요청이 너무 많아요. 잠시 후 다시 시도해 주세요.";
+    return m;
+  }
+  function voiceKey(c){return "tts-voice-"+c;}
+  function loadVoices(){
+    if(!key()){msg("kmsg","키를 붙여넣어 주세요.","bad");return;}
+    store("tts-key",$("remember").checked?key():null);
+    $("loadVoices").disabled=true;msg("kmsg","목소리를 불러오는 중…");
+    Promise.all(COUNTRIES.map(function(c){
+      return gfetch("voices?languageCode="+c.lang).then(function(j){
+        return (j.voices||[]).filter(function(v){return /Chirp3-HD/.test(v.name)&&v.ssmlGender==="FEMALE"&&v.languageCodes.indexOf(c.lang)>=0;})
+          .map(function(v){return v.name;}).sort();
+      });
+    })).then(function(lists){
+      $("loadVoices").disabled=false;
+      var box=$("ctries");box.innerHTML="";
+      COUNTRIES.forEach(function(c,i){
+        var names=lists[i];
+        var d=document.createElement("div");d.className="ctry";
+        var saved=load(voiceKey(c.code));
+        var def=saved&&names.indexOf(saved)>=0?saved:(names.filter(function(n){return n.indexOf("-"+DEFAULT_VOICE)>0;})[0]||names[0]||"");
+        d.innerHTML='<h3>'+c.flag+' '+c.name+' <span class="small">('+c.lang+')</span></h3>'+
+          (names.length?'<div class="row"><select class="grow" id="v-'+c.code+'"></select><button class="ghost" id="p-'+c.code+'">▶ 미리듣기</button></div>':'<div class="small">이 나라는 Chirp 3 HD 여자 목소리를 찾지 못했어요.</div>')+
+          '<div class="bar"><i id="b-'+c.code+'"></i></div><div class="small" id="s-'+c.code+'"></div>'+
+          '<div class="row" style="margin-top:6px"><button class="ghost" id="all-'+c.code+'">전부 다시 만들기</button></div>';
+        box.appendChild(d);
+        if(names.length){
+          var sel=$("v-"+c.code);
+          names.forEach(function(n){var o=document.createElement("option");o.value=n;o.textContent=n.replace(c.lang+"-Chirp3-HD-","");sel.appendChild(o);});
+          sel.value=def;store(voiceKey(c.code),def);
+          sel.onchange=function(){store(voiceKey(c.code),sel.value);};
+          $("p-"+c.code).onclick=function(){preview(c);};
+        }
+        $("all-"+c.code).onclick=function(){
+          if(!confirm(c.name+" 음성을 전부 새로 만들까요? (약 "+SENT.length+"개, 몇 분 걸려요)"))return;
+          run(SENT.map(function(s){return {c:c,s:s};}));
+        };
+      });
+      $("voiceCard").classList.remove("hide");$("makeCard").classList.remove("hide");
+      msg("kmsg","키가 확인됐어요.","ok");
+      loadSentences();
+    }).catch(function(e){$("loadVoices").disabled=false;msg("kmsg",keyErr(e),"bad");});
+  }
+  $("loadVoices").onclick=loadVoices;
+
+  function cleanText(t){return String(t||"").replace(/~/g," ").replace(/\s*\n\s*/g," ").replace(/\s{2,}/g," ").trim();}
+  function synth(c,text){
+    var v=$("v-"+c.code);if(!v||!v.value)return Promise.reject(new Error(c.name+" 목소리가 없어요."));
+    return gfetch("text:synthesize",{input:{text:text},voice:{languageCode:c.lang,name:v.value},audioConfig:{audioEncoding:"MP3"}})
+      .then(function(j){
+        var bin=atob(j.audioContent),u=new Uint8Array(bin.length);
+        for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+        return new Blob([u],{type:"audio/mpeg"});
+      });
+  }
+  var pv=null;
+  function preview(c){
+    var b=$("p-"+c.code);b.disabled=true;
+    synth(c,$("sample").value.trim()||"Hello!").then(function(blob){
+      b.disabled=false;if(pv){pv.pause();}
+      pv=new Audio(URL.createObjectURL(blob));pv.play();
+    }).catch(function(e){b.disabled=false;alert(keyErr(e));});
+  }
+
+  /* ---------- 문장·저장된 음성 ---------- */
+  function loadSentences(){
+    SENT=[];var from=0,size=1000;
+    function page(){
+      return sb.from("sentences").select("id,en").order("id").range(from,from+size-1).then(function(r){
+        if(r.error)throw r.error;
+        SENT=SENT.concat(r.data||[]);
+        if(r.data&&r.data.length===size){from+=size;return page();}
+      });
+    }
+    $("sumLine").textContent="문장을 불러오는 중…";
+    page().then(function(){return Promise.all(COUNTRIES.map(listHave));})
+      .then(function(){refresh();})
+      .catch(function(e){$("sumLine").textContent="문장을 불러오지 못했어요: "+(e.message||e);});
+  }
+  function listHave(c){
+    HAVE[c.code]={};var off=0;
+    function page(){
+      return sb.storage.from(BUCKET).list(c.code,{limit:1000,offset:off,sortBy:{column:"name",order:"asc"}}).then(function(r){
+        if(r.error)throw r.error;
+        (r.data||[]).forEach(function(f){var m=/^(\d+)\.mp3$/.exec(f.name);if(m)HAVE[c.code][m[1]]=1;});
+        if(r.data&&r.data.length===1000){off+=1000;return page();}
+      });
+    }
+    return page();
+  }
+  function refresh(){
+    var total=SENT.length,miss=0;
+    COUNTRIES.forEach(function(c){
+      var n=SENT.filter(function(s){return HAVE[c.code]&&HAVE[c.code][s.id];}).length;
+      miss+=total-n;
+      var b=$("b-"+c.code),s=$("s-"+c.code);
+      if(b)b.style.width=(total?Math.round(n/total*100):0)+"%";
+      if(s)s.textContent=n+" / "+total+"개 완료";
+    });
+    $("sumLine").textContent="전체 문장 "+total+"개 · 아직 안 만든 음성 "+miss+"개 (3개 나라 합계)";
+  }
+
+  /* ---------- 만들기 ---------- */
+  function upload(c,id,blob){
+    return sb.storage.from(BUCKET).upload(c.code+"/"+id+".mp3",blob,{upsert:true,contentType:"audio/mpeg",cacheControl:"86400"})
+      .then(function(r){if(r.error)throw r.error;});
+  }
+  function one(job){
+    var tries=0;
+    function go(){
+      return synth(job.c,cleanText(job.s.en)).then(function(blob){return upload(job.c,job.s.id,blob);})
+        .then(function(){HAVE[job.c.code][job.s.id]=1;})
+        .catch(function(e){
+          tries++;
+          if((e.status===429||e.status>=500)&&tries<4){return sleep(2000*tries).then(go);}
+          throw e;
+        });
+    }
+    return go();
+  }
+  function run(jobs){
+    if(BUSY)return;
+    if(!jobs.length){msg("mmsg","만들 음성이 없어요. 모두 완료됐어요!","ok");return;}
+    BUSY=true;STOP=false;
+    ["makeMissing","remakeIds"].forEach(function(id){$(id).disabled=true;});
+    $("stopBtn").disabled=false;
+    var done=0,fail=0,i=0,total=jobs.length,fatal=null;
+    msg("mmsg","만드는 중… 0 / "+total);
+    log("— 시작: "+total+"개 —");
+    function worker(){
+      if(STOP||fatal||i>=jobs.length)return Promise.resolve();
+      var job=jobs[i++];
+      return one(job).then(function(){done++;},function(e){
+        fail++;log("실패 "+job.c.name+" "+job.s.id+"번: "+keyErr(e));
+        if(e.status===400&&/key|API/i.test(e.message||"")||e.status===403)fatal=e;
+      }).then(function(){
+        msg("mmsg","만드는 중… "+(done+fail)+" / "+total+(fail?" (실패 "+fail+")":""));
+        if((done+fail)%20===0)refresh();
+        return worker();
+      });
+    }
+    Promise.all([worker(),worker(),worker()]).then(function(){
+      BUSY=false;refresh();
+      ["makeMissing","remakeIds"].forEach(function(id){$(id).disabled=false;});
+      $("stopBtn").disabled=true;
+      var t=(STOP?"멈췄어요. ":fatal?"중단됐어요: "+keyErr(fatal)+" ":"완료! ")+"성공 "+done+"개"+(fail?", 실패 "+fail+"개 (다시 누르면 실패한 것만 만들어요)":"");
+      msg("mmsg",t,fail||fatal?"bad":"ok");log("— "+t+" —");
+    });
+  }
+  $("makeMissing").onclick=function(){
+    var jobs=[];
+    COUNTRIES.forEach(function(c){
+      if(!$("v-"+c.code))return;
+      SENT.forEach(function(s){if(!HAVE[c.code][s.id])jobs.push({c:c,s:s});});
+    });
+    run(jobs);
+  };
+  $("remakeIds").onclick=function(){
+    var want={},txt=$("ids").value;
+    txt.split(/[,\s]+/).forEach(function(p){
+      var m=/^(\d+)(?:-(\d+))?$/.exec(p);if(!m)return;
+      var a=+m[1],b=m[2]?+m[2]:a;if(b<a){var t=a;a=b;b=t;}
+      for(var k=a;k<=b&&k-a<5000;k++)want[k]=1;
+    });
+    var pick=SENT.filter(function(s){return want[s.id];});
+    if(!pick.length){msg("mmsg","해당 번호의 문장을 찾지 못했어요.","bad");return;}
+    var jobs=[];
+    COUNTRIES.forEach(function(c){if($("v-"+c.code))pick.forEach(function(s){jobs.push({c:c,s:s});});});
+    run(jobs);
+  };
+  $("stopBtn").onclick=function(){STOP=true;$("stopBtn").disabled=true;msg("mmsg","지금 만드는 것까지만 하고 멈출게요…");};
+
+  /* 이미 로그인돼 있으면 바로 */
+  if(initSb()){sb.auth.getSession().then(function(r){if(r.data&&r.data.session)boot(r.data.session.user);});}
+})();
+</script>
+</body>
+</html>
