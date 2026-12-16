@@ -65,6 +65,13 @@ details.tp .chips{padding:0 12px 12px}
 .rec:first-child{border-top:0}
 .rec audio{width:100%;max-width:360px;height:36px}
 .new{color:var(--no);font-weight:700;font-size:12px}
+.qc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--card)}
+.qc .qh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px;font-size:14px}
+.qc .qs{border-left:3px solid var(--line2);padding:2px 0 2px 10px;margin:6px 0}
+.qc .qb{white-space:pre-line;line-height:1.6;margin:6px 0}
+.qc .qa{background:var(--bg);border-radius:10px;padding:10px 12px;margin-top:8px;white-space:pre-line;line-height:1.6;font-size:14px}
+.qc textarea{margin-top:8px}.qc .qrow{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.cpill{margin-left:6px}
 .dgrp{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0;background:var(--bg)}
 .dhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .dhead b{font-size:16px}
@@ -108,6 +115,7 @@ details.tp .chips{padding:0 12px 12px}
     <button class="tab on" data-p="stu">학생</button>
     <button class="tab" data-p="asg">숙제</button>
     <button class="tab" data-p="rec">녹음 <span id="recbadge"></span></button>
+    <button class="tab" data-p="q">질문 <span id="qbadge"></span></button>
     <button class="tab hide" data-p="wrong">자주 틀린 문장</button>
   </div>
 
@@ -159,6 +167,10 @@ details.tp .chips{padding:0 12px 12px}
       <button class="ghost sm" id="dpsave">날짜로 저장</button>
       <button class="ghost sm" id="dpnone">무제한</button>
     </div>
+    <div class="row hide" id="dcrow" style="margin-bottom:12px;flex-wrap:wrap;gap:6px">
+      <b style="font-size:14px">코스</b><select id="dcourse" class="inp" style="width:auto"><option value="self">셀프 (피드백·질문 없음)</option><option value="light">라이트</option><option value="standard">스탠다드</option><option value="premium">프리미엄</option></select>
+      <span class="hint" style="margin:0">셀프 코스는 질문 쪽지를 보낼 수 없어요.</span>
+    </div>
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
       <div><div class="sec">연습 기록</div><div id="dsum" class="hint" style="margin:0 0 6px"></div><div id="dsess"></div></div>
       <div><div class="sec">오답 노트 (많이 틀린 순 · 이 기간에 틀리거나 저장한 문장)</div><div id="dnotes"></div></div>
@@ -200,6 +212,17 @@ details.tp .chips{padding:0 12px 12px}
     <p class="msg" id="rmsg"></p>
     <p class="hint" style="margin-top:0" id="rhint"></p>
     <div id="rlist"></div>
+  </section>
+
+  <!-- 질문 쪽지 -->
+  <section id="p-q" class="card hide">
+    <div class="row" style="margin-bottom:10px"><h2 style="margin:0">학생 질문</h2><span class="sp"></span>
+      <select id="qstu" class="inp" style="width:auto"></select>
+      <label class="hint" style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="qopen" checked> 답장 안 한 것만</label>
+      <button class="ghost" id="qreload">새로고침</button></div>
+    <p class="msg" id="qmsg"></p>
+    <p class="hint" style="margin-top:0">피드백 코스(라이트·스탠다드·프리미엄) 학생은 질문을 제한 없이 보낼 수 있어요. 셀프 코스 학생은 질문할 수 없어요. 학생 코스는 <b>학생</b> 탭에서 학생을 눌러 바꿔요.</p>
+    <div id="qlist"></div>
   </section>
 
   <!-- 자주 틀린 문장 -->
@@ -313,7 +336,7 @@ details.tp .chips{padding:0 12px 12px}
       var rows=res[0],ORD={};res[1].forEach(function(x){ORD[x.grp]=x.data||{};});
       buildTree(rows);orderTree(ORD);
       $("gate").classList.add("hide");$("app").classList.remove("hide");msg("gmsg","");
-      loadStudents();loadRecs(true);
+      loadStudents();loadRecs(true);loadQs(true);
     }).catch(function(e){$("gate").classList.remove("hide");$("app").classList.add("hide");msg("gmsg",errText(e),"bad");});
   }
   $("login").onclick=login;
@@ -322,12 +345,12 @@ details.tp .chips{padding:0 12px 12px}
   $("logout").onclick=function(){sb.auth.signOut().then(function(){location.reload();},function(){location.reload();});};
 
   /* ---------- 탭 ---------- */
-  var PANELS=["stu","asg","rec","wrong"];
+  var PANELS=["stu","asg","rec","q","wrong"];
   function tab(p){
     Array.prototype.forEach.call($("tabs").children,function(b){b.classList.toggle("on",b.dataset.p===p);});
     PANELS.forEach(function(x){$("p-"+x).classList.toggle("hide",x!==p);});
     $("p-detail").classList.toggle("hide",p!=="stu"||!curDetail);
-    if(typeof plStop==="function"&&p!=="rec")plStop();if(p==="asg")loadAsg();if(p==="rec")loadRecs();if(p==="wrong")loadWrong();if(p==="stu")loadStudents();
+    if(typeof plStop==="function"&&p!=="rec")plStop();if(p==="asg")loadAsg();if(p==="rec")loadRecs();if(p==="wrong")loadWrong();if(p==="q")loadQs();if(p==="stu")loadStudents();
   }
   Array.prototype.forEach.call($("tabs").children,function(b){b.onclick=function(){tab(b.dataset.p);};});
 
@@ -362,10 +385,10 @@ details.tp .chips{padding:0 12px 12px}
   /* ---------- 학생 ---------- */
   function loadStudents(){
     return Promise.all([sb.rpc("teacher_student_summary"),
-      sb.from("profiles").select("id,paid_until").eq("teacher_id",ME.id).then(function(r){return r.error?[]:(r.data||[]);},function(){return [];})
-    ]).then(function(rs){var r=rs[0],PU={};rs[1].forEach(function(x){PU[x.id]=x.paid_until;});
-      STU=chk(r)||[];STUMAP={};STU.forEach(function(s){s.paid_until=PU[s.id]||null;STUMAP[s.id]=s;});
-      drawStudents();fillRecFilter();loadRecs(true);
+      sb.from("profiles").select("*").eq("teacher_id",ME.id).then(function(r){return r.error?[]:(r.data||[]);},function(){return [];})
+    ]).then(function(rs){var r=rs[0],PU={};rs[1].forEach(function(x){PU[x.id]=x;});
+      STU=chk(r)||[];STUMAP={};STU.forEach(function(s){var p=PU[s.id]||{};s.paid_until=p.paid_until||null;s.course=p.course;STUMAP[s.id]=s;});
+      drawStudents();fillRecFilter();fillQFilter();loadRecs(true);
     }).catch(function(e){alert("학생 목록을 불러오지 못했어요: "+errText(e));});
   }
   function drawStudents(){
@@ -379,7 +402,7 @@ details.tp .chips{padding:0 12px 12px}
       var isT=s.last_at&&dkey(new Date(s.last_at))===dkey(new Date());
       var stTd=el("td",{cls:"num"});if(st){stTd.innerHTML='<svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5c-4 0-6.8-2.7-6.8-6.4 0-3.3 2.2-5.4 3.7-7.5.3 1.7 1.2 2.9 2.4 3.4-.3-3.2 1.3-6.2 3.8-8 .2 3 2 4.8 3.2 6.6.9 1.4 1.4 2.9 1.4 4.4 0 4.3-3 7.5-7.7 7.5z" fill="currentColor"/></svg>';stTd.appendChild(document.createTextNode(st+"일"));}else stTd.textContent="–";
       var tr=el("tr",{cls:"click"+(isT?" today":"")+(curDetail&&curDetail.id===s.id?" sel":"")},[
-        el("td",null,[el("b",{text:s.name||"(이름 없음)"})," ",el("span",{cls:"muted",text:shortId(s)})]),
+        el("td",null,[el("b",{text:s.name||"(이름 없음)"})," ",el("span",{cls:"muted",text:shortId(s)}),s.course?el("span",{cls:"pill cpill",text:CNAME[s.course]||s.course}):null,qOpenN(s.id)?el("span",{cls:"new",style:"margin-left:6px",text:"질문 "+qOpenN(s.id)}):null]),
         el("td",{cls:"num"},[periodPill(s.paid_until)]),
         stTd,
         el("td",{cls:"num"+(isT?" tdy":""),text:ago(s.last_at)}),
@@ -416,7 +439,7 @@ details.tp .chips{padding:0 12px 12px}
     }).then(function(r){
       chk(r);
       $("addgo").disabled=false;msg("addmsg","만들었어요!","good");
-      $("cred").textContent=(ME.app_title||"회화연습 앱")+"\n주소: "+stuLink()+"\n아이디: "+id+"\n비밀번호: "+pw+"\n(꼭 위 주소로 들어가서 로그인해 주세요)";
+      $("cred").textContent=(ME.app_title||"GROW 앱")+"\n주소: "+stuLink()+"\n아이디: "+id+"\n비밀번호: "+pw+"\n(꼭 위 주소로 들어가서 로그인해 주세요)";
       $("credbox").classList.remove("hide");
       $("nname").value="";$("nid").value="";genPw();loadStudents();
     }).catch(function(e){$("addgo").disabled=false;msg("addmsg",errText(e),"bad");});
@@ -431,7 +454,7 @@ details.tp .chips{padding:0 12px 12px}
   $("dper").onchange=function(){try{localStorage.setItem("t-dper",$("dper").value);}catch(e){}if(curDetail)openDetail(curDetail);};
   $("rper").onchange=function(){try{localStorage.setItem("t-rper",$("rper").value);}catch(e){}plStop();drawRecs();};
   function openDetail(s){
-    curDetail=s;$("p-detail").classList.remove("hide");drawStudents();drawPeriod();
+    curDetail=s;$("p-detail").classList.remove("hide");drawStudents();drawPeriod();$("dcrow").classList.toggle("hide",!s.course);if(s.course)$("dcourse").value=s.course;
     $("dname").textContent=(s.name||"(이름 없음)")+" · "+shortId(s);msg("dmsg","");
     $("dsess").innerHTML='<p class="hint">불러오는 중…</p>';$("dnotes").innerHTML="";$("dsum").textContent="";
     var since=perSince("dper"),pn=perName("dper");
@@ -502,11 +525,66 @@ details.tp .chips{padding:0 12px 12px}
     if(!confirm(s.name+" 학생 이용 기간을 "+e+"까지로 할까요?"))return;setPeriod(e,shortD(e)+"까지로 늘렸어요.");};
   $("dpsave").onclick=function(){var d=$("dpdate").value;if(!d){msg("dmsg","날짜를 골라 주세요.","bad");return;}setPeriod(d,shortD(d)+"까지로 저장했어요.");};
   $("dpnone").onclick=function(){if(!confirm("이 학생을 기간 제한 없이 쓰게 할까요?"))return;setPeriod(null,"무제한으로 바꿨어요.");};
+  $("dcourse").onchange=function(){
+    var s=curDetail;if(!s)return;var c=$("dcourse").value,old=s.course;
+    sb.from("profiles").update({course:c}).eq("id",s.id).select("id").then(function(r){var d=chk(r);if(!d||!d.length)throw new Error("저장되지 않았어요");s.course=c;drawStudents();msg("dmsg","코스를 "+CNAME[c]+"(으)로 바꿨어요.","good");})
+      .catch(function(e){$("dcourse").value=old;msg("dmsg","코스를 바꾸지 못했어요: "+errText(e),"bad");});
+  };
+  /* ---------- 질문 쪽지 (22_questions.sql) ---------- */
+  var CNAME={self:"셀프",light:"라이트",standard:"스탠다드",premium:"프리미엄"},QALL=[],QOK=false,qEdit={};
+  function qOpenN(id){return QALL.filter(function(q){return q.user_id===id&&!q.answer;}).length;}
+  function fillQFilter(){var s=$("qstu"),v=s.value;s.innerHTML="";s.appendChild(el("option",{value:"",text:"전체 학생"}));STU.forEach(function(x){s.appendChild(el("option",{value:x.id,text:x.name||x.login_id}));});s.value=v;}
+  function loadQs(badgeOnly){
+    if(!badgeOnly){msg("qmsg","");$("qlist").innerHTML='<p class="hint">불러오는 중…</p>';}
+    return sb.from("questions").select("*").order("created_at",{ascending:false}).range(0,499).then(function(r){
+      if(r.error)throw r.error;QOK=true;QALL=(r.data||[]).filter(function(q){return !q.t_hidden;});
+      var n=QALL.filter(function(q){return !q.answer;}).length;$("qbadge").innerHTML="";if(n)$("qbadge").appendChild(el("span",{cls:"badge",text:String(n)}));
+      drawStudents();if(!badgeOnly)drawQs();
+    }).catch(function(e){QOK=false;QALL=[];$("qbadge").innerHTML="";
+      if(!badgeOnly){$("qlist").innerHTML="";msg("qmsg",/questions|schema cache|does not exist/i.test(errText(e))?"22_questions.sql 을 실행하면 학생 질문을 받을 수 있어요.":"불러오지 못했어요: "+errText(e),"bad");}});
+  }
+  function drawQs(){
+    var box=$("qlist");box.innerHTML="";var who=$("qstu").value,open=$("qopen").checked;
+    var list=QALL.filter(function(q){return (!who||q.user_id===who)&&(!open||!q.answer||qEdit[q.id]);});
+    if(!list.length){box.appendChild(el("div",{cls:"empty",text:open?"답장할 질문이 없어요.":"아직 받은 질문이 없어요."}));return;}
+    list.forEach(function(q){box.appendChild(qCard(q));});
+  }
+  function qCard(q){
+    var s=STUMAP[q.user_id]||{},c=el("div",{cls:"qc"});
+    c.appendChild(el("div",{cls:"qh"},[el("b",{text:s.name||"(학생)"}),el("span",{cls:"muted",text:when(q.created_at)}),s.course?el("span",{cls:"pill",text:CNAME[s.course]||s.course}):null,q.answer?el("span",{cls:"pill ok",text:"답장함"}):el("span",{cls:"new",text:"● 새 질문"})]));
+    if(q.sentence_ko||q.sentence_en)c.appendChild(el("div",{cls:"qs"},[q.sentence_ko?el("div",{cls:"ko",text:first(koOf(q.sentence_ko))}):null,q.sentence_en?el("div",{cls:"en",text:first(q.sentence_en)}):null]));
+    c.appendChild(el("div",{cls:"qb",text:q.body}));
+    var m=el("span",{cls:"msg"});
+    if(q.answer&&!qEdit[q.id]){
+      c.appendChild(el("div",{cls:"qa"},[el("div",{cls:"hint",style:"margin:0 0 4px",text:"내 답장 · "+when(q.answered_at)}),q.answer]));
+      var ed=el("button",{cls:"ghost sm",text:"답장 고치기"});ed.onclick=function(){qEdit[q.id]=1;c.replaceWith(qCard(q));};
+      c.appendChild(el("div",{cls:"qrow"},[ed,hideBtn(q,c,m),m]));
+    }else{
+      var ta=el("textarea",{cls:"inp",rows:"4",maxlength:"2000",placeholder:"답장을 적어 주세요. 학생 앱 피드백함에 바로 보여요."});ta.value=q.answer||"";
+      var go=el("button",{cls:"primary sm",text:q.answer?"답장 고쳐서 보내기":"답장 보내기"});
+      go.onclick=function(){var t=ta.value.trim();if(!t){msg2(m,"답장을 적어 주세요.","bad");ta.focus();return;}if(!active()){msg2(m,"이용 기간이 끝나서 답장할 수 없어요.","bad");return;}
+        go.disabled=true;msg2(m,"보내는 중…");var at=new Date().toISOString();
+        sb.from("questions").update({answer:t,answered_at:at}).eq("id",q.id).select("id").then(function(r){var d=chk(r);if(!d||!d.length)throw new Error("저장되지 않았어요 (0개)");
+          q.answer=t;q.answered_at=at;delete qEdit[q.id];loadQs(true);var nc=qCard(q);c.replaceWith(nc);var nm=nc.querySelector(".msg");if(nm)msg2(nm,"답장을 보냈어요 ✓","good");})
+          .catch(function(e){go.disabled=false;msg2(m,"보내지 못했어요: "+errText(e),"bad");});};
+      var row=[go];if(qEdit[q.id]){var cx=el("button",{cls:"ghost sm",text:"취소"});cx.onclick=function(){delete qEdit[q.id];c.replaceWith(qCard(q));};row.push(cx);}
+      row.push(hideBtn(q,c,m));row.push(m);
+      c.appendChild(ta);c.appendChild(el("div",{cls:"qrow"},row));
+    }
+    return c;
+  }
+  function msg2(m,t,k){m.textContent=t||"";m.className="msg"+(k?" "+k:"");}
+  function hideBtn(q,c,m){var b=el("button",{cls:"ghost sm xdel",text:"🗑",title:"선생님 화면에서 지우기"});
+    b.onclick=function(){if(!confirm("이 질문을 선생님 화면에서 지울까요?\n학생 앱에는 그대로 남아요."))return;b.disabled=true;
+      sb.from("questions").update({t_hidden:true}).eq("id",q.id).select("id").then(function(r){var d=chk(r);if(!d||!d.length)throw new Error("지워지지 않았어요 (0개)");QALL=QALL.filter(function(x){return x.id!==q.id;});c.remove();loadQs(true);})
+        .catch(function(e){b.disabled=false;msg2(m,errText(e),"bad");});};
+    return b;}
+  $("qstu").onchange=drawQs;$("qopen").onchange=drawQs;$("qreload").onclick=function(){loadQs();};
   function delErr(e){var m=errText(e);return m+(/permission|policy|row-level|0개|t_hidden|column|schema cache/i.test(m)?" (9_separate_delete.sql 을 실행했는지 확인해 주세요)":"");}
   /* 표만 조용히 새로고침 (상세 창은 그대로) */
   function loadStudentsQuiet(){
-    Promise.all([sb.rpc("teacher_student_summary"),sb.from("profiles").select("id,paid_until").eq("teacher_id",ME.id).then(function(r){return r.error?[]:(r.data||[]);},function(){return [];})])
-      .then(function(rs){var PU={};rs[1].forEach(function(x){PU[x.id]=x.paid_until;});STU=chk(rs[0])||[];STUMAP={};STU.forEach(function(x){x.paid_until=PU[x.id]||null;STUMAP[x.id]=x;});if(curDetail&&STUMAP[curDetail.id])curDetail=STUMAP[curDetail.id];drawStudents();}).catch(function(){});
+    Promise.all([sb.rpc("teacher_student_summary"),sb.from("profiles").select("*").eq("teacher_id",ME.id).then(function(r){return r.error?[]:(r.data||[]);},function(){return [];})])
+      .then(function(rs){var PU={};rs[1].forEach(function(x){PU[x.id]=x;});STU=chk(rs[0])||[];STUMAP={};STU.forEach(function(x){var p=PU[x.id]||{};x.paid_until=p.paid_until||null;x.course=p.course;STUMAP[x.id]=x;});if(curDetail&&STUMAP[curDetail.id])curDetail=STUMAP[curDetail.id];drawStudents();}).catch(function(){});
   }
   $("dclose").onclick=function(){curDetail=null;$("p-detail").classList.add("hide");drawStudents();};
   $("drename").onclick=function(){
