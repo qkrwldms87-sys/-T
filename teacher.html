@@ -34,14 +34,47 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:0 0 4px}
 @media (max-width:700px){.g3,.g4{grid-template-columns:1fr}}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .top .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:7px;font-size:12.5px;letter-spacing:.16em;color:var(--sub);opacity:.75;font-weight:500;text-transform:uppercase;padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:7px;font-size:12.5px;letter-spacing:.16em;color:var(--sub);opacity:.75;font-weight:500;text-transform:uppercase;padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid var(--line)}
 .brand .mk{width:18px;height:13px;flex:none;transform:translateY(-1px)}.brand b{font-weight:700;color:var(--ink)}
 #tname{margin-left:4px}
+.brand .bl{display:flex;align-items:center;gap:7px;min-width:0}
+.brand .br{display:flex;gap:14px;align-items:center;letter-spacing:0;text-transform:none;font-size:13px}.brand .br a,.brand .br button{color:var(--sub);text-decoration:none;background:none;border:0;padding:4px 0;font-size:13px;cursor:pointer}
+.brand .br a:hover,.brand .br button:hover{color:var(--ink)}
+details.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:14px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary:after{content:"";width:7px;height:7px;border-right:1.6px solid var(--sub);border-bottom:1.6px solid var(--sub);transform:rotate(45deg);transition:transform .15s;flex:none;margin:0 4px 3px 4px}
+details.fold[open]>summary:after{transform:rotate(-135deg);margin-bottom:-3px}
+#tinfo.card{padding:13px 18px}
+.dsets{border:1px solid var(--line);border-radius:12px;padding:2px 14px}
+.dline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0;font-size:14px}
+.dline2{border-top:1px solid var(--line);padding:11px 0}
+.sm2{font-size:12.5px}
+details.sect{border-top:1px solid var(--line);padding-top:12px}details.sect>summary{font-size:15px}details.sect>summary b{white-space:nowrap}
+#p-rec details.fold{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:2px 0 10px}
+.qseg{margin-top:2px}
+@media (max-width:640px){
+  .card{padding:14px}
+  .top{margin-bottom:10px}h1{font-size:19px}
+  #stbl tr:first-child{display:none}
+  #stbl,#stbl tbody{display:block}
+  #stbl tr{display:flex;flex-wrap:wrap;gap:2px 12px;padding:11px 10px;border-bottom:1px solid var(--line)}
+  #stbl td{display:block;border:0;padding:0;font-size:12.5px;color:var(--sub);background:none!important}
+  #stbl td:first-child{width:100%;font-size:14px;color:var(--ink);margin-bottom:3px}
+  #stbl td[data-l]:before{content:attr(data-l) " ";color:var(--sub);font-size:12px}
+  #stbl td.empt{display:none}
+  #stbl tr.today{box-shadow:inset 3px 0 0 var(--pri)}#stbl tr.today td:first-child{box-shadow:none}
+  .dsets{padding:2px 12px}
+  #p-detail .grid{gap:4px}
+  .tabs{gap:5px}.tab{padding:7px 13px}
+}
 details.dday{border-top:1px solid var(--line)}details.dday>summary{list-style:none;cursor:pointer;padding:9px 2px;display:flex;align-items:center;gap:8px;font-size:14px}
 details.dday>summary::-webkit-details-marker{display:none}details.dday>summary:before{content:"";width:6px;height:6px;border-right:1.5px solid var(--sub);border-bottom:1.5px solid var(--sub);transform:rotate(-45deg);transition:transform .15s;flex:none;margin-right:2px}
 details.dday[open]>summary:before{transform:rotate(45deg)}details.dday>summary b{font-weight:700;white-space:nowrap}details.dday>summary .muted{font-size:13px}
 details.dday .rec{padding:6px 0 6px 16px!important;border-top:0}
 .morebtn{width:100%;margin-top:8px}
+.fbrow{padding:8px 0 10px 16px;border-top:1px dashed var(--line);font-size:14px}.fbrow:first-of-type{border-top:0}
+.fbl{font-size:12px;color:var(--sub);font-weight:700;margin-bottom:3px}.fbsn{border-left:3px solid var(--line2);padding:1px 0 1px 9px;margin:3px 0 5px}.fbsn .en{font-size:13.5px;color:var(--ink)}
+.fbt{white-space:pre-line;line-height:1.55;background:var(--bg);border-radius:8px;padding:8px 10px}
 .tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;scrollbar-width:none}
 .tab{flex:0 0 auto;white-space:nowrap;padding:9px 16px;background:transparent;border:1px solid var(--line2);color:var(--ink);font-size:15px;border-radius:999px}
 .tab.on{background:var(--ink);color:var(--bg);font-weight:700}
@@ -117,30 +150,30 @@ details.tp .chips{padding:0 12px 12px}
 </section>
 
 <div id="app" class="hide">
-  <div class="brand"><svg class="mk" viewBox="0 0 28 16" aria-hidden="true"><rect x="1" y="6" width="1.8" height="4" rx=".9" fill="currentColor"/><rect x="4.6" y="3.5" width="1.8" height="9" rx=".9" fill="currentColor"/><rect x="8.2" y="1" width="1.8" height="14" rx=".9" fill="currentColor"/><rect x="11.8" y="4.5" width="1.8" height="7" rx=".9" fill="currentColor"/><rect x="15.4" y="2" width="1.8" height="12" rx=".9" fill="currentColor"/><rect x="19" y="5.5" width="1.8" height="5" rx=".9" fill="currentColor"/><rect x="22.6" y="3" width="1.8" height="10" rx=".9" fill="currentColor"/><rect x="26.2" y="6" width="1.8" height="4" rx=".9" fill="currentColor"/></svg><span id="tbrand"><b>GROW</b></span></div>
+  <div class="brand"><span class="bl"><svg class="mk" viewBox="0 0 28 16" aria-hidden="true"><rect x="1" y="6" width="1.8" height="4" rx=".9" fill="currentColor"/><rect x="4.6" y="3.5" width="1.8" height="9" rx=".9" fill="currentColor"/><rect x="8.2" y="1" width="1.8" height="14" rx=".9" fill="currentColor"/><rect x="11.8" y="4.5" width="1.8" height="7" rx=".9" fill="currentColor"/><rect x="15.4" y="2" width="1.8" height="12" rx=".9" fill="currentColor"/><rect x="19" y="5.5" width="1.8" height="5" rx=".9" fill="currentColor"/><rect x="22.6" y="3" width="1.8" height="10" rx=".9" fill="currentColor"/><rect x="26.2" y="6" width="1.8" height="4" rx=".9" fill="currentColor"/></svg><span id="tbrand"><b>GROW</b></span></span>
+    <span class="br"><a class="hide" id="adminlink" href="admin.html">관리자</a><a id="stulink" href="speaking.html">학생 앱</a><button id="logout">로그아웃</button></span></div>
   <div class="top">
     <h1>선생님 화면 <span class="muted" id="tname" style="font-size:15px;font-weight:400"></span></h1>
-    <div class="r"><a class="ghost hide" id="adminlink" href="admin.html" style="text-decoration:none;border-radius:10px">관리자</a><a class="ghost" id="stulink" href="speaking.html" style="text-decoration:none;border-radius:10px">학생 앱 열기</a><button class="ghost" id="logout">로그아웃</button></div>
   </div>
   <div class="tabs" id="tabs">
     <button class="tab on" data-p="stu">학생</button>
     <button class="tab" data-p="asg">숙제</button>
-    <button class="tab" data-p="rec">녹음 <span id="recbadge"></span></button>
+    <button class="tab" data-p="rec">녹음 피드백 <span id="recbadge"></span></button>
     <button class="tab" data-p="q">질문 <span id="qbadge"></span></button>
     <button class="tab hide" data-p="wrong">자주 틀린 문장</button>
   </div>
 
   <!-- 학생 -->
   <div id="expired" class="card hide" style="border-color:var(--no)"><b style="color:var(--no)">이용 기간이 끝났어요.</b> <span id="expmsg"></span> 학생 추가·숙제 내기가 멈췄고, 학생 앱에서는 연습할 수 없어요. 기록은 그대로 남아 있으니 연장하면 이어서 쓸 수 있어요.</div>
-  <section id="tinfo" class="card">
-    <div class="row">
+  <details id="tinfo" class="card fold">
+    <summary><b>학생용 링크 · 앱 설정</b><span class="sp"></span><span id="tperiod"></span></summary>
+    <div class="row" style="margin-top:12px">
       <span class="muted" style="font-size:13px">학생용 링크</span><b id="slink" style="word-break:break-all;font-size:14px"></b><button class="ghost sm" id="slinkcopy">📋 복사</button>
-      <span class="sp"></span><span id="tperiod"></span>
     </div>
     <div class="row" style="margin-top:8px">
       <span class="muted" style="font-size:13px">학생 앱 제목</span><input id="ttitle" class="inp" style="flex:1;min-width:180px;padding:7px 10px" maxlength="40" placeholder="예: 지은샘과 함께하는 회화연습"><button class="ghost sm" id="ttitlesave">저장</button><span class="msg" id="ttitlemsg" style="margin:0"></span>
     </div>
-  </section>
+  </details>
 
   <section id="p-stu" class="card">
     <div class="row" style="margin-bottom:10px"><h2 style="margin:0">학생</h2><span class="sp"></span><button class="ghost" id="reload">새로고침</button><button class="primary" id="addopen">+ 학생 추가</button></div>
@@ -163,30 +196,32 @@ details.tp .chips{padding:0 12px 12px}
 
   <section id="p-detail" class="card hide">
     <div class="row" style="margin-bottom:6px"><h2 style="margin:0" id="dname"></h2><span class="sp"></span><button class="ghost sm" id="dclose">닫기 ✕</button></div>
-    <div class="row" style="margin-bottom:10px">
-      <button class="ghost sm" id="drename">이름 바꾸기</button>
-      <button class="ghost sm" id="dpw">비밀번호 바꾸기</button>
-      <button class="danger sm" id="ddel">계정 삭제</button>
-      <span class="msg" id="dmsg"></span>
-      <span class="sp"></span><span class="hint" style="margin:0">기간</span><select id="dper" class="inp" style="width:auto"><option value="7">최근 1주일</option><option value="14">최근 2주일</option><option value="30">최근 1개월</option><option value="90">최근 3개월</option><option value="180">최근 6개월</option><option value="365">최근 1년</option><option value="0">전체</option></select>
+    <p class="msg" id="dmsg" style="margin:0 0 8px"></p>
+    <div class="dsets">
+      <div class="dline" id="dcrow"><b>코스</b><select id="dcourse" class="inp" style="width:auto"><option value="self">셀프</option><option value="light">라이트</option><option value="standard">스탠다드</option><option value="premium">프리미엄</option></select><span class="hint" id="dchint" style="margin:0">셀프는 질문 쪽지를 못 보내요</span></div>
+      <details class="fold dline2"><summary><b>이용 기간</b><span id="dperiod"></span><span class="sp"></span><span class="muted sm2">바꾸기</span></summary>
+        <div class="row" style="margin:10px 0 0;flex-wrap:wrap;gap:6px;justify-content:flex-start">
+          <button class="ghost sm" id="dp3">+3일 체험</button>
+          <button class="ghost sm" id="dp7">+1주일 무료체험</button>
+          <button class="ghost sm" id="dp1m">+1개월</button>
+          <input type="date" id="dpdate" style="width:auto">
+          <button class="ghost sm" id="dpsave">날짜로 저장</button>
+          <button class="ghost sm" id="dpnone">무제한</button>
+        </div></details>
+      <details class="fold dline2"><summary><b>계정 관리</b><span class="sp"></span><span class="muted sm2">이름 · 비밀번호 · 삭제</span></summary>
+        <div class="row" style="margin:10px 0 0;justify-content:flex-start;gap:6px">
+          <button class="ghost sm" id="drename">이름 바꾸기</button>
+          <button class="ghost sm" id="dpw">비밀번호 바꾸기</button>
+          <button class="danger sm" id="ddel">계정 삭제</button>
+        </div></details>
     </div>
-    <div class="row" style="margin-bottom:12px;flex-wrap:wrap;gap:6px">
-      <b style="font-size:14px">이용 기간</b><span id="dperiod"></span><span class="sp"></span>
-      <button class="ghost sm" id="dp3">+3일 체험</button>
-      <button class="ghost sm" id="dp7">+1주일 무료체험</button>
-      <button class="ghost sm" id="dp1m">+1개월</button>
-      <input type="date" id="dpdate" style="width:auto">
-      <button class="ghost sm" id="dpsave">날짜로 저장</button>
-      <button class="ghost sm" id="dpnone">무제한</button>
-    </div>
-    <div class="row hide" id="dcrow" style="margin-bottom:12px;flex-wrap:wrap;gap:6px">
-      <b style="font-size:14px">코스</b><select id="dcourse" class="inp" style="width:auto"><option value="self">셀프 (피드백·질문 없음)</option><option value="light">라이트</option><option value="standard">스탠다드</option><option value="premium">프리미엄</option></select>
-      <span class="hint" style="margin:0">셀프 코스는 질문 쪽지를 보낼 수 없어요.</span>
+    <div class="row" style="margin:14px 0 4px;justify-content:flex-start"><span class="hint" style="margin:0">보는 기간</span><select id="dper" class="inp" style="width:auto"><option value="7">최근 1주일</option><option value="14">최근 2주일</option><option value="30">최근 1개월</option><option value="90">최근 3개월</option><option value="180">최근 6개월</option><option value="365">최근 1년</option><option value="0">전체</option></select>
     </div>
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))">
-      <div><div class="sec">연습 기록</div><div id="dsum" class="hint" style="margin:0 0 6px"></div><div id="dsess"></div></div>
-      <div><div class="sec">오답 노트 (많이 틀린 순 · 이 기간에 틀리거나 저장한 문장)</div><div id="dnotes"></div></div>
-      <div id="dqwrap" class="hide" style="grid-column:1/-1"><div class="sec">질문과 답장</div><div id="dqs"></div></div>
+      <details class="fold sect" open><summary><b>연습 기록</b><span class="sp"></span></summary><div id="dsum" class="hint" style="margin:8px 0 6px"></div><div id="dsess"></div></details>
+      <details class="fold sect"><summary><b>오답 노트</b><span class="muted sm2" id="dnn"></span><span class="sp"></span><span class="muted sm2">많이 틀린 순</span></summary><div id="dnotes" style="margin-top:6px"></div></details>
+      <details class="fold sect hide" id="dfbwrap" style="grid-column:1/-1"><summary><b>남긴 피드백</b><span class="muted sm2" id="dfbn"></span><span class="sp"></span></summary><div id="dfbs" style="margin-top:6px"></div></details>
+      <details class="fold sect hide" id="dqwrap" style="grid-column:1/-1"><summary><b>질문과 답장</b><span class="muted sm2" id="dqn"></span><span class="sp"></span></summary><div id="dqs" style="margin-top:6px"></div></details>
     </div>
   </section>
 
@@ -211,19 +246,23 @@ details.tp .chips{padding:0 12px 12px}
 
   <!-- 녹음 -->
   <section id="p-rec" class="card hide">
-    <div class="row" style="margin-bottom:10px"><h2 style="margin:0">학생 녹음</h2><span class="sp"></span>
+    <div class="row" style="margin-bottom:10px"><h2 style="margin:0">녹음 피드백</h2><span class="sp"></span>
+      <button class="ghost" id="rreload">새로고침</button></div>
+    <div class="row" style="justify-content:flex-start;gap:8px">
+      <select id="rstu" class="inp" style="width:auto"></select>
+      <label class="hint" style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="rnew"> 안 들은 것만</label><label class="hint" style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="rnofb"> 피드백 안 한 것만</label></div>
+    <details class="fold"><summary><b>보기 설정 · 녹음 정리</b><span class="sp"></span></summary>
+    <div class="row" style="margin-top:10px;justify-content:flex-start;gap:8px">
       <select id="rview" class="inp" style="width:auto"><option value="day">📅 하루 묶음</option><option value="one">📄 낱개</option></select>
       <select id="rper" class="inp" style="width:auto"><option value="7">최근 1주일</option><option value="14">최근 2주일</option><option value="30">최근 1개월</option><option value="90">최근 3개월</option><option value="180">최근 6개월</option><option value="365">최근 1년</option><option value="0">전체</option></select>
-      <select id="rstu" class="inp" style="width:auto"></select>
-      <label class="hint" style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="rnew"> 안 들은 것만</label>
-      <label class="hint" style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="rold"> 피드백만 남은 것도 보기</label>
-      <button class="ghost" id="rreload">새로고침</button></div>
-    <div class="row" style="margin-bottom:4px"><span class="hint" style="margin:0">한꺼번에 지우기:</span>
+      <label class="hint" style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="rold"> 녹음 지운 피드백도 보기</label></div>
+    <div class="row" style="margin-bottom:4px;justify-content:flex-start;gap:6px"><span class="hint" style="margin:0">한꺼번에 지우기:</span>
       <button class="ghost sm" id="rclean">🗑 들은 녹음</button>
       <button class="ghost sm" id="rcleannew">🗑 안 들은 녹음</button>
       <button class="danger sm" id="rcleanall">🗑 전체</button></div>
+    <p class="hint" style="margin:6px 0 0" id="rhint"></p>
+    </details>
     <p class="msg" id="rmsg"></p>
-    <p class="hint" style="margin-top:0" id="rhint"></p>
     <div id="rlist"></div>
   </section>
 
@@ -234,7 +273,7 @@ details.tp .chips{padding:0 12px 12px}
       <button class="ghost" id="qreload">새로고침</button></div>
     <div class="qseg" id="qseg"><button class="on" data-v="all">전체 <span id="qn0"></span></button><button data-v="open">답장할 질문 <span id="qn1"></span></button><button data-v="done">답장한 질문 <span id="qn2"></span></button></div>
     <p class="msg" id="qmsg"></p>
-    <p class="hint" style="margin-top:0">피드백 코스(라이트·스탠다드·프리미엄) 학생은 질문을 제한 없이 보낼 수 있어요. 셀프 코스 학생은 질문할 수 없어요. 학생 코스는 <b>학생</b> 탭에서 학생을 눌러 바꿔요.</p>
+    
     <div id="qlist"></div>
   </section>
 
@@ -416,14 +455,16 @@ details.tp .chips{padding:0 12px 12px}
       var stTd=el("td",{cls:"num"});if(st){stTd.innerHTML='<svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5c-4 0-6.8-2.7-6.8-6.4 0-3.3 2.2-5.4 3.7-7.5.3 1.7 1.2 2.9 2.4 3.4-.3-3.2 1.3-6.2 3.8-8 .2 3 2 4.8 3.2 6.6.9 1.4 1.4 2.9 1.4 4.4 0 4.3-3 7.5-7.7 7.5z" fill="currentColor"/></svg>';stTd.appendChild(document.createTextNode(st+"일"));}else stTd.textContent="–";
       var tr=el("tr",{cls:"click"+(isT?" today":"")+(curDetail&&curDetail.id===s.id?" sel":"")},[
         el("td",null,[el("b",{text:s.name||"(이름 없음)"})," ",el("span",{cls:"muted",text:shortId(s)}),s.course?el("span",{cls:"pill cpill",text:CNAME[s.course]||s.course}):null,qOpenN(s.id)?el("span",{cls:"new",style:"margin-left:6px",text:"질문 "+qOpenN(s.id)}):null]),
-        el("td",{cls:"num"},[periodPill(s.paid_until)]),
+        el("td",{cls:"num","data-l":"이용"},[periodPill(s.paid_until)]),
         stTd,
-        el("td",{cls:"num"+(isT?" tdy":""),text:ago(s.last_at)}),
-        el("td",{cls:"num",text:String(s.week_n||0)}),
-        el("td",{cls:"num"},[rp]),
-        el("td",{cls:"num",text:String(s.notes_n||0)}),
-        el("td",{cls:"num"},[s.rec_new?el("span",{cls:"new",text:"● "+s.rec_new}):el("span",{cls:"muted",text:"–"})])
+        el("td",{cls:"num"+(isT?" tdy":""),"data-l":"최근",text:ago(s.last_at)}),
+        el("td",{cls:"num","data-l":"7일",text:String(s.week_n||0)+"문장"}),
+        el("td",{cls:"num","data-l":"정답률"},[rp]),
+        el("td",{cls:"num","data-l":"오답",text:String(s.notes_n||0)}),
+        el("td",{cls:"num","data-l":"새 녹음"},[s.rec_new?el("span",{cls:"new",text:"● "+s.rec_new}):el("span",{cls:"muted",text:"–"})])
       ]);
+      stTd.setAttribute("data-l","연속");
+      Array.prototype.forEach.call(tr.children,function(td,i){if(i&&td.textContent.trim()==="–")td.classList.add("empt");});
       tr.onclick=function(){openDetail(s);};
       t.appendChild(tr);
     });
@@ -471,6 +512,7 @@ details.tp .chips{padding:0 12px 12px}
     $("dname").textContent=(s.name||"(이름 없음)")+" · "+shortId(s);msg("dmsg","");
     $("dsess").innerHTML='<p class="hint">불러오는 중…</p>';$("dnotes").innerHTML="";$("dsum").textContent="";
     var since=perSince("dper"),pn=perName("dper");
+    drawDetailFb(s,since,pn);
     var q1=sb.from("sessions").select("*").eq("user_id",s.id),q2=sb.from("wrong_notes").select("*").eq("user_id",s.id);
     if(since){q1=q1.gte("created_at",since);q2=q2.gte("updated_at",since);}
     Promise.all([
@@ -512,7 +554,7 @@ details.tp .chips{padding:0 12px 12px}
         };
         return row;
       }
-      var b=$("dnotes");b.innerHTML="";var nshow=0,nmore=[];
+      var b=$("dnotes");b.innerHTML="";var nshow=0,nmore=[];$("dnn").textContent=ns.length?ns.length+"개":"";
       if(!ns.length)b.appendChild(el("p",{cls:"hint",text:pn+" 동안 오답 노트에 들어간 문장이 없어요."}));
       ns.forEach(function(x){var r=SENT[x.sentence_id];if(!r)return;
         var del=el("button",{cls:"ghost sm xdel",text:"🗑",title:"오답 노트에서 빼기"});
@@ -607,9 +649,45 @@ details.tp .chips{padding:0 12px 12px}
     }
     return c;
   }
+  /* 학생에게 남긴 피드백 모아 보기: 총평 + 문장 피드백 + 질문 답장, 날짜별로 접기 */
+  function drawDetailFb(s,since,pn){
+    var w=$("dfbwrap"),b=$("dfbs");b.innerHTML="";w.classList.add("hide");
+    var safe=function(p){return p.then(function(r){return r&&!r.error&&r.data?r.data:[];},function(){return [];});};
+    Promise.all([safe(sb.from("recordings").select("*").eq("user_id",s.id).range(0,999)),safe(sb.from("daily_feedback").select("*").eq("user_id",s.id).range(0,499))]).then(function(rs){
+      if(curDetail!==s)return;
+      var items=[];
+      rs[0].forEach(function(x){if(x.feedback&&!x.t_hidden)items.push({t:x.feedback_at||x.updated_at,k:"sent",x:x});});
+      rs[1].forEach(function(x){if(x.feedback)items.push({t:x.feedback_at,k:"day",x:x});});
+      QALL.forEach(function(q){if(q.user_id===s.id&&q.answer)items.push({t:q.answered_at,k:"q",x:q});});
+      if(since)items=items.filter(function(it){return (it.t||"")>=since;});
+      items.sort(function(a,c){return (c.t||"").localeCompare(a.t||"");});
+      w.classList.toggle("hide",!items.length);if(!items.length)return;
+      var nS=0,nD=0,nQ=0;items.forEach(function(it){if(it.k==="sent")nS++;else if(it.k==="day")nD++;else nQ++;});
+      $("dfbn").textContent=[nD?"총평 "+nD:"",nS?"문장 "+nS:"",nQ?"답장 "+nQ:""].filter(Boolean).join(" · ");
+      var DW=["일","월","화","수","목","금","토"],by={},order=[];
+      items.forEach(function(it){var k=kday(it.t);if(!by[k]){by[k]=[];order.push(k);}by[k].push(it);});
+      var more=[];
+      order.forEach(function(k,i){
+        var list=by[k],dd=new Date(k+"T12:00:00");
+        var det=el("details",{cls:"dday"});if(i===0)det.open=true;
+        var c={day:0,sent:0,q:0};list.forEach(function(it){c[it.k]++;});
+        det.appendChild(el("summary",null,[el("b",{text:(dd.getMonth()+1)+"/"+dd.getDate()+" ("+DW[dd.getDay()]+")"}),el("span",{cls:"muted",text:[c.day?"총평":"",c.sent?"문장 피드백 "+c.sent:"",c.q?"질문 답장 "+c.q:""].filter(Boolean).join(" · ")})]));
+        list.forEach(function(it){
+          var x=it.x,row=el("div",{cls:"fbrow"});
+          if(it.k==="day"){var d2=new Date(x.day+"T12:00:00");row.appendChild(el("div",{cls:"fbl",text:"📝 총평 · "+(d2.getMonth()+1)+"/"+d2.getDate()+" 녹음"}));}
+          else if(it.k==="sent"){var r=SENT[x.sentence_id];row.appendChild(el("div",{cls:"fbl",text:"✏️ 문장 피드백"}));if(r)row.appendChild(el("div",{cls:"fbsn"},[el("div",{cls:"en",text:first(r.en)}),el("div",{cls:"muted",style:"font-size:12.5px",text:first(koOf(r.ko))})]));}
+          else{row.appendChild(el("div",{cls:"fbl",text:"💬 질문 답장"}));row.appendChild(el("div",{cls:"fbsn"},[el("div",{cls:"muted",style:"font-size:13px",text:"Q. "+first(x.body)})]));}
+          row.appendChild(el("div",{cls:"fbt",text:it.k==="q"?x.answer:x.feedback}));
+          det.appendChild(row);
+        });
+        if(i>=7){det.classList.add("hide");more.push(det);}b.appendChild(det);
+      });
+      if(more.length){var mb=el("button",{cls:"ghost sm morebtn",text:"이전 피드백 더 보기 ("+more.length+"일)"});mb.onclick=function(){more.forEach(function(d){d.classList.remove("hide");});mb.remove();};b.appendChild(mb);}
+    });
+  }
   function drawDetailQs(s){
     var w=$("dqwrap"),b=$("dqs");b.innerHTML="";var list=QALL.filter(function(q){return q.user_id===s.id;});
-    w.classList.toggle("hide",!QOK||!list.length);if(!list.length)return;
+    w.classList.toggle("hide",!QOK||!list.length);var wait=list.filter(function(q){return !q.answer;}).length;$("dqn").textContent=list.length+"개"+(wait?" · 답장 전 "+wait:"");if(wait)w.open=true;if(!list.length)return;
     list.forEach(function(q,i){
       var det=el("details",{cls:"dday"});if(!q.answer)det.open=true;
       det.appendChild(el("summary",null,[el("b",{text:when(q.created_at)}),el("span",{cls:"muted",text:(q.answer?"답장함 · ":"● 답장 전 · ")+first(q.body).slice(0,30)})]));
@@ -772,7 +850,7 @@ details.tp .chips{padding:0 12px 12px}
     }).catch(function(e){if(!badgeOnly)$("rlist").textContent="불러오지 못했어요: "+errText(e);});
   }
   $("rreload").onclick=function(){loadRecs();};
-  $("rstu").onchange=drawRecs;$("rnew").onchange=drawRecs;$("rold").onchange=drawRecs;
+  $("rstu").onchange=drawRecs;$("rnew").onchange=drawRecs;$("rold").onchange=drawRecs;$("rnofb").onchange=drawRecs;
   try{var rv=localStorage.getItem("t-rview");if(rv)$("rview").value=rv;}catch(e){}
   $("rview").onchange=function(){try{localStorage.setItem("t-rview",$("rview").value);}catch(e){}plStop();drawRecs();};
   /* 녹음 지우기: 선생님 화면에서만 숨김 (학생 앱의 녹음·피드백은 그대로) */
@@ -804,8 +882,9 @@ details.tp .chips{padding:0 12px 12px}
     var box=$("rlist");box.innerHTML="";
     var f=$("rstu").value,onlyNew=$("rnew").checked,old=$("rold").checked;
     var since=perSince("rper");
-    var list=RECS.filter(function(x){return (!f||x.user_id===f)&&(!onlyNew||!x.heard)&&(old||x.path)&&(!since||x.updated_at>=since);});
-    if(!list.length){box.appendChild(el("div",{cls:"empty",text:since?perName("rper")+" 동안 녹음이 없어요.":"녹음이 없어요."}));return;}
+    var noFb=$("rnofb").checked;
+    var list=RECS.filter(function(x){return (!f||x.user_id===f)&&(!onlyNew||!x.heard)&&(!noFb||!x.feedback)&&(old||x.path)&&(!since||x.updated_at>=since);});
+    if(!list.length){box.appendChild(el("div",{cls:"empty",text:$("rnofb").checked?"피드백할 녹음이 없어요. 모두 피드백했어요!":since?perName("rper")+" 동안 녹음이 없어요.":"녹음이 없어요."}));return;}
     list.forEach(function(x){
       var s=STUMAP[x.user_id],r=SENT[x.sentence_id];
       var au=el("audio",{controls:"",preload:"none",cls:"hide"});
@@ -903,9 +982,10 @@ details.tp .chips{padding:0 12px 12px}
     var list=RECS.filter(function(x){return (!f||x.user_id===f)&&(old||x.path)&&(!since||x.updated_at>=since);});
     var G={},order=[];
     list.forEach(function(x){var k=x.user_id+"|"+kday(x.updated_at);if(!G[k]){G[k]={user:x.user_id,day:kday(x.updated_at),items:[]};order.push(k);}G[k].items.push(x);});
-    order=order.filter(function(k){return !onlyNew||G[k].items.some(function(x){return !x.heard;});});
+    var noFb=$("rnofb").checked; /* 피드백 안 한 날: 총평도 없고 문장 피드백도 하나도 없는 묶음 */
+    order=order.filter(function(k){return (!onlyNew||G[k].items.some(function(x){return !x.heard;}))&&(!noFb||(!DFB[k]&&!G[k].items.some(function(x){return x.feedback;})));});
     order.sort(function(a,b){var A=G[a],B=G[b];return A.day<B.day?1:A.day>B.day?-1:0;});
-    if(!order.length){box.appendChild(el("div",{cls:"empty",text:since?perName("rper")+" 동안 녹음이 없어요.":"녹음이 없어요."}));return;}
+    if(!order.length){box.appendChild(el("div",{cls:"empty",text:$("rnofb").checked?"피드백할 녹음이 없어요. 모두 피드백했어요!":since?perName("rper")+" 동안 녹음이 없어요.":"녹음이 없어요."}));return;}
     if(DFB_ERR)box.appendChild(el("p",{cls:"msg bad",text:"총평을 저장하려면 Supabase에서 6_daily_feedback.sql을 먼저 실행해 주세요. ("+DFB_ERR+")"}));
     order.forEach(function(k){
       var g=G[k],s=STUMAP[g.user];
