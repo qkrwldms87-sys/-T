@@ -121,7 +121,7 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
 .opts span:before{content:"";width:14px;height:14px;border:1.5px solid var(--line2);border-radius:4px;flex:none}
 .opts input:checked+span{border-color:var(--pri);color:var(--ink)}
 .opts input:checked+span:before{background:var(--pri) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 7.5l2.5 2.5L11 4.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat;border-color:var(--pri)}
-.acc{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}.acc label{position:relative;display:block;cursor:pointer}.acc input{position:absolute;opacity:0;pointer-events:none}.acc span{display:block;text-align:center;padding:8px 2px;border:1px solid var(--line2);border-radius:10px;font-size:13px;color:var(--ink);white-space:nowrap}.acc input:checked+span{background:var(--pri);border-color:var(--pri);color:var(--prit);font-weight:700}.acc input:focus-visible+span{outline:3px solid var(--hl);outline-offset:2px}
+.acc{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}.acc label{position:relative;display:block;cursor:pointer}.acc input{position:absolute;opacity:0;pointer-events:none}.acc span{display:block;text-align:center;padding:8px 2px;border:1px solid var(--line2);border-radius:10px;font-size:13px;color:var(--ink);white-space:nowrap}.acc input:checked+span{background:var(--pri);border-color:var(--pri);color:var(--prit);font-weight:700}.acc input:focus-visible+span{outline:3px solid var(--hl);outline-offset:2px}
 .seg2 input:focus-visible+span,.opts input:focus-visible+span{outline:3px solid var(--hl);outline-offset:2px}
 .tabs{display:flex;gap:6px;margin:4px -18px 10px;padding:2px 18px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tabs::-webkit-scrollbar{display:none}
 .tab{flex:0 0 auto;white-space:nowrap;padding:9px 14px;background:transparent;border:1px solid var(--line2);color:var(--ink);font-size:14px;border-radius:999px}
@@ -213,7 +213,7 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
       <label class="pl"><input type="checkbox" id="autorec" checked><span>3번째 자동 녹음</span></label>
     </div>
     <p class="lab" style="margin:12px 0 0">원어민 목소리</p>
-    <div class="acc" id="acc"><label><input type="radio" name="acc" value="us" checked><span>🇺🇸 미국</span></label><label><input type="radio" name="acc" value="gb"><span>🇬🇧 영국</span></label><label><input type="radio" name="acc" value="au"><span>🇦🇺 호주</span></label><label><input type="radio" name="acc" value="phone"><span>📱 기본</span></label></div>
+    <div class="acc" id="acc"><label><input type="radio" name="acc" value="us" checked><span>🇺🇸 미국</span></label><label><input type="radio" name="acc" value="gb"><span>🇬🇧 영국</span></label><label><input type="radio" name="acc" value="au"><span>🇦🇺 호주</span></label></div>
   </div>
   <button class="primary" id="start">연습 시작</button>
 </section>
@@ -320,7 +320,7 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
   var TXT2N={},AIMISS={},aiA=null,aiTok=0,aiUnlocked=false;
   function accent(){var r=document.querySelector('input[name="acc"]:checked');return r?r.value:"us";}
   function aiUrl(t){
-    var n=TXT2N[t],a=accent();if(!n||a==="phone"||!CFG.SUPABASE_URL)return null;
+    var n=TXT2N[t],a=accent();if(!n||!CFG.SUPABASE_URL)return null;
     var u=CFG.SUPABASE_URL.replace(/\/$/,"")+"/storage/v1/object/public/tts/"+a+"/"+n+".mp3";
     return AIMISS[u]?null:u;
   }
@@ -1341,7 +1341,7 @@ mark{background:var(--hl);color:#14213D;border-radius:3px}
 
   try{if(localStorage.getItem("speak-autorec")==="0")$("autorec").checked=false;}catch(e){}
   try{var sa=localStorage.getItem("speak-accent");if(sa)Array.prototype.forEach.call(document.querySelectorAll('input[name="acc"]'),function(r){r.checked=r.value===sa;});}catch(e){}
-  Array.prototype.forEach.call(document.querySelectorAll('input[name="acc"]'),function(r){r.onchange=function(){try{localStorage.setItem("speak-accent",accent());}catch(e){}runId++;stop();var sp1=SID2P[1]||SID2P[Object.keys(SID2P)[0]];if(sp1&&accent()!=="phone"&&sp1[3]!=="s")speak(sp1[1]);};});
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="acc"]'),function(r){r.onchange=function(){try{localStorage.setItem("speak-accent",accent());}catch(e){}runId++;stop();var sp1=SID2P[1]||SID2P[Object.keys(SID2P)[0]];if(sp1&&sp1[3]!=="s")speak(sp1[1]);};});
   $("autorec").onchange=function(){try{localStorage.setItem("speak-autorec",this.checked?"1":"0");}catch(e){}};
   try{var sm=localStorage.getItem("speak-mode");if(sm==="blank"||sm==="speak"){Array.prototype.forEach.call(document.querySelectorAll('input[name="pm"]'),function(r){r.checked=r.value===sm;});}}catch(e){}
 
