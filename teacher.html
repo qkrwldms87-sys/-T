@@ -138,6 +138,35 @@ details.tp .chips{padding:0 12px 12px}
 .cred{font-family:ui-monospace,Menlo,monospace;background:var(--card);border:1px dashed var(--line2);border-radius:10px;padding:10px 12px;white-space:pre-line;font-size:14px}
 .empty{color:var(--sub);text-align:center;padding:24px 0;font-size:14px}
 .wrapx{overflow-x:auto}
+
+/* 선생님 그로우미 */
+.gav svg{width:100%;height:100%;display:block}
+.myav{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 14px 4px 4px;font-size:14px;color:var(--ink);cursor:pointer}
+.myav .fc{width:34px;height:34px;border-radius:50%;overflow:hidden;background:#FFE6DC;flex:none}
+.myav .fc svg{width:100%;height:100%;display:block}
+.avov{position:fixed;inset:0;z-index:9000;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch}
+.avov .aw{max-width:560px;margin:0 auto;padding:22px 18px 40px}
+.avov .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.avov .sb{font-size:14px;color:var(--sub);margin:4px 0 12px}
+.avov .pv{display:flex;gap:16px;align-items:center;justify-content:center;margin:8px 0 6px}
+.avov .big{width:150px;height:172px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+.avov .face{width:76px;height:76px;border-radius:50%;overflow:hidden;background:#FFE6DC}
+.avov .pvl{font-size:12px;color:var(--sub);text-align:center;margin-top:4px}
+.avov .lbl{font-size:13px;font-weight:700;margin:14px 0 6px}
+.avov .cols{display:grid;grid-template-columns:repeat(8,1fr);gap:7px}
+.avov .cols button{aspect-ratio:1;border-radius:50%;border:2px solid transparent;padding:0;cursor:pointer}
+.avov .cols button.on{border-color:var(--ink);box-shadow:0 0 0 3px var(--card) inset}
+.avov .tabs2{display:flex;gap:6px;margin:16px 0 10px}
+.avov .tabs2 button{flex:1;padding:8px 10px;border-radius:10px;font-size:14px;background:var(--card);border:1px solid var(--line);color:var(--sub);cursor:pointer}
+.avov .tabs2 button.on{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:700}
+.avov .its{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.avov .it{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 6px 8px;text-align:center;font-size:12.5px;color:var(--ink);cursor:pointer}
+.avov .it.on{border:2px solid var(--pri)}
+.avov .it .gav{height:76px}
+.avov .it b{display:block;font-weight:500;margin-top:2px}
+.avov .msg{font-size:13px;color:var(--no);min-height:18px;margin:8px 0}
+.avov .primary{width:100%}
+@media (max-width:520px){.avov .its{grid-template-columns:repeat(3,1fr)}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
@@ -158,6 +187,7 @@ details.tp .chips{padding:0 12px 12px}
     <span class="br"><a class="hide" id="adminlink" href="admin.html">관리자</a><a id="stulink" href="speaking.html">학생 앱</a><button id="logout">로그아웃</button><span class="ver" title="화면 버전">v1217d</span></span></div>
   <div class="top">
     <h1>선생님 화면 <span class="muted" id="tname" style="font-size:15px;font-weight:400"></span></h1>
+    <button type="button" class="myav hide" id="myav"><span class="fc" id="myavfc"></span><span id="myavt">내 그로우미 만들기</span></button>
   </div>
   <div class="tabs" id="tabs">
     <button class="tab on" data-p="stu">학생</button>
@@ -382,6 +412,117 @@ details.tp .chips{padding:0 12px 12px}
     sb.rpc("teacher_set_title",{t:t}).then(function(r){chk(r);ME.app_title=t||null;setBrand(t);msg("ttitlemsg","저장했어요 ✓","good");})
       .catch(function(e){msg("ttitlemsg",/function|schema cache/i.test(errText(e))?"4_multi_teacher.sql을 먼저 실행해 주세요.":errText(e),"bad");});
   };
+  var AVC=[["#FFA184","코랄"],["#FF8A65","진한 코랄"],["#FFB59A","살구"],["#FFC98B","귤"],["#FFE08A","레몬"],["#A8DDB5","민트"],["#A9CFF2","하늘"],["#C9B8F0","라벤더"]];
+  var AVT=[["wear","옷"],["acc","잡화"],["prop","소품"],["bg","배경"]];
+  var AVI={
+    hoodie:{n:"후드티",s:"top",t:"wear",p:150},knit:{n:"니트",s:"top",t:"wear",p:150},knit_pink:{n:"핑크 니트",s:"top",t:"wear",p:150},knit_mint:{n:"민트 니트",s:"top",t:"wear",p:150},knit_navy:{n:"네이비 니트",s:"top",t:"wear",p:150},knit_brown:{n:"브라운 니트",s:"top",t:"wear",p:150},
+    dot_pink:{n:"핑크 땡땡이 니트",s:"top",t:"wear",p:150},dot_navy:{n:"네이비 땡땡이 니트",s:"top",t:"wear",p:150},dot_mint:{n:"민트 땡땡이 니트",s:"top",t:"wear",p:150},dot_yellow:{n:"노랑 땡땡이 니트",s:"top",t:"wear",p:150},dot_brown:{n:"브라운 땡땡이 니트",s:"top",t:"wear",p:150},dot_red:{n:"빨강 땡땡이 니트",s:"top",t:"wear",p:150},
+    tank:{n:"나시",s:"top",t:"wear",p:100},shirt:{n:"셔츠",s:"top",t:"wear",p:120},
+    wide:{n:"와이드팬츠",s:"bottom",t:"wear",p:120},jeans:{n:"청바지",s:"bottom",t:"wear",p:100},skirt:{n:"치마",s:"bottom",t:"wear",p:100},slacks:{n:"슬랙스",s:"bottom",t:"wear",p:100},
+    xscarf:{n:"빨간 목도리",s:"neck",t:"wear",p:100},xscarf_dot:{n:"땡땡이 목도리",s:"neck",t:"wear",p:120},tie:{n:"넥타이",s:"neck",t:"wear",p:80},
+    bowtie:{n:"빨간 나비넥타이",s:"neck",t:"acc",p:80},
+    beanie:{n:"비니",s:"hat",t:"acc",p:100},beanie_red:{n:"빨간 비니",s:"hat",t:"acc",p:100},beanie_navy:{n:"네이비 비니",s:"hat",t:"acc",p:100},beanie_pink:{n:"핑크 비니",s:"hat",t:"acc",p:100},beanie_mint:{n:"민트 비니",s:"hat",t:"acc",p:100},
+    fedora:{n:"중절모",s:"hat",t:"acc",p:150},cap:{n:"캡모자",s:"hat",t:"acc",p:80},
+    round:{n:"동그란 안경",s:"eye",t:"acc",p:50},square:{n:"네모 안경",s:"eye",t:"acc",p:50},mask:{n:"마스크",s:"face",t:"acc",p:60},stache2:{n:"동글 콧수염",s:"face",t:"acc",p:60},
+    earphone:{n:"이어폰",s:"ear",t:"acc",p:80},headset:{n:"헤드폰",s:"ear",t:"acc",p:150},
+    coffee:{n:"커피",s:"hand",t:"prop",p:60},mic:{n:"마이크",s:"hand",t:"prop",p:120},book:{n:"책",s:"hand",t:"prop",p:80},balloon:{n:"풍선",s:"hand",t:"prop",p:100}};
+  var AVBG={none:["기본","var(--card)"],sky:["하늘","linear-gradient(#CFE8FF,#EAF5FF)"],sun:["노을","linear-gradient(#FFF1C9,#FFD98A)"],mint:["민트","linear-gradient(#DFF5E6,#F2FBF5)"],office:["사무실","linear-gradient(#FFFFFF,#EFE6E0)"],night:["밤하늘","radial-gradient(circle at 30% 30%,#3E5078,#1C2438)"]};
+  var avUid=0;
+  var KNIT={knit:["#F4ECDD","#E6D7BE","#D6C3A2"],knit_pink:["#F6D3D8","#EDBCC4","#DDA3AD"],knit_mint:["#D3ECDD","#BEDFCB","#A5CDB5"],knit_navy:["#56648A","#4A5679","#3E4968"],knit_brown:["#B08A6E","#9E7A5F","#8A6A52"],dot_pink:["#F6D3D8","#EDBCC4","#DDA3AD","#FFFFFF"],dot_navy:["#56648A","#4A5679","#3E4968","#F4ECDD"],dot_mint:["#D3ECDD","#BEDFCB","#A5CDB5","#FFFFFF"],dot_yellow:["#F6E3A1","#EBD283","#DCC06A","#FFFFFF"],dot_brown:["#B08A6E","#9E7A5F","#8A6A52","#F4ECDD"],dot_red:["#E5574B","#D04A40","#B83E35","#FFFFFF"]};
+  var BEANIE={beanie:["#F0E6D8","#E4D6C2","#CDBCA4"],beanie_red:["#E5544B","#D2463E","#B83A33"],beanie_navy:["#4A5679","#3E4968","#323B57"],beanie_pink:["#F3C2CB","#E9AEB9","#D898A5"],beanie_mint:["#CBE7D6","#B5DAC4","#9CC8AD"]};
+    function avDraw(o){
+     o=o||{};var C=o.col||"#FFA184",id="av"+(++avUid),w=o.items||{},f=o.mood||"base",t=-4;
+     if(f==="sad2")t=14;if(f==="sad1")t=10;if(f==="joy")t=-6;var wave=(f==="joy"||o.wv)&&!w.hand;
+     var LA='M76 128 Q50 126 32 146 Q22 160 36 166 Q46 168 58 158 Q66 154 76 156 Z';
+     var RA=wave?'M123 133 Q145 122 157 100 Q165 88 175 93 Q183 100 176 112 Q159 140 130 155 Z':'M108 136 L124 128 Q150 128 166 148 Q176 164 162 168 Q152 170 142 158 Q134 154 124 156 L108 160 Z';
+     var BD='M72 120 C66 142 62 168 62 188 C62 203 70 211 81 211 C92 211 98 205 100 200 C102 205 108 211 119 211 C130 211 138 203 138 188 C138 168 134 142 128 120 Z';
+     var s='<svg viewBox="0 0 200 230" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><clipPath id="a'+id+'"><path d="'+LA+'"/><path d="'+BD+'"/></clipPath><clipPath id="r'+id+'"><path d="'+RA+'"/><path d="'+RA+'" transform="translate(100 151) scale(1.02) translate(-100 -150)"/></clipPath><clipPath id="b'+id+'"><path d="'+BD+'"/></clipPath><clipPath id="o'+id+'"><path d="'+LA+'"/><path d="'+BD+'"/><path d="'+LA+'" transform="translate(100 151) scale(1.02) translate(-100 -150)"/><path d="'+BD+'" transform="translate(100 153) scale(1.07) translate(-100 -150)"/></clipPath><clipPath id="p'+id+'"><path d="'+BD+'"/><path d="'+BD+'" transform="translate(100 153) scale(1.07) translate(-100 -150)"/></clipPath>'+(KNIT[w.top]&&KNIT[w.top][3]?'<pattern id="dk'+id+'" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2" fill="'+KNIT[w.top][3]+'"/><circle cx="9" cy="9" r="2" fill="'+KNIT[w.top][3]+'"/></pattern>':'')+'<pattern id="ds'+id+'" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2.2" cy="2.2" r="1.5" fill="#fff"/><circle cx="6.7" cy="6.7" r="1.5" fill="#fff"/></pattern></defs>';
+     var kn=KNIT[w.top];var big=w.top==="hoodie"||!!kn||w.top==="shirt"||w.top==="tank";var CA='clip-path="url(#'+(big?'o':'a')+id+')"',CB='clip-path="url(#'+(big&&!w._b?'p':'b')+id+')"',CBb='clip-path="url(#b'+id+')"',sx=wave?150:153,sl=big?37:47,sr=big?(wave?158:164):sx;
+     s+='<ellipse cx="100" cy="212" rx="44" ry="6" fill="#000" opacity=".07"/>';
+     if(w.top==="hoodie")s+='<path d="M60 146 Q58 128 76 126 L124 126 Q142 128 140 146 Q100 132 60 146z" fill="#A7A7AE"/>';// 등 뒤 후드
+     s+='<path d="'+LA+'" fill="'+C+'"/>@@RA@@<path d="'+BD+'" fill="'+C+'"/>';
+     // 하의
+     if(w.bottom==="jeans")s+='<rect x="40" y="174" width="120" height="40" fill="#6F92C7" '+CBb+'/><g '+CBb+'><path d="M100 176v20" stroke="#5A7DB3" stroke-width="2.2"/><rect x="40" y="203" width="120" height="9" fill="#8FAAD5"/><path d="M40 203h120" stroke="#5A7DB3" stroke-width="1.2"/></g><rect x="62" y="172" width="76" height="6" rx="2" fill="#5A7DB3" '+CBb+'/><circle cx="100" cy="175" r="2" fill="#F2C46D"/>';
+     if(w.bottom==="slacks")s+='<rect x="40" y="174" width="120" height="40" fill="#3D3F4A" '+CBb+'/><path d="M100 178v18" stroke="#2C2E37" stroke-width="2" '+CBb+'/>';
+     if(w.bottom==="wide")s+='<path d="M64 174 H100 V200 Q99 210 92 211 H62 Q57 211 58 205 Z" fill="#D8C4A2"/><path d="M100 174 H136 L142 205 Q143 211 138 211 H108 Q101 210 100 200 Z" fill="#D8C4A2"/><rect x="63" y="172" width="74" height="7" rx="2" fill="#C7B18C"/>';
+     if(w.bottom==="skirt")s+='<path d="M66 172 H134 L142 200 Q100 208 58 200 Z" fill="#E9A3B4"/>'+[72,84,96,108,120,130].map(function(x,i){return '<path d="M'+(x+2)+' 176 L'+(x-4+i*1.6)+' 202" stroke="#D88A9D" stroke-width="1.5"/>';}).join("")+'<rect x="65" y="170" width="70" height="6" rx="2" fill="#D88A9D"/>';
+     // 상의
+     var full=function(col){return '<rect x="30" y="112" width="140" height="'+(w.bottom?58:64)+'" fill="'+col+'" '+CB+'/><rect x="'+sl+'" y="'+(wave?80:112)+'" width="'+(sr-sl)+'" height="'+(wave?98:66)+'" fill="'+col+'" '+CA+'/>';};
+     var cuff=function(col){return '<g '+CA+'><rect x="'+(sl-3)+'" y="112" width="6" height="66" fill="'+col+'"/><rect x="'+(sr-3)+'" y="'+(wave?80:112)+'" width="6" height="'+(wave?98:66)+'" fill="'+col+'"/></g>';};
+     var hy=w.bottom?172:178;
+     if(w.top==="hoodie")s+=full("#BDBDC4")+cuff("#A7A7AE")+'<rect x="40" y="'+hy+'" width="120" height="6" fill="#A7A7AE" '+CB+'/><path d="M84 160h32v9q0 3-3 3H87q-3 0-3-3z" fill="#A7A7AE"/><path d="M94 146v12M106 146v12" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>';
+     if(kn)s+=full(kn[0])+(kn[3]?full('url(#dk'+id+')'):'')+cuff(kn[1])+'<rect x="40" y="'+hy+'" width="120" height="7" fill="'+kn[1]+'" '+CB+'/><g stroke="'+kn[2]+'" stroke-width="1.3">'+[70,78,86,94,102,110,118,126].map(function(x){return '<path d="M'+x+' '+(hy+1)+'v5"/>';}).join("")+'</g>';
+     if(w.top==="tank")s+='<rect x="40" y="118" width="120" height="'+(w.bottom?58:64)+'" fill="#FFFFFF" '+CB+'/><path d="M84 142 Q100 158 116 142" fill="'+C+'"/><path d="M84 142 Q100 158 116 142" stroke="#E8E2DD" stroke-width="2" fill="none"/><path d="M70 136 Q74 150 70 160M130 136 Q126 150 130 160" stroke="#E8E2DD" stroke-width="2" fill="none" '+CB+'/>';
+     if(w.top==="shirt")s+=full("#FFFFFF")+'<path d="M88 143 L100 150 L112 143 L110 152 L100 150.5 L90 152Z" fill="#FFFFFF" stroke="#ECEAE6" stroke-width="1.1" stroke-linejoin="round"/>'+[158,166].map(function(y){return '<circle cx="100" cy="'+y+'" r="1.6" fill="#D9D6D0"/>';}).join("");
+     // 목
+     if(w.neck==="tie")s+='<path d="M95 146l5-4 5 4-2 4h-6z" fill="#2F55A8"/><path d="M97 150h6l4 18-7 7-7-7z" fill="#3D66C4"/>';
+
+     var sc=w.top==="hoodie"?["#BDBDC4","#A7A7AE"]:kn?[kn[0],kn[1]]:w.top==="shirt"?["#FFFFFF",null]:null,CR='clip-path="url(#r'+id+')"';
+     var rg='<g class="ra"><path d="'+RA+'" fill="'+C+'"/>'+(sc?'<rect x="100" y="'+(wave?60:112)+'" width="'+(sr-100)+'" height="'+(wave?118:66)+'" fill="'+sc[0]+'" '+CR+'/>'+(kn&&kn[3]?'<rect x="100" y="'+(wave?60:112)+'" width="'+(sr-100)+'" height="'+(wave?118:66)+'" fill="url(#dk'+id+')" '+CR+'/>':'')+(sc[1]?'<rect x="'+(sr-3)+'" y="'+(wave?60:112)+'" width="6" height="'+(wave?118:66)+'" fill="'+sc[1]+'" '+CR+'/>':''):'')+'</g>';
+     s=s.replace('@@RA@@',rg);
+     // 머리
+     s+='<g transform="translate(0 12) rotate('+t+' 100 120)"><circle cx="100" cy="82" r="50" fill="'+C+'"/><g transform="translate(0 '+(o.ey===undefined?4:o.ey)+')">';
+     var E='<circle cx="80" cy="89" r="3.8" fill="#43302A"/><circle cx="120" cy="89" r="3.8" fill="#43302A"/>',L='stroke="#8A5446" stroke-width="2.8" fill="none" stroke-linecap="round"';
+     if(f==="base")s+=E+'<path d="M97.5 100.8q3.2 1.2 6.3-.6" '+L+'/>';
+     if(f==="good")s+=E+'<path d="M96.6 98.6q3.4 5.2 6.8 0" '+L+'/>';
+     if(f==="joy")s+=E+'<path d="M96.5 98.5h7q0 5.5-3.5 5.5t-3.5-5.5z" fill="#8A5446" stroke="#8A5446" stroke-width="1.6" stroke-linejoin="round"/>';
+     if(f==="sad1")s+=E+'<path d="M96.5 102q3.5-4 7 0" '+L+'/>';
+     if(f==="sad2")s+='<path d="M74 90q6 3 12 0" stroke="#2A1C16" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M114 90q6 3 12 0" stroke="#2A1C16" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M93.5 105.5q6.5-8 13 0" '+L+'/><path d="M127 95q-3 6 0 9q3-3 0-9z" fill="#7CC4F2"/>';
+     if(w.face==="mask")s+='<path d="M52 92 Q60 100 72 98M148 92 Q140 100 128 98" stroke="#E2E2E2" stroke-width="2" fill="none"/><path d="M71 94 Q100 88 129 94 L127 112 Q100 122 73 112Z" fill="#FFFFFF" stroke="#E2DED9" stroke-width="1.6" stroke-linejoin="round"/><path d="M76 101 Q100 96 124 101M77 107 Q100 112 123 107" stroke="#ECE8E3" stroke-width="1.4" fill="none"/>';
+     if(w.face==="stache")s+='<path d="M100 96.5 C96 93 88 93 84 96.5 C80 100 76 99 75 95.5 C74 101 79 104.5 86 103 C92 101.5 96 99.5 100 98.5 C104 99.5 108 101.5 114 103 C121 104.5 126 101 125 95.5 C124 99 120 100 116 96.5 C112 93 104 93 100 96.5 Z" fill="#5A4033"/>';
+     if(w.face==="stache2")s+='<path d="M86 97.5 Q93 93 100 96 Q107 93 114 97.5 Q113 102 100 100 Q87 102 86 97.5 Z" fill="#5A4033"/>';
+     if(w.face==="stache3")s+='<path d="M100 96.5 C95 93 88 94 85 98 C83 101 79 102 76 99 C76 104 82 105.5 88 103 C94 100.5 97 99.5 100 99 C103 99.5 106 100.5 112 103 C118 105.5 124 104 124 99 C121 102 117 101 115 98 C112 94 105 93 100 96.5 Z" fill="#5A4033"/><circle cx="76.5" cy="99" r="2.4" fill="#5A4033"/><circle cx="123.5" cy="99" r="2.4" fill="#5A4033"/>';
+     if(w.eye==="round")s+='<circle cx="80" cy="89" r="11" fill="none" stroke="#2A1C16" stroke-width="3"/><circle cx="120" cy="89" r="11" fill="none" stroke="#2A1C16" stroke-width="3"/><path d="M91 89h18" stroke="#2A1C16" stroke-width="3"/>';
+     if(w.eye==="square")s+='<rect x="68" y="80" width="24" height="18" rx="4" fill="none" stroke="#2A1C16" stroke-width="3"/><rect x="108" y="80" width="24" height="18" rx="4" fill="none" stroke="#2A1C16" stroke-width="3"/><path d="M92 88h16" stroke="#2A1C16" stroke-width="3"/>';
+     s+='</g>';
+     if(w.ear==="headset")s+='<path d="M47 94 Q46 24 100 24 Q154 24 153 94" stroke="#3E4A66" stroke-width="8" fill="none" stroke-linecap="round"/><rect x="38" y="78" width="18" height="30" rx="8" fill="#4E5B7A"/><rect x="144" y="78" width="18" height="30" rx="8" fill="#4E5B7A"/>';
+     if(w.ear==="earphone")s+='<path d="M52 92 Q56 116 78 126 Q96 132 100 138M148 92 Q144 116 122 126 Q104 132 100 138 V150" stroke="#F7F7F7" stroke-width="2.4" fill="none" stroke-linecap="round" style="filter:drop-shadow(0 0 .6px #9a9a9a)"/><ellipse cx="51" cy="88" rx="5" ry="6.5" fill="#FFFFFF" stroke="#DCDCDC" stroke-width="1.2"/><ellipse cx="149" cy="88" rx="5" ry="6.5" fill="#FFFFFF" stroke="#DCDCDC" stroke-width="1.2"/>';
+     if(BEANIE[w.hat])s+='<path d="M53 68 Q54 30 100 29 Q146 30 147 68 Z" fill="'+BEANIE[w.hat][0]+'"/><rect x="49" y="60" width="102" height="18" rx="9" fill="'+BEANIE[w.hat][1]+'"/>'+[60,70,80,90,100,110,120,130,140].map(function(x){return '<path d="M'+x+' 64v10" stroke="'+BEANIE[w.hat][2]+'" stroke-width="2" stroke-linecap="round"/>';}).join("");
+     if(w.hat==="fedora")s+='<path d="M50 74 Q48 18 100 16 Q152 18 150 74 Z" fill="#E9DFCF"/><path d="M86 22 Q100 30 114 22" stroke="#D8CBB6" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="49" y="56" width="102" height="12" fill="#5A4636"/><ellipse cx="100" cy="72" rx="66" ry="10" fill="#E9DFCF"/><ellipse cx="100" cy="70" rx="52" ry="5" fill="#DCCFB9"/>';
+     if(w.hat==="cap")s+='<path d="M52 64 Q30 60 16 68 Q26 77 56 72Z" fill="#3E5C9A"/><path d="M53 68 Q54 30 100 30 Q146 30 147 68 Z" fill="#4A6BB0"/><path d="M53 66 H147" stroke="#3E5C9A" stroke-width="3"/><circle cx="100" cy="31" r="3" fill="#3E5C9A"/>';
+     s+='</g>';
+     if(w.neck==="xscarf"||w.neck==="xscarf_dot"){var dt=w.neck==="xscarf_dot";s+='<g transform="translate(97 135) rotate(-4) scale(1.12) translate(-100 -148)"><path d="M66 140 Q100 156 134 140 Q137 148 133 155 Q100 170 67 155 Q63 148 66 140z" fill="#E5473E"/>'+(dt?'<path d="M66 140 Q100 156 134 140 Q137 148 133 155 Q100 170 67 155 Q63 148 66 140z" fill="url(#ds'+id+')"/>':'')+'<path d="M82 156 Q78 172 82 186 Q90 189 95 185 Q92 172 95 160z" fill="#D23C34"/>'+(dt?'<path d="M82 156 Q78 172 82 186 Q90 189 95 185 Q92 172 95 160z" fill="url(#ds'+id+')"/>':'')+'</g>';}
+     if(w.neck==="bowtie")s+='<g transform="translate(0 -2)"><path d="M100 146 L84 137 Q80 146 84 155 Z" fill="#E0413A"/><path d="M100 146 L116 137 Q120 146 116 155 Z" fill="#E0413A"/><rect x="95" y="141" width="10" height="10" rx="3" fill="#C7322C"/></g>';
+     s+='<g class="ra">';var hand='<circle cx="163" cy="160" r="9.5" fill="'+C+'"/>';
+     if(w.hand==="coffee")s+='<path d="M151 136h20l-2.5 22q0 3-3 3h-9q-3 0-3-3z" fill="#FFFFFF" stroke="#E6D9D2" stroke-width="1.6"/><rect x="149" y="131" width="24" height="7" rx="3.5" fill="#7A5644"/><rect x="152" y="145" width="18" height="6" fill="#F2A27F"/>'+hand;
+     if(w.hand==="mic")s+='<path d="M160 162 L150 138" stroke="#5E5E66" stroke-width="6" stroke-linecap="round"/><circle cx="148" cy="132" r="9" fill="#9A9AA4"/>'+hand;
+     if(w.hand==="book")s+='<g transform="rotate(-12 160 146)"><rect x="146" y="130" width="28" height="34" rx="3" fill="#6FB38A"/><rect x="149" y="133" width="22" height="28" rx="2" fill="#8CC9A3"/><path d="M153 141h14M153 147h10" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g>'+hand;
+     if(w.hand==="balloon")s+='<path d="M163 158 Q172 124 164 98" stroke="#B9A9A2" stroke-width="1.6" fill="none"/><circle cx="164" cy="70" r="27" fill="#FF8FA0"/><path d="M160 96 l4 5 4 -5z" fill="#F27C8F"/><path d="M150 58 q5-9 14-9" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".6"/>'+hand;
+     s+='</g>';return s+'</svg>';
+    }
+
+  /* 선생님 그로우미: 학생 앱의 '피드백 도착' 알림에 이 얼굴이 떠요. 아이템은 모두 무료 */
+  var TAV=null;
+  function avFaceOf(a){if(!a)return "";var eq=JSON.parse(JSON.stringify(a.equipped||{}));delete eq.hand;delete eq.bg;return avDraw({col:a.color,mood:"good",items:eq}).replace('viewBox="0 0 200 230"','viewBox="28 20 144 144"');}
+  function drawMyAv(){var b=$("myav");if(!b)return;b.classList.remove("hide");$("myavfc").innerHTML=TAV?avFaceOf(TAV):avFaceOf({color:"#FFA184",equipped:{}});$("myavt").textContent=TAV?"내 그로우미":"내 그로우미 만들기";}
+  function loadMyAv(){sb.from("avatars").select("*").eq("user_id",ME.id).maybeSingle().then(function(r){TAV=r&&!r.error?r.data:null;drawMyAv();},function(){drawMyAv();});}
+  function openMyAv(){
+    var st={color:(TAV&&TAV.color)||AVC[0][0],eq:JSON.parse(JSON.stringify((TAV&&TAV.equipped)||{})),tab:"wear",busy:false};
+    delete st.eq.hand;delete st.eq.bg;
+    var ov=document.createElement("div");ov.className="avov";ov.setAttribute("role","dialog");document.body.appendChild(ov);
+    function draw(){
+      var h='<div class="aw"><div class="row"><b style="font-size:19px">내 그로우미 꾸미기</b><button class="ghost" id="avx">닫기</button></div>'+
+        '<p class="sb">학생 앱에서 피드백이 도착했다고 알려 줄 때 이 얼굴이 떠요. 선생님은 모든 아이템이 무료예요.</p>'+
+        '<div class="pv"><div><div class="big gav">'+avDraw({col:st.color,mood:"good",items:st.eq})+'</div></div><div><div class="face">'+avFaceOf({color:st.color,equipped:st.eq})+'</div><div class="pvl">학생에게 보이는 모습</div></div></div>'+
+        '<div class="lbl">그로우미 색</div><div class="cols">'+AVC.map(function(c){return '<button type="button" data-c="'+c[0]+'" class="'+(c[0]===st.color?"on":"")+'" style="background:'+c[0]+'" aria-label="'+c[1]+'"></button>';}).join("")+'</div>'+
+        '<div class="tabs2">'+[["wear","옷"],["acc","잡화"]].map(function(x){return '<button type="button" data-t="'+x[0]+'" class="'+(x[0]===st.tab?"on":"")+'">'+x[1]+'</button>';}).join("")+'</div>'+
+        '<div class="its">'+Object.keys(AVI).filter(function(k){return AVI[k].t===st.tab;}).map(function(k){var it=AVI[k],on=st.eq[it.s]===k,one={};one[it.s]=k;return '<button type="button" class="it'+(on?" on":"")+'" data-k="'+k+'"><div class="gav">'+avDraw({col:st.color,items:one})+'</div><b>'+it.n+'</b></button>';}).join("")+'</div>'+
+        '<p class="msg" id="avm"></p><button class="primary" id="avgo">저장</button></div>';
+      ov.innerHTML=h;
+      Array.prototype.forEach.call(ov.querySelectorAll(".cols button"),function(b){b.onclick=function(){st.color=b.getAttribute("data-c");draw();};});
+      Array.prototype.forEach.call(ov.querySelectorAll(".tabs2 button"),function(b){b.onclick=function(){st.tab=b.getAttribute("data-t");draw();};});
+      Array.prototype.forEach.call(ov.querySelectorAll(".it"),function(b){b.onclick=function(){var k=b.getAttribute("data-k"),it=AVI[k];if(st.eq[it.s]===k)delete st.eq[it.s];else st.eq[it.s]=k;draw();};});
+      $("avx").onclick=close;
+      $("avgo").onclick=function(){
+        if(st.busy)return;st.busy=true;$("avm").textContent="저장하는 중…";
+        var nk=String((TAV&&TAV.nick)||ME.name||"선생님").trim().slice(0,10)||"선생님";
+        var row={user_id:ME.id,nick:nk,color:st.color,face:"auto",equipped:st.eq,updated_at:new Date().toISOString()};
+        sb.from("avatars").upsert(row,{onConflict:"user_id"}).then(function(r){st.busy=false;if(r&&r.error){$("avm").textContent="저장하지 못했어요: "+(r.error.message||"");return;}TAV=row;drawMyAv();close();},function(){st.busy=false;$("avm").textContent="인터넷 연결을 확인해 주세요.";});
+      };
+    }
+    function close(){if(ov.parentNode)ov.parentNode.removeChild(ov);}
+    draw();
+  }
   function boot(user){
     msg("gmsg","불러오는 중…");
     sb.from("profiles").select("*").eq("id",user.id).maybeSingle().then(function(r){
@@ -395,6 +536,7 @@ details.tp .chips{padding:0 12px 12px}
       buildTree(rows);orderTree(ORD);
       $("gate").classList.add("hide");$("app").classList.remove("hide");msg("gmsg","");
       loadStudents();loadRecs(true);loadQs(true);setTimeout(recAutoClean,1500);
+      loadMyAv();$("myav").onclick=openMyAv;
     }).catch(function(e){$("gate").classList.remove("hide");$("app").classList.add("hide");msg("gmsg",errText(e),"bad");});
   }
   $("login").onclick=login;

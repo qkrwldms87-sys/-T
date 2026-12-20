@@ -531,6 +531,10 @@ details.tp>summary>span:first-child,.set{font-weight:500}
 .top h1{font-size:14px;font-weight:600;letter-spacing:.12em;opacity:1;gap:8px;color:#B5928A}
 .top h1 .mk{width:24px;height:17px;transform:none}
 .top h1 #apptitle b{font-weight:800;color:var(--ink)}
+/* 피드백 도착 줄: 그로우미 얼굴 */
+.fbav{width:42px;height:42px;flex:none;border-radius:50%;overflow:hidden;background:#FFE6DC;cursor:pointer}
+.fbav svg{width:100%;height:100%;display:block}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fbav{background:#3A2A25}}
 /* 하단 바: 목록이 짧으면 카드 바로 아래, 길면 화면 아래에 떠서 따라와요 */
 #setup.card{padding-bottom:24px}
 #dock{position:sticky;left:auto;transform:none;width:auto;max-width:none;margin-top:18px}
@@ -702,7 +706,7 @@ details.tp>summary>span:first-child,.set{font-weight:500}
 (function(){
   var $=function(i){return document.getElementById(i)};
   var GROUPS=[];
-  var CFG=window.APP_CONFIG||{},sb=null,ME=null,EN2ID={},SID2P={},SESS=[],PTS=[],RPR=[],AV=null,BUYS=[],RECS={},DFB=[],ASG=[],curAsg=null,lastAsg=null;
+  var CFG=window.APP_CONFIG||{},sb=null,ME=null,TAV=null,EN2ID={},SID2P={},SESS=[],PTS=[],RPR=[],AV=null,BUYS=[],RECS={},DFB=[],ASG=[],curAsg=null,lastAsg=null;
   var cur=[],idx=0,revealed=false,runId=0,sel={},curG=0,lastList=[],openT={},openS={},LV=0,mode="speak",bres={},bself={},bstate=null;var LVN=["","초급","중급","고급"];
   var noTts=!("speechSynthesis" in window)||typeof SpeechSynthesisUtterance==="undefined";
 
@@ -1224,6 +1228,8 @@ details.tp>summary>span:first-child,.set{font-weight:500}
       if(s.days[d1]||rs[d1]||!s.nd)return "base";if(s.days[d2]||rs[d2])return "sad1";return "sad2";}catch(e){return "base";}
   }
   function avSVG(mood){if(!AV)return "";return avDraw({col:AV.color,mood:mood||avMood(),items:avEq()});}
+  /* 피드백 알림용: 선생님 그로우미 얼굴 (선생님 화면에서 꾸민 모습 · 손 소품은 빼요) */
+  function avFace(){if(!TAV)return "";var eq=JSON.parse(JSON.stringify(TAV.equipped||{}));delete eq.hand;delete eq.bg;return avDraw({col:TAV.color||"#FFA184",mood:"good",items:eq}).replace('viewBox="0 0 200 230"','viewBox="28 20 144 144"');}
   function avBg(eq){var b=eq&&eq.bg&&AVBG[eq.bg];return b?b[1]:"var(--card)";}
   function owned(k){return BUYS.some(function(b){return b.item===k;});}
   function saveAV(row){return sb.from("avatars").upsert(row,{onConflict:"user_id"}).then(function(r){if(r&&r.error)throw r.error;return r;});}
@@ -1528,7 +1534,9 @@ details.tp>summary>span:first-child,.set{font-weight:500}
     var nf=fbNew(),nn=nf.sum.length+nf.sent.length+nf.q.length;
     if(nn){
       var parts=[];if(nf.sum.length)parts.push(dfbDay(nf.sum[0].day).replace(/ \(.\)$/,"")+" 총평"+(nf.sum.length>1?" 외 "+(nf.sum.length-1)+"개":""));if(nf.sent.length)parts.push("문장 피드백 "+nf.sent.length+"개");if(nf.q.length)parts.push("질문 답변 "+nf.q.length+"개");
-      rows.push(aiRow(tLabel()+" 피드백 "+nn+"개 도착",parts.join(" · "),"보기",true,function(){show("fbbox");},true));
+      var fr=aiRow(tLabel()+" 피드백 "+nn+"개 도착",parts.join(" · "),"보기",true,function(){show("fbbox");},true);
+      if(TAV){var fa=document.createElement("div");fa.className="fbav";fa.setAttribute("aria-hidden","true");fa.innerHTML=avFace();fr.insertBefore(fa,fr.firstChild);fa.onclick=function(){show("fbbox");};}
+      rows.push(fr);
     }
     var nc=nkeys().length;
     if(nc>=NOTE_REVIEW_MIN)rows.push(aiRow("오답 "+nc+"개 복습하기","틀린 문장이 쌓였어요","복습",true,function(){show("notes");}));
@@ -2400,7 +2408,8 @@ details.tp>summary>span:first-child,.set{font-weight:500}
         sb.from("streak_repairs").select("day,method,created_at").eq("user_id",ME.id).then(function(r){return r&&!r.error&&r.data?r.data:[];},function(){return [];}),
         sb.from("avatars").select("*").eq("user_id",ME.id).maybeSingle().then(function(r){return r&&!r.error?r.data:"x";},function(){return "x";}),
         sb.from("item_buys").select("item,price").eq("user_id",ME.id).then(function(r){return r&&!r.error&&r.data?r.data:[];},function(){return [];}),
-        sb.from("shop_items").select("id,price").then(function(r){return r&&!r.error&&r.data?r.data:[];},function(){return [];})
+        sb.from("shop_items").select("id,price").then(function(r){return r&&!r.error&&r.data?r.data:[];},function(){return [];}),
+        ME.teacher_id?sb.from("avatars").select("color,equipped").eq("user_id",ME.teacher_id).maybeSingle().then(function(r){return r&&!r.error?r.data:null;},function(){return null;}):null
       ]);
     }).then(function(res){
       var TI=res[5][0];
@@ -2418,7 +2427,7 @@ details.tp>summary>span:first-child,.set{font-weight:500}
       RECS={};res[3].forEach(function(x){RECS[x.sentence_id]=x;});
       DFB=res[6]||[];
       PROG={};(res[7]||[]).forEach(function(x){PROG[x.sentence_id]={s:!!x.spoke,b:!!x.blanked,t:Date.parse(x.updated_at)||0};});
-      PTS=(res[9]||[]).map(function(x){x.sentence_id=String(x.sentence_id);return x;});RPR=res[10]||[];AV=res[11]==="x"?undefined:(res[11]||null);BUYS=res[12]||[];(res[13]||[]).forEach(function(x){if(AVI[x.id])AVI[x.id].p=x.price;}); /* 가격은 Supabase shop_items 표를 따라요 */
+      PTS=(res[9]||[]).map(function(x){x.sentence_id=String(x.sentence_id);return x;});RPR=res[10]||[];AV=res[11]==="x"?undefined:(res[11]||null);BUYS=res[12]||[];TAV=res[14]||null;(res[13]||[]).forEach(function(x){if(AVI[x.id])AVI[x.id].p=x.price;}); /* 가격은 Supabase shop_items 표를 따라요 */
       ASG=res[4];lastRefresh=Date.now();
       flushRows();
       if(!GROUPS.length){$("loadmsg").textContent="아직 등록된 문장이 없어요. 선생님께 알려 주세요.";return;}
@@ -2479,7 +2488,7 @@ details.tp>summary>span:first-child,.set{font-weight:500}
   $("logout2").onclick=function(){$("logout2").classList.add("hide");$("logout").onclick();};
   $("logout").onclick=function(){
     stop();
-    var done=function(){ME=null;QS=[];QQ=null;updAsk();notes={};SESS=[];PTS=[];RPR=[];AV=null;BUYS=[];RECS={};ASG=[];GROUPS=[];$("logout2").classList.add("hide");show("gate");gateMsg("로그아웃했어요.");};
+    var done=function(){ME=null;QS=[];QQ=null;updAsk();notes={};SESS=[];PTS=[];RPR=[];AV=null;TAV=null;BUYS=[];RECS={};ASG=[];GROUPS=[];$("logout2").classList.add("hide");show("gate");gateMsg("로그아웃했어요.");};
     sb.auth.signOut().then(done,done);
   };
   $("pwgo").onclick=tryLogin;
