@@ -414,6 +414,20 @@ details.tp>summary>span:first-child,.set{font-weight:500}
 #setup .sc{display:flex;gap:0;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh);overflow:hidden}
 #setup .sc button{flex:1;min-width:0;background:none;border:0;box-shadow:none;border-radius:0;padding:10px 4px}
 #setup .sc button+button{border-left:1px solid var(--line)}
+
+/* ---- 연속 학습 복구 카드 ---- */
+.rpcard{border:1.5px solid var(--pri);border-radius:14px;padding:14px;margin-top:12px;background:var(--card)}
+.rpcard h3{margin:0 0 4px;font-size:16px}
+.rpcard .hint{margin:0 0 10px;font-size:13px}
+.rpcard .rpw{display:grid;gap:8px}
+.rpcard .rpo{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.rpcard .rpo b{display:block;font-size:14px}
+.rpcard .rpo small{color:var(--sub);font-size:12px}
+.rpcard .rpbar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:6px 0 2px}.rpcard .rpbar i{display:block;height:100%;background:var(--pri)}
+.rpcard .primary{margin:8px 0 0;padding:11px;font-size:15px}
+.rpcard .primary:disabled{opacity:.4;cursor:default}
+.rpcard .rpm{font-size:13px;margin-top:8px;color:var(--sub)}
+.lpts{font-size:13px;color:var(--sub);text-align:center;margin:-4px 0 12px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
@@ -541,6 +555,7 @@ details.tp>summary>span:first-child,.set{font-weight:500}
   <div class="stat" id="nickbox" style="margin-top:10px"></div>
   <div class="stat hide" id="period"></div>
   <div class="lhero"><p id="lhs">나의 학습</p><div class="dglass"><div><b><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5c-4 0-6.8-2.7-6.8-6.4 0-3.3 2.2-5.4 3.7-7.5.3 1.7 1.2 2.9 2.4 3.4-.3-3.2 1.3-6.2 3.8-8 .2 3 2 4.8 3.2 6.6.9 1.4 1.4 2.9 1.4 4.4 0 4.3-3 7.5-7.7 7.5z" fill="currentColor" stroke="none"/><path d="M12 21.5c-1.9 0-3.1-1.3-3.1-3 0-1.9 1.6-3 2.4-4.6.9 1.2 3.8 2.4 3.8 4.8 0 1.6-1.2 2.8-3.1 2.8z" fill="#FFE2B8" stroke="none"/></svg><span id="lsd">0</span></b>연속 학습일</div><div><b id="lsx">0</b>총 학습일</div><div><b id="lsn">0</b>누적 학습 문장</div></div></div>
+  <p class="lpts" id="lpts"></p>
   <div class="wkcard bdgcard"><div class="row"><b>연속 학습 배지</b><span class="hint" id="bdgn" style="margin:0"></span></div><div class="bdgs" id="bdgs"></div></div>
   <div class="wkcard"><div class="row"><b>이번 주</b><span class="hint" id="wkr" style="margin:0"></span></div><div class="wk" id="wk"></div></div>
   <p class="hint c" id="lnote"></p>
@@ -581,7 +596,7 @@ details.tp>summary>span:first-child,.set{font-weight:500}
 (function(){
   var $=function(i){return document.getElementById(i)};
   var GROUPS=[];
-  var CFG=window.APP_CONFIG||{},sb=null,ME=null,EN2ID={},SID2P={},SESS=[],RECS={},DFB=[],ASG=[],curAsg=null,lastAsg=null;
+  var CFG=window.APP_CONFIG||{},sb=null,ME=null,EN2ID={},SID2P={},SESS=[],PTS=[],RPR=[],RECS={},DFB=[],ASG=[],curAsg=null,lastAsg=null;
   var cur=[],idx=0,revealed=false,runId=0,sel={},curG=0,lastList=[],openT={},openS={},LV=0,mode="speak",bres={},bself={},bstate=null;var LVN=["","초급","중급","고급"];
   var noTts=!("speechSynthesis" in window)||typeof SpeechSynthesisUtterance==="undefined";
 
@@ -844,7 +859,7 @@ details.tp>summary>span:first-child,.set{font-weight:500}
     if(S.ins.every(function(i){return !i.value.trim();}))return;
     S.done=true;var ok=true;
     S.ins.forEach(function(i){var av=normW(i.value.trim()),aa=normW(i.dataset.a),good=av===aa||(ALTW[aa]||[]).indexOf(av)>=0||((ALTS[S.p[1]]||{})[aa]||[]).indexOf(av)>=0;i.classList.add(good?"ok":"no");if(!good)ok=false;i.disabled=true;});
-    bres[idx]=ok;if(ok)markProg(S.p,"b");if(S.p.id)pushRow("attempts",{sentence_id:S.p.id,correct:ok});if(!ok)addAuto(S.p);showMark(S.p);
+    bres[idx]=ok;if(ok){markProg(S.p,"b");addPt("b",S.p.id,1);}if(S.p.id)pushRow("attempts",{sentence_id:S.p.id,correct:ok});if(!ok)addAuto(S.p);showMark(S.p);
     var fb=$("blfb");fb.className="bfb "+(ok?"ok":"no");fb.classList.remove("hide");
     fb.innerHTML=ok?ic("check")+"정답!":"아쉬워요. 정답: <b></b>";
     if(!ok){fb.querySelector("b").textContent=S.p[1];}else{var s=document.createElement("div");s.style.fontWeight="400";s.textContent=S.p[1];fb.appendChild(s);}
@@ -927,10 +942,57 @@ details.tp>summary>span:first-child,.set{font-weight:500}
   function stats(){
     var L=loadLog(),days={},total=0;
     var tn=0,today=dkey(new Date());L.forEach(function(e){var k=dkey(new Date(e.t));total+=e.n;if(k===today)tn+=e.n;if(e.c===false)return; /* 중간에 그만둔 연습은 학습일(연속)에 안 셈 */days[k]=(days[k]||0)+e.n;});
-    var streak=0,d=new Date();
+    var rset=repSet(),streak=0,d=new Date();
     if(!days[today])d.setDate(d.getDate()-1);
-    while(days[dkey(d)]){streak++;d.setDate(d.getDate()-1);}
+    while(days[dkey(d)]||rset[dkey(d)]){streak++;d.setDate(d.getDate()-1);}
     return {L:L,days:days,total:total,tn:tn,td:!!days[today],streak:streak,nd:Object.keys(days).length};
+  }
+  /* ---- 포인트 · 연속 학습 복구 ----
+     빈칸 맞힌 문장 1점, 녹음 1문장 2점 (같은 문장은 하루 1번만)
+     하루 놓치면 다음 날까지: 포인트 100점 또는 미션(빈칸 20문장 / 녹음 10문장)으로 복구, 한 달 3번까지 */
+  var RP={cost:100,mb:20,mr:10,max:3};
+  function repSet(){var o={};RPR.forEach(function(x){o[x.day]=1;});return o;}
+  function ptBal(){var e=0,sp=0;PTS.forEach(function(x){e+=x.pts||0;});RPR.forEach(function(x){if(x.method==="points")sp+=RP.cost;});return e-sp;}
+  function addPt(kind,sid,pts){
+    if(!sb||!ME||!sid)return;
+    var day=dkey(new Date()),id=String(sid);
+    if(PTS.some(function(x){return x.day===day&&x.kind===kind&&String(x.sentence_id)===id;}))return;
+    PTS.push({day:day,kind:kind,sentence_id:id,pts:pts});
+    sb.from("points").upsert({user_id:ME.id,day:day,kind:kind,sentence_id:id,pts:pts},{onConflict:"user_id,day,kind,sentence_id",ignoreDuplicates:true}).then(netErr,function(){});
+    var c=$("rpcard");if(c)drawRepair(c.parentNode,c);
+  }
+  function repState(){
+    var s=stats(),n=new Date(),today=dkey(n),y=dkey(new Date(n.getFullYear(),n.getMonth(),n.getDate()-1)),y2=dkey(new Date(n.getFullYear(),n.getMonth(),n.getDate()-2)),rs=repSet();
+    if(s.days[y]||rs[y])return null;
+    if(!(s.days[y2]||rs[y2]))return null;
+    var run=0,d=new Date(n.getFullYear(),n.getMonth(),n.getDate()-2);while(s.days[dkey(d)]||rs[dkey(d)]){run++;d.setDate(d.getDate()-1);}
+    var mon=today.slice(0,7),used=RPR.filter(function(x){return x.created_at&&dkey(new Date(x.created_at)).slice(0,7)===mon;}).length;
+    var nb=0,nr=0;PTS.forEach(function(x){if(x.day===today){if(x.kind==="b")nb++;else if(x.kind==="r")nr++;}});
+    return {run:run,left:RP.max-used,bal:ptBal(),nb:nb,nr:nr};
+  }
+  function drawRepair(host,old){
+    var R=repState();
+    if(!R){if(old&&old.parentNode)old.parentNode.removeChild(old);return;}
+    var c=old||document.createElement("div");c.id="rpcard";c.className="rpcard";
+    if(R.left<=0){c.innerHTML='<h3>어제 학습을 놓쳤어요</h3><p class="hint">이번 달 복구 3번을 모두 썼어요. 오늘부터 다시 연속 학습을 시작해 봐요!</p>';if(!old)host.appendChild(c);return;}
+    var mOk=R.nb>=RP.mb||R.nr>=RP.mr,pOk=R.bal>=RP.cost;
+    c.innerHTML='<h3>'+ic("flame","fl")+' '+R.run+'일 연속 기록을 이어 붙일 수 있어요</h3>'+
+      '<p class="hint">어제 학습을 놓쳤어요. <b>오늘 안에</b> 아래 방법 중 하나로 복구하면 연속 기록이 이어져요. (이번 달 남은 복구 '+R.left+'번)</p>'+
+      '<div class="rpw"><div class="rpo"><b>포인트 '+RP.cost+'점으로 복구</b><small>보유 포인트 '+R.bal+'점</small>'+
+      '<button class="primary" id="rpp"'+(pOk?'':' disabled')+'>'+(pOk?'포인트로 복구하기':'포인트가 '+(RP.cost-R.bal)+'점 부족해요')+'</button></div>'+
+      '<div class="rpo"><b>미션으로 복구</b><small>오늘 빈칸 '+RP.mb+'문장 맞히기 또는 녹음 '+RP.mr+'문장</small>'+
+      '<div class="rpbar"><i style="width:'+Math.min(100,Math.round(R.nb/RP.mb*100))+'%"></i></div><small>빈칸 '+Math.min(R.nb,RP.mb)+' / '+RP.mb+'</small>'+
+      '<div class="rpbar"><i style="width:'+Math.min(100,Math.round(R.nr/RP.mr*100))+'%"></i></div><small>녹음 '+Math.min(R.nr,RP.mr)+' / '+RP.mr+'</small>'+
+      '<button class="primary" id="rpm"'+(mOk?'':' disabled')+'>'+(mOk?'미션 완료! 복구하기':'미션을 채우면 눌러요')+'</button></div></div><p class="rpm" id="rpmsg"></p>';
+    if(!old)host.appendChild(c);
+    var go=function(m){var b=c.querySelectorAll("button");Array.prototype.forEach.call(b,function(x){x.disabled=true;});
+      sb.rpc("repair_streak",{p_method:m}).then(function(r){
+        if(r&&r.error){var t=String(r.error.message||"");$("rpmsg").textContent=/limit/.test(t)?"이번 달 복구를 모두 썼어요.":/points/.test(t)?"포인트가 부족해요.":/mission/.test(t)?"미션을 아직 다 채우지 못했어요.":/already/.test(t)?"이미 복구했어요.":"복구하지 못했어요. 잠시 후 다시 해 주세요.";setTimeout(function(){drawRepair(host,c);},1800);return;}
+        RPR.push({day:r.data&&r.data.day?r.data.day:dkey(new Date(Date.now()-864e5)),method:m,created_at:new Date().toISOString()});
+        c.innerHTML='<h3>'+ic("flame","fl")+' 연속 기록이 다시 이어졌어요!</h3><p class="hint" style="margin:0">'+(m==="points"?"포인트 "+RP.cost+"점을 사용했어요.":"미션 완료! 정말 잘했어요.")+'</p>';
+        setTimeout(function(){if(c.parentNode)c.parentNode.removeChild(c);updStat();},2500);
+      },function(){$("rpmsg").textContent="인터넷 연결을 확인하고 다시 해 주세요.";setTimeout(function(){drawRepair(host,c);},1800);});};
+    var bp=c.querySelector("#rpp"),bm=c.querySelector("#rpm");if(bp&&pOk)bp.onclick=function(){go("points");};if(bm&&mOk)bm.onclick=function(){go("mission");};
   }
   function logSession(n,ok,tot,wrongIds,quit){
     if(!(n>0))return;
@@ -1008,6 +1070,7 @@ details.tp>summary>span:first-child,.set{font-weight:500}
     st.innerHTML=items.map(function(t){return "<span>"+t+"</span>";}).join('<span class="d"></span>');
     if(s.td&&MILES.indexOf(s.streak)>=0){var f0=st.firstChild;f0.classList.add("mile");f0.insertAdjacentHTML("beforeend"," 달성!");mileCelebrate(s.streak);}
     el.appendChild(st);
+    if(ME&&ME.role==="student")drawRepair(el,null);
     var bx=document.createElement("span");bx.style.cssText="display:flex;gap:6px";
     if(ME&&ME.role==="teacher"){var tb=document.createElement("a");tb.className="ghost";tb.href="teacher.html";tb.style.cssText="padding:6px 10px;font-size:14px;border-radius:10px;text-decoration:none";tb.textContent="선생님 화면";bx.appendChild(tb);}
     if(bx.childNodes.length)hr.appendChild(bx);
@@ -1291,7 +1354,7 @@ details.tp>summary>span:first-child,.set{font-weight:500}
   function entryText(e){var bk=e.m==="blank"||e.m==="prep";return (e.m==="prep"?"전치사 빈칸":bk?"빈칸 쓰기":"말하기")+" · "+e.lab+" · "+(bk?e.ok+"/"+e.tot+"개 정답":e.n+"문장"+(e.r?" ("+e.r+")":""));}
   function renderLog(){
     var s=stats();
-    $("lsd").textContent=s.streak;$("lsx").textContent=s.nd;$("lsn").textContent=s.total.toLocaleString();
+    $("lsd").textContent=s.streak;$("lpts").textContent="보유 포인트 "+ptBal()+"점 · 빈칸 맞히면 1점, 녹음하면 2점";$("lsx").textContent=s.nd;$("lsn").textContent=s.total.toLocaleString();
     var nk0=getNick();$("lhs").textContent=(nk0?nk0+"님의 학습":"나의 학습");
     var now=new Date(),mon=new Date(now.getFullYear(),now.getMonth(),now.getDate()-((now.getDay()+6)%7)),wk=$("wk"),tdk=dkey(now);wk.innerHTML="";
     ["월","화","수","목","금","토","일"].forEach(function(n,i){
@@ -1523,6 +1586,7 @@ details.tp>summary>span:first-child,.set{font-weight:500}
       });
     }).then(function(r){
       if(r&&r.error)throw r.error;
+      addPt("r",sid,2);
       if(row.feedback)fbRecAdd(sid,row);
       RECS[sid]={sentence_id:sid,path:path,feedback:row.feedback,feedback_at:row.feedback_at,updated_at:now,first_path:full?row.first_path:null,first_at:full?row.first_at:null};
       if(full&&drop)sb.storage.from("recordings").remove([drop]).then(netErr,function(){});
@@ -2019,7 +2083,9 @@ details.tp>summary>span:first-child,.set{font-weight:500}
         sb.rpc("my_teacher_info").then(function(r){return r&&!r.error&&r.data?r.data:[];},function(){return [];}),
         loadDfb(),
         fetchAll(function(a,b){return sb.from("progress").select("sentence_id,spoke,blanked,updated_at").eq("user_id",ME.id).range(a,b);}).catch(function(){return [];}),
-        sb.from("cat_order").select("grp,data").then(function(r){return r&&!r.error&&r.data?r.data:[];},function(){return [];})
+        sb.from("cat_order").select("grp,data").then(function(r){return r&&!r.error&&r.data?r.data:[];},function(){return [];}),
+        sb.from("points").select("day,kind,sentence_id,pts").eq("user_id",ME.id).range(0,9999).then(function(r){return r&&!r.error&&r.data?r.data:[];},function(){return [];}),
+        sb.from("streak_repairs").select("day,method,created_at").eq("user_id",ME.id).then(function(r){return r&&!r.error&&r.data?r.data:[];},function(){return [];})
       ]);
     }).then(function(res){
       var TI=res[5][0];
@@ -2037,6 +2103,7 @@ details.tp>summary>span:first-child,.set{font-weight:500}
       RECS={};res[3].forEach(function(x){RECS[x.sentence_id]=x;});
       DFB=res[6]||[];
       PROG={};(res[7]||[]).forEach(function(x){PROG[x.sentence_id]={s:!!x.spoke,b:!!x.blanked,t:Date.parse(x.updated_at)||0};});
+      PTS=(res[9]||[]).map(function(x){x.sentence_id=String(x.sentence_id);return x;});RPR=res[10]||[];
       ASG=res[4];lastRefresh=Date.now();
       flushRows();
       if(!GROUPS.length){$("loadmsg").textContent="아직 등록된 문장이 없어요. 선생님께 알려 주세요.";return;}
@@ -2095,7 +2162,7 @@ details.tp>summary>span:first-child,.set{font-weight:500}
   $("logout2").onclick=function(){$("logout2").classList.add("hide");$("logout").onclick();};
   $("logout").onclick=function(){
     stop();
-    var done=function(){ME=null;QS=[];QQ=null;updAsk();notes={};SESS=[];RECS={};ASG=[];GROUPS=[];$("logout2").classList.add("hide");show("gate");gateMsg("로그아웃했어요.");};
+    var done=function(){ME=null;QS=[];QQ=null;updAsk();notes={};SESS=[];PTS=[];RPR=[];RECS={};ASG=[];GROUPS=[];$("logout2").classList.add("hide");show("gate");gateMsg("로그아웃했어요.");};
     sb.auth.signOut().then(done,done);
   };
   $("pwgo").onclick=tryLogin;
