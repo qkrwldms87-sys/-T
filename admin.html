@@ -66,6 +66,15 @@ details.tp>summary{padding:9px 12px;cursor:pointer;font-size:14px;display:flex;j
 details.tp .chips{padding:0 12px 12px}
 .sec{font-size:13px;font-weight:700;color:var(--sub);margin:12px 0 6px}
 .rec{border-top:1px solid var(--line);padding:12px 0}
+.rec.on{background:#FFF6D6;box-shadow:-10px 0 0 #FFF6D6,10px 0 0 #FFF6D6}
+.rec .pick{width:18px;height:18px;margin:0;accent-color:var(--pri);cursor:pointer}
+.selall{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sub);margin:4px 0 2px;cursor:pointer}
+.selall input{width:18px;height:18px;margin:0;accent-color:var(--pri)}
+#mvbar{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:50;width:min(980px,calc(100% - 24px));background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+#mvbar select{font-size:14px;padding:7px 8px;border-radius:8px;border:0;background:var(--bg);color:var(--ink);max-width:230px}
+#mvbar .ghost{color:var(--bg);border-color:rgba(255,255,255,.4)}
+#mvbar b{white-space:nowrap}
+#mvmsg:empty{display:none}
 .rec:first-child{border-top:0}
 .rec audio{width:100%;max-width:360px;height:36px}
 .new{color:var(--no);font-weight:700;font-size:12px}
@@ -162,6 +171,12 @@ details.tp .chips{padding:0 12px 12px}
     </div>
 
     <div id="slist"></div>
+    <div id="mvbar" class="hide">
+      <div class="row"><b id="mvcount">0개 선택</b><span style="opacity:.75;font-size:13px">→ 옮길 곳</span>
+        <select id="mvg" aria-label="옮길 탭"></select><select id="mvt" aria-label="옮길 주제"></select><select id="mvs" aria-label="옮길 소주제"></select>
+        <span class="sp"></span><button class="primary sm" id="mvgo">옮기기</button><button class="ghost sm" id="mvclear">선택 해제</button></div>
+      <div class="msg" id="mvmsg" style="margin-top:4px"></div>
+    </div>
   </section>
   <p class="hint">저장하면 학생 앱을 새로고침할 때 바로 반영돼요. 새 문장은 그 소주제의 맨 끝에 들어가요. 문장을 삭제하면 학생들의 그 문장 오답 노트·빈칸 기록·녹음 기록도 함께 지워지니, 고칠 때는 삭제보다 수정을 쓰세요.</p>
   </div>
@@ -386,8 +401,11 @@ details.tp .chips{padding:0 12px 12px}
   function rowEl(r,showLoc){
     var sp=splitKo(r.ko),ed=el("button",{cls:"ghost sm",text:"수정"});ed.onclick=function(){openForm(r);};
     var lv=el("span",{cls:"pill",text:"난이도 "+(r.lv||1)});
-    return el("div",{cls:"rec"},[
-      el("div",{cls:"row"},[el("span",{cls:"muted",style:"font-size:12px",text:"#"+r.id}),showLoc?el("span",{cls:"hint",style:"margin:0",text:r.grp+" › "+r.topic.replace(/^\d+\.\s*/,"")+" › "+r.sub}):null,el("span",{cls:"sp"}),lv,r.story?el("span",{cls:"pill",text:"이야기"}):null,ed]),
+    var ck=el("input",{type:"checkbox",cls:"pick","aria-label":"#"+r.id+" 선택"});ck.checked=!!SEL[r.id];
+    var box=el("div",{cls:"rec"+(SEL[r.id]?" on":"")});
+    ck.onchange=function(){if(ck.checked)SEL[r.id]=1;else delete SEL[r.id];box.classList.toggle("on",ck.checked);updBar();syncAll();};
+    return fillRec(box,[
+      el("div",{cls:"row"},[ck,el("span",{cls:"muted",style:"font-size:12px",text:"#"+r.id}),showLoc?el("span",{cls:"hint",style:"margin:0",text:r.grp+" › "+r.topic.replace(/^\d+\.\s*/,"")+" › "+r.sub}):null,el("span",{cls:"sp"}),lv,r.story?el("span",{cls:"pill",text:"이야기"}):null,ed]),
       el("div",{cls:"ko",style:"white-space:pre-line;margin-top:4px",text:sp[0]}),
       el("div",{cls:"en",style:"white-space:pre-line",text:r.en}),
       sp[1]?el("div",{cls:"hint",style:"margin:4px 0 0",text:"힌트: "+sp[1]}):null,
@@ -395,16 +413,57 @@ details.tp .chips{padding:0 12px 12px}
       r.alts?el("div",{cls:"hint",style:"margin:4px 0 0",text:"대체 정답: "+altsText(r.alts)}):null
     ]);
   }
+  function fillRec(box,kids){kids.forEach(function(k){if(k)box.appendChild(k);});return box;}
+  /* ---- 여러 문장 한 번에 옮기기 ---- */
+  var SEL={},SHOWN=[];
+  function selCount(){return Object.keys(SEL).length;}
+  function selAllEl(rows,label){
+    var c=el("input",{type:"checkbox",id:"selall"});
+    var lab=el("label",{cls:"selall"},[c,label]);
+    c.onchange=function(){rows.forEach(function(r){if(c.checked)SEL[r.id]=1;else delete SEL[r.id];});drawList();updBar();};
+    return lab;
+  }
+  function syncAll(){var c=$("selall");if(!c)return;var n=SHOWN.filter(function(r){return SEL[r.id];}).length;c.checked=SHOWN.length>0&&n===SHOWN.length;c.indeterminate=n>0&&n<SHOWN.length;}
+  function mvG(){return STREE.filter(function(g){return g.n===$("mvg").value;})[0];}
+  function mvT(){var g=mvG();return g&&g.topics.filter(function(t){return t.n===$("mvt").value;})[0];}
+  function mvTopics(val){var g=mvG();var ts=$("mvt");ts.innerHTML="";(g?g.topics:[]).forEach(function(t){ts.appendChild(el("option",{value:t.n,text:t.n}));});if(val!=null)ts.value=val;mvSubs();}
+  function mvSubs(val){var t=mvT();fillSel($("mvs"),t?t.subs.map(function(x){return x.n;}):[],val,"➕ 새 소주제 만들기");if(!t||!t.subs.length)$("mvs").value=NEW;}
+  function updBar(){
+    var n=selCount(),bar=$("mvbar");bar.classList.toggle("hide",!n);document.body.style.paddingBottom=n?"110px":"";
+    $("mvcount").textContent=n+"개 선택";
+    if(n&&!bar.dataset.ready){bar.dataset.ready="1";var c=cur();
+      fillSel($("mvg"),STREE.map(function(g){return g.n;}),c.g&&c.g.n,null);mvTopics(c.t&&c.t.n);msg("mvmsg","");}
+    if(!n)delete bar.dataset.ready;
+  }
+  $("mvg").onchange=function(){mvTopics();};
+  $("mvt").onchange=function(){mvSubs();};
+  $("mvclear").onclick=function(){SEL={};drawList();updBar();};
+  $("mvgo").onclick=function(){
+    var ids=Object.keys(SEL).map(Number),g=mvG(),t=mvT(),sub=$("mvs").value;
+    if(!ids.length||!g||!t){msg("mvmsg","옮길 탭과 주제를 골라 주세요.","bad");return;}
+    if(sub===NEW){sub=(prompt("'"+t.n+"' 안에 만들 새 소주제 이름","")||"").trim();if(!sub)return;}
+    if(!confirm(ids.length+"개 문장을 옮길까요?\n→ "+g.n+" › "+t.n+" › "+sub+"\n\n학생 기록(진행률·녹음·오답 노트)은 그대로 남아요."))return;
+    var patch={grp:g.n,sec:t.sec||null,topic:t.n,sub:sub},chunks=[];
+    for(var i=0;i<ids.length;i+=200)chunks.push(ids.slice(i,i+200));
+    $("mvgo").disabled=true;msg("mvmsg","옮기는 중…");
+    chunks.reduce(function(pr,ch){return pr.then(function(){return sb.from("sentences").update(patch).in("id",ch).then(chk);});},Promise.resolve())
+      .then(function(){SEL={};$("mvgo").disabled=false;$("sq").value="";return loadS(true);})
+      .then(function(){goTo(g.n,t.n,sub);updBar();
+        $("slist").insertBefore(el("p",{cls:"msg good",text:ids.length+"개 문장을 옮겼어요 ✓"}),$("slist").firstChild);})
+      .catch(function(e){$("mvgo").disabled=false;msg("mvmsg",/policy|permission/i.test(errText(e))?"권한이 없어요. 관리자 계정인지 확인해 주세요.":errText(e),"bad");});
+  };
   function drawList(){
     var box=$("slist");box.innerHTML="";var q=$("sq").value.trim().toLowerCase();
     $("snav").classList.toggle("hide",!!q);$("sgtabs").classList.toggle("hide",!!q);
     if(q){
       var hits=SROWS.filter(function(r){return (r.ko+" "+r.en+" "+(r.note||"")).toLowerCase().indexOf(q)>=0;});
       box.appendChild(el("p",{cls:"hint",text:"찾은 문장 "+hits.length+"개"+(hits.length>100?" (앞의 100개만 표시)":"")}));
-      hits.slice(0,100).forEach(function(r){box.appendChild(rowEl(r,true));});return;
+      SHOWN=hits.slice(0,100);if(SHOWN.length)box.appendChild(selAllEl(SHOWN,"찾은 문장 모두 선택"));
+      SHOWN.forEach(function(r){box.appendChild(rowEl(r,true));});syncAll();return;
     }
-    var c=cur();if(!c.s){box.appendChild(el("div",{cls:"empty",text:"문장이 없어요."}));return;}
-    c.s.rows.forEach(function(r){box.appendChild(rowEl(r,false));});
+    var c=cur();if(!c.s){SHOWN=[];box.appendChild(el("div",{cls:"empty",text:"문장이 없어요."}));return;}
+    SHOWN=c.s.rows;box.appendChild(selAllEl(SHOWN,"이 소주제 문장 모두 선택 ("+SHOWN.length+")"));
+    c.s.rows.forEach(function(r){box.appendChild(rowEl(r,false));});syncAll();
   }
   function altsText(a){return Object.keys(a||{}).map(function(k){return k+"="+(a[k]||[]).join(",");}).join("; ");}
   function parseAlts(t){
