@@ -444,9 +444,10 @@ details.tp .chips{padding:0 12px 12px}
   function loadStudents(){
     return Promise.all([sb.rpc("teacher_student_summary"),
       sb.from("profiles").select("*").eq("teacher_id",ME.id).then(function(r){return r.error?[]:(r.data||[]);},function(){return [];}),
-      sb.from("streak_repairs").select("user_id,day,method,created_at").then(function(r){return r.error?[]:(r.data||[]);},function(){return [];})
-    ]).then(function(rs){var r=rs[0],PU={},RP={};rs[1].forEach(function(x){PU[x.id]=x;});rs[2].forEach(function(x){(RP[x.user_id]=RP[x.user_id]||[]).push(x);});
-      STU=chk(r)||[];STUMAP={};STU.forEach(function(s){var p=PU[s.id]||{};s.paid_until=p.paid_until||null;s.course=p.course;s.rep=RP[s.id]||[];STUMAP[s.id]=s;});
+      sb.from("streak_repairs").select("user_id,day,method,created_at").then(function(r){return r.error?[]:(r.data||[]);},function(){return [];}),
+      sb.from("points").select("user_id,pts").range(0,49999).then(function(r){return r.error?[]:(r.data||[]);},function(){return [];})
+    ]).then(function(rs){var r=rs[0],PU={},RP={},PT={};rs[1].forEach(function(x){PU[x.id]=x;});rs[2].forEach(function(x){(RP[x.user_id]=RP[x.user_id]||[]).push(x);if(x.method==="points")PT[x.user_id]=(PT[x.user_id]||0)-100;});rs[3].forEach(function(x){PT[x.user_id]=(PT[x.user_id]||0)+(x.pts||0);});
+      STU=chk(r)||[];STUMAP={};STU.forEach(function(s){var p=PU[s.id]||{};s.paid_until=p.paid_until||null;s.course=p.course;s.rep=RP[s.id]||[];s.pts=PT[s.id]||0;STUMAP[s.id]=s;});
       drawStudents();fillRecFilter();fillQFilter();loadRecs(true);
     }).catch(function(e){alert("학생 목록을 불러오지 못했어요: "+errText(e));});
   }
@@ -454,7 +455,7 @@ details.tp .chips{padding:0 12px 12px}
     var t=$("stbl");t.innerHTML="";
     $("sempty").classList.toggle("hide",STU.length>0);
     if(!STU.length)return;
-    t.appendChild(el("tr",null,["이름 (아이디)","이용 기간","연속","최근 학습","7일 문장","빈칸 정답률 (30일)","오답 노트","새 녹음"].map(function(h,i){return el("th",{cls:i?"num":"",text:h});})));
+    t.appendChild(el("tr",null,["이름 (아이디)","이용 기간","연속","포인트","최근 학습","7일 문장","빈칸 정답률 (30일)","오답 노트","새 녹음"].map(function(h,i){return el("th",{cls:i?"num":"",text:h});})));
     STU.forEach(function(s){
       var st=streak((s.days||[]).concat((s.rep||[]).map(function(x){return x.day;}))),mon=dkey(new Date()).slice(0,7),rpm=(s.rep||[]).filter(function(x){return x.created_at&&dkey(new Date(x.created_at)).slice(0,7)===mon;}).length,rate=s.blank_tot?Math.round(s.blank_ok/s.blank_tot*100):null;
       var rp=rate===null?el("span",{cls:"muted",text:"–"}):el("span",{cls:"pill "+(rate>=80?"ok":rate>=60?"warn":"no"),text:rate+"% ("+s.blank_ok+"/"+s.blank_tot+")"});
@@ -464,6 +465,7 @@ details.tp .chips{padding:0 12px 12px}
         el("td",null,[el("b",{text:s.name||"(이름 없음)"})," ",el("span",{cls:"muted",text:shortId(s)}),s.course?el("span",{cls:"pill cpill",text:CNAME[s.course]||s.course}):null,qOpenN(s.id)?el("span",{cls:"new",style:"margin-left:6px",text:"질문 "+qOpenN(s.id)}):null]),
         el("td",{cls:"num","data-l":"이용"},[periodPill(s.paid_until)]),
         stTd,
+        el("td",{cls:"num","data-l":"포인트",text:s.pts?s.pts+"점":"–"}),
         el("td",{cls:"num"+(isT?" tdy":""),"data-l":"최근",text:ago(s.last_at)}),
         el("td",{cls:"num","data-l":"7일",text:String(s.week_n||0)+"문장"}),
         el("td",{cls:"num","data-l":"정답률"},[rp]),
