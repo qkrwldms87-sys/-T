@@ -2271,7 +2271,8 @@ details.tp>summary>span:first-child,.set{font-weight:500}
         sb.from("points").select("day,kind,sentence_id,pts").eq("user_id",ME.id).range(0,9999).then(function(r){return r&&!r.error&&r.data?r.data:[];},function(){return [];}),
         sb.from("streak_repairs").select("day,method,created_at").eq("user_id",ME.id).then(function(r){return r&&!r.error&&r.data?r.data:[];},function(){return [];}),
         sb.from("avatars").select("*").eq("user_id",ME.id).maybeSingle().then(function(r){return r&&!r.error?r.data:"x";},function(){return "x";}),
-        sb.from("item_buys").select("item,price").eq("user_id",ME.id).then(function(r){return r&&!r.error&&r.data?r.data:[];},function(){return [];})
+        sb.from("item_buys").select("item,price").eq("user_id",ME.id).then(function(r){return r&&!r.error&&r.data?r.data:[];},function(){return [];}),
+        sb.from("shop_items").select("id,price").then(function(r){return r&&!r.error&&r.data?r.data:[];},function(){return [];})
       ]);
     }).then(function(res){
       var TI=res[5][0];
@@ -2289,7 +2290,7 @@ details.tp>summary>span:first-child,.set{font-weight:500}
       RECS={};res[3].forEach(function(x){RECS[x.sentence_id]=x;});
       DFB=res[6]||[];
       PROG={};(res[7]||[]).forEach(function(x){PROG[x.sentence_id]={s:!!x.spoke,b:!!x.blanked,t:Date.parse(x.updated_at)||0};});
-      PTS=(res[9]||[]).map(function(x){x.sentence_id=String(x.sentence_id);return x;});RPR=res[10]||[];AV=res[11]==="x"?undefined:(res[11]||null);BUYS=res[12]||[];
+      PTS=(res[9]||[]).map(function(x){x.sentence_id=String(x.sentence_id);return x;});RPR=res[10]||[];AV=res[11]==="x"?undefined:(res[11]||null);BUYS=res[12]||[];(res[13]||[]).forEach(function(x){if(AVI[x.id])AVI[x.id].p=x.price;}); /* 가격은 Supabase shop_items 표를 따라요 */
       ASG=res[4];lastRefresh=Date.now();
       flushRows();
       if(!GROUPS.length){$("loadmsg").textContent="아직 등록된 문장이 없어요. 선생님께 알려 주세요.";return;}
