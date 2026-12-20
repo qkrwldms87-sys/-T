@@ -71,6 +71,7 @@ label.chk{font-size:14px;color:var(--sub);display:flex;gap:6px;align-items:cente
   <p class="hint">한 줄에 하나씩 “영어단어, 뜻”으로 입력하세요. 쉼표나 탭으로 구분하고, 엑셀에서 복사해 붙여넣어도 됩니다. 이 칸을 열어 두면 위에서 고른 Day 대신 입력한 단어로 시험을 봅니다.</p></details>
   <div class="row">
     <label class="chk"><input type="checkbox" id="auto" checked> 문제마다 소리 자동 재생</label>
+    <label class="chk">발음 <select id="acc"><option value="us">🇺🇸 미국</option><option value="gb">🇬🇧 영국</option><option value="au">🇦🇺 호주</option></select></label>
     <label class="chk"><input type="checkbox" id="shuf" checked> 순서 섞기</label>
     <label class="chk">문항 수 <select id="cnt"><option value="0">전체</option><option value="10">10</option><option value="20" selected>20</option><option value="40">40</option></select></label>
   </div>
@@ -125,6 +126,7 @@ label.chk{font-size:14px;color:var(--sub);display:flex;gap:6px;align-items:cente
 </section>
 </main>
 
+<script src="config.js"></script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)};
@@ -411,7 +413,43 @@ label.chk{font-size:14px;color:var(--sub);display:flex;gap:6px;align-items:cente
   };
   var noTts=!("speechSynthesis" in window)||typeof SpeechSynthesisUtterance==="undefined";
   function note(m){var n=$("ttsnote");n.textContent=m;n.classList.toggle("hide",!m);}
+  /* ---- 구글 AI 원어민 음성 (voice.html로 만든 mp3) · 없으면 휴대폰 음성 ---- */
+  var CFG=window.APP_CONFIG||{},AIMISS={},aiA=null,aiTok=0,aiUnlocked=false;
+  try{var sa=localStorage.getItem("wordquiz-acc");if(sa&&/^(us|gb|au)$/.test(sa))$("acc").value=sa;}catch(e){}
+  $("acc").onchange=function(){try{localStorage.setItem("wordquiz-acc",this.value);}catch(e){}};
+  function wslug(w){return String(w).toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"");}
+  function aiUrl(t){
+    var k=wslug(t);if(!k||!CFG.SUPABASE_URL)return null;
+    var u=CFG.SUPABASE_URL.replace(/\/$/,"")+"/storage/v1/object/public/tts/w-"+($("acc").value||"us")+"/"+k+".mp3";
+    return AIMISS[u]?null:u;
+  }
+  function aiEl(){if(!aiA){aiA=new Audio();aiA.preload="auto";}return aiA;}
+  function aiStop(){aiTok++;if(aiA){try{aiA.pause();}catch(e){}aiA.onerror=aiA.onended=null;}}
+  /* 아이폰: 첫 터치 때 한 번 소리 없이 재생해 둬야 나중에 자동 재생이 돼요 */
+  function aiUnlock(){
+    if(aiUnlocked)return;aiUnlocked=true;
+    try{var a=aiEl();a.muted=true;a.src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";var pr=a.play();
+      var back=function(){if(String(a.src).indexOf("data:")===0){try{a.pause();}catch(e){}a.muted=false;}};if(pr&&pr.then)pr.then(back,back);else back();}catch(e){}
+  }
+  document.addEventListener("click",aiUnlock,true);document.addEventListener("touchend",aiUnlock,true);document.addEventListener("keydown",aiUnlock,true);
   function speak(t){
+    var au=aiUrl(t);
+    if(au){
+      aiStop();try{if(!noTts)speechSynthesis.cancel();}catch(e){}
+      var my=aiTok,a=aiEl(),started=false,safety=0;
+      function fallback(){if(my!==aiTok)return;clearTimeout(safety);AIMISS[au]=1;aiStop();ttsSpeak(t);}
+      a.onerror=fallback;
+      a.onended=function(){if(my===aiTok)note("");};
+      safety=setTimeout(function(){if(my===aiTok&&!started)fallback();},6000);
+      a.muted=false;a.src=au;a.playbackRate=1.0;
+      var pr=a.play();
+      if(pr&&pr.then)pr.then(function(){started=true;clearTimeout(safety);note("");},function(e){if(my!==aiTok)return;clearTimeout(safety);if(e&&e.name==="NotAllowedError"){aiStop();ttsSpeak(t);}else fallback();});
+      else started=true;
+      return;
+    }
+    ttsSpeak(t);
+  }
+  function ttsSpeak(t){
     if(noTts){note("이 화면에서는 음성을 지원하지 않아요. 링크를 Safari나 Chrome에서 열어 보세요.");return;}
     try{
       if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();}
@@ -506,7 +544,7 @@ label.chk{font-size:14px;color:var(--sub);display:flex;gap:6px;align-items:cente
     fromNotes=false;begin(l);
   };
   $("say").onclick=function(){speak(order[idx].w)};
-  $("quit").onclick=function(){try{speechSynthesis.cancel()}catch(e){};show(fromNotes?"notes":"setup")};
+  $("quit").onclick=function(){aiStop();try{speechSynthesis.cancel()}catch(e){};show(fromNotes?"notes":"setup")};
   $("again").onclick=function(){show(fromNotes?"notes":"setup")};
   $("all").onclick=function(){Object.keys(BOOKS[curBook]).forEach(function(d){sel[d]=true});drawDays();};
   $("none").onclick=function(){sel={};drawDays();};
