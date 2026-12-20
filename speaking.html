@@ -442,10 +442,10 @@ details.tp>summary>span:first-child,.set{font-weight:500}
 .avov .stp{font-size:12px;color:var(--pri);font-weight:800;letter-spacing:1px}
 .avov h3{margin:6px 0 4px;font-size:21px}.avov .sb{font-size:14px;color:var(--sub);margin:0 0 12px}
 .avov .big{width:170px;height:196px;margin:6px auto 10px;border-radius:20px}
-.avov .cols{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:6px 0}
+.avov .cols{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:6px 0}
 .avov .cols button{aspect-ratio:1;border-radius:50%;border:3px solid transparent;padding:0}
 .avov .cols button.on{border-color:var(--ink);box-shadow:0 0 0 3px var(--card) inset}
-.avov .cols.sm{grid-template-columns:repeat(8,1fr);gap:7px}.avov .cols.sm button{border-width:2px}
+.avov .cols.sm{grid-template-columns:repeat(10,1fr);gap:6px}.avov .cols.sm button{border-width:2px}
 .avov .lbl{font-size:13px;font-weight:700;margin:14px 0 6px}
 .avov .cnt{font-size:12px;color:var(--sub);text-align:right;margin:-6px 0 0}
 .avov .msg{font-size:13px;color:var(--no);min-height:18px;margin:6px 0}
@@ -541,6 +541,7 @@ details.tp>summary>span:first-child,.set{font-weight:500}
 .endk{margin:8px 0 0;font-size:13.5px;color:var(--sub)}
 /* 피드백함 질문 줄: 선생님 그로우미 얼굴 */
 .qbar .fbav{width:40px;height:40px;cursor:default}.qbar>span{flex:1;min-width:0}
+.avov .cols button[data-c="#FAF6F1"]:not(.on){box-shadow:inset 0 0 0 1.5px #E3D6CE}
 /* 하단 바: 목록이 짧으면 카드 바로 아래, 길면 화면 아래에 떠서 따라와요 */
 #setup.card{padding-bottom:24px}
 #dock{position:sticky;left:auto;transform:none;width:auto;max-width:none;margin-top:18px}
@@ -1148,7 +1149,7 @@ details.tp>summary>span:first-child,.set{font-weight:500}
     sfx(AVMV[k],true);}
   function sfxBtnDraw(){var b=$("sfxbtn");if(!b)return;var on=sfxOn();b.textContent=on?"켜짐":"꺼짐";b.classList.toggle("off",!on);}
   /* ---- GROW 캐릭터: 닉네임 · 색 · 기분(자동) · 아이템 (포인트로 구매, 배경은 무료) ---- */
-  var AVC=[["#FFA184","코랄"],["#FF8A65","진한 코랄"],["#FFB59A","살구"],["#FFC98B","귤"],["#FFE08A","레몬"],["#A8DDB5","민트"],["#A9CFF2","하늘"],["#C9B8F0","라벤더"]];
+  var AVC=[["#FFB29A","코랄"],["#FFB0AC","피치 핑크"],["#FF9877","진한 코랄"],["#FFC98B","귤"],["#FFE08A","레몬"],["#A8DDB5","민트"],["#A9CFF2","하늘"],["#C9B8F0","라벤더"],["#FAF6F1","크림"],["#4E4649","차콜"]];
   var AVT=[["wear","옷"],["acc","잡화"],["prop","소품"],["bg","배경"]];
   var AVI={
     hoodie:{n:"후드티",s:"top",t:"wear",p:150},knit:{n:"니트",s:"top",t:"wear",p:150},knit_pink:{n:"핑크 니트",s:"top",t:"wear",p:150},knit_mint:{n:"민트 니트",s:"top",t:"wear",p:150},knit_navy:{n:"네이비 니트",s:"top",t:"wear",p:150},knit_brown:{n:"브라운 니트",s:"top",t:"wear",p:150},
@@ -1167,7 +1168,7 @@ details.tp>summary>span:first-child,.set{font-weight:500}
   var KNIT={knit:["#F4ECDD","#E6D7BE","#D6C3A2"],knit_pink:["#F6D3D8","#EDBCC4","#DDA3AD"],knit_mint:["#D3ECDD","#BEDFCB","#A5CDB5"],knit_navy:["#56648A","#4A5679","#3E4968"],knit_brown:["#B08A6E","#9E7A5F","#8A6A52"],dot_pink:["#F6D3D8","#EDBCC4","#DDA3AD","#FFFFFF"],dot_navy:["#56648A","#4A5679","#3E4968","#F4ECDD"],dot_mint:["#D3ECDD","#BEDFCB","#A5CDB5","#FFFFFF"],dot_yellow:["#F6E3A1","#EBD283","#DCC06A","#FFFFFF"],dot_brown:["#B08A6E","#9E7A5F","#8A6A52","#F4ECDD"],dot_red:["#E5574B","#D04A40","#B83E35","#FFFFFF"]};
   var BEANIE={beanie:["#F0E6D8","#E4D6C2","#CDBCA4"],beanie_red:["#E5544B","#D2463E","#B83A33"],beanie_navy:["#4A5679","#3E4968","#323B57"],beanie_pink:["#F3C2CB","#E9AEB9","#D898A5"],beanie_mint:["#CBE7D6","#B5DAC4","#9CC8AD"]};
     function avDraw(o){
-     o=o||{};var C=o.col||"#FFA184",id="av"+(++avUid),w=o.items||{},f=o.mood||"base",t=-4;
+     o=o||{};var C=o.col||"#FFB29A";if(C==="#FFA184")C="#FFB29A";id="av"+(++avUid),w=o.items||{},f=o.mood||"base",t=-4;
      if(f==="sad2")t=14;if(f==="sad1")t=10;if(f==="joy")t=-6;var wave=(f==="joy"||o.wv)&&!w.hand;
      var LA='M76 128 Q50 126 32 146 Q22 160 36 166 Q46 168 58 158 Q66 154 76 156 Z';
      var RA=wave?'M123 133 Q145 122 157 100 Q165 88 175 93 Q183 100 176 112 Q159 140 130 155 Z':'M108 136 L124 128 Q150 128 166 148 Q176 164 162 168 Q152 170 142 158 Q134 154 124 156 L108 160 Z';
@@ -1224,7 +1225,10 @@ details.tp>summary>span:first-child,.set{font-weight:500}
      if(w.hand==="mic")s+='<path d="M160 162 L150 138" stroke="#5E5E66" stroke-width="6" stroke-linecap="round"/><circle cx="148" cy="132" r="9" fill="#9A9AA4"/>'+hand;
      if(w.hand==="book")s+='<g transform="rotate(-12 160 146)"><rect x="146" y="130" width="28" height="34" rx="3" fill="#6FB38A"/><rect x="149" y="133" width="22" height="28" rx="2" fill="#8CC9A3"/><path d="M153 141h14M153 147h10" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g>'+hand;
      if(w.hand==="balloon")s+='<path d="M163 158 Q172 124 164 98" stroke="#B9A9A2" stroke-width="1.6" fill="none"/><circle cx="164" cy="70" r="27" fill="#FF8FA0"/><path d="M160 96 l4 5 4 -5z" fill="#F27C8F"/><path d="M150 58 q5-9 14-9" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".6"/>'+hand;
-     s+='</g>';return s+'</svg>';
+     s+='</g>';s+='</svg>';
+     if(C==="#FAF6F1")s=s.split('fill="#FAF6F1"').join('fill="#FAF6F1" stroke="#E3D6CE" stroke-width="2" paint-order="stroke"'); /* 크림: 흰 화면에서도 보이게 연한 테두리 */
+     if(C==="#4E4649")s=s.split('#43302A').join('#FFFFFF').split('#8A5446').join('#F4B6A3').split('#2A1C16').join('#EFE6E1'); /* 차콜: 눈·입·안경을 밝게 */
+     return s;
     }
   function avEq(){return (AV&&AV.equipped&&typeof AV.equipped==="object")?AV.equipped:{};}
   /* 기분은 학습 기록으로 자동: 오늘 20문장↑ 신남 · 오늘 공부 기분 좋음 · 어제 공부 기본 · 어제 놓침 시무룩 · 2일↑ 슬픔 */
@@ -1235,7 +1239,7 @@ details.tp>summary>span:first-child,.set{font-weight:500}
   }
   function avSVG(mood){if(!AV)return "";return avDraw({col:AV.color,mood:mood||avMood(),items:avEq()});}
   /* 피드백 알림용: 선생님 그로우미 얼굴 (선생님 화면에서 꾸민 모습 · 손 소품은 빼요) */
-  function avFace(){if(!TAV)return "";var eq=JSON.parse(JSON.stringify(TAV.equipped||{}));delete eq.hand;delete eq.bg;return avDraw({col:TAV.color||"#FFA184",mood:"good",items:eq}).replace('viewBox="0 0 200 230"','viewBox="28 20 144 144"');}
+  function avFace(){if(!TAV)return "";var eq=JSON.parse(JSON.stringify(TAV.equipped||{}));delete eq.hand;delete eq.bg;return avDraw({col:TAV.color||"#FFB29A",mood:"good",items:eq}).replace('viewBox="0 0 200 230"','viewBox="28 20 144 144"');}
   /* 이용 기간이 끝났을 때: 내 그로우미(기본 표정) + 안내 */
   function endScreen(t){var m=$("loadmsg");m.innerHTML="";
     if(AV){var g=document.createElement("div");g.className="endav gav";g.style.background=avBg(avEq());g.innerHTML=avDraw({col:AV.color,mood:"base",items:avEq()});m.appendChild(g);}

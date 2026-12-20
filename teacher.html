@@ -153,7 +153,7 @@ details.tp .chips{padding:0 12px 12px}
 .avov .face{width:76px;height:76px;border-radius:50%;overflow:hidden;background:#FFE6DC}
 .avov .pvl{font-size:12px;color:var(--sub);text-align:center;margin-top:4px}
 .avov .lbl{font-size:13px;font-weight:700;margin:14px 0 6px}
-.avov .cols{display:grid;grid-template-columns:repeat(8,1fr);gap:7px}
+.avov .cols{display:grid;grid-template-columns:repeat(10,1fr);gap:7px}
 .avov .cols button{aspect-ratio:1;border-radius:50%;border:2px solid transparent;padding:0;cursor:pointer}
 .avov .cols button.on{border-color:var(--ink);box-shadow:0 0 0 3px var(--card) inset}
 .avov .tabs2{display:flex;gap:6px;margin:16px 0 10px}
@@ -166,6 +166,7 @@ details.tp .chips{padding:0 12px 12px}
 .avov .it b{display:block;font-weight:500;margin-top:2px}
 .avov .msg{font-size:13px;color:var(--no);min-height:18px;margin:8px 0}
 .avov .primary{width:100%}
+.avov .cols button[data-c="#FAF6F1"]:not(.on){box-shadow:inset 0 0 0 1.5px #E3D6CE}
 @media (max-width:520px){.avov .its{grid-template-columns:repeat(3,1fr)}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -412,7 +413,7 @@ details.tp .chips{padding:0 12px 12px}
     sb.rpc("teacher_set_title",{t:t}).then(function(r){chk(r);ME.app_title=t||null;setBrand(t);msg("ttitlemsg","저장했어요 ✓","good");})
       .catch(function(e){msg("ttitlemsg",/function|schema cache/i.test(errText(e))?"4_multi_teacher.sql을 먼저 실행해 주세요.":errText(e),"bad");});
   };
-  var AVC=[["#FFA184","코랄"],["#FF8A65","진한 코랄"],["#FFB59A","살구"],["#FFC98B","귤"],["#FFE08A","레몬"],["#A8DDB5","민트"],["#A9CFF2","하늘"],["#C9B8F0","라벤더"]];
+  var AVC=[["#FFB29A","코랄"],["#FFB0AC","피치 핑크"],["#FF9877","진한 코랄"],["#FFC98B","귤"],["#FFE08A","레몬"],["#A8DDB5","민트"],["#A9CFF2","하늘"],["#C9B8F0","라벤더"],["#FAF6F1","크림"],["#4E4649","차콜"]];
   var AVT=[["wear","옷"],["acc","잡화"],["prop","소품"],["bg","배경"]];
   var AVI={
     hoodie:{n:"후드티",s:"top",t:"wear",p:150},knit:{n:"니트",s:"top",t:"wear",p:150},knit_pink:{n:"핑크 니트",s:"top",t:"wear",p:150},knit_mint:{n:"민트 니트",s:"top",t:"wear",p:150},knit_navy:{n:"네이비 니트",s:"top",t:"wear",p:150},knit_brown:{n:"브라운 니트",s:"top",t:"wear",p:150},
@@ -431,7 +432,7 @@ details.tp .chips{padding:0 12px 12px}
   var KNIT={knit:["#F4ECDD","#E6D7BE","#D6C3A2"],knit_pink:["#F6D3D8","#EDBCC4","#DDA3AD"],knit_mint:["#D3ECDD","#BEDFCB","#A5CDB5"],knit_navy:["#56648A","#4A5679","#3E4968"],knit_brown:["#B08A6E","#9E7A5F","#8A6A52"],dot_pink:["#F6D3D8","#EDBCC4","#DDA3AD","#FFFFFF"],dot_navy:["#56648A","#4A5679","#3E4968","#F4ECDD"],dot_mint:["#D3ECDD","#BEDFCB","#A5CDB5","#FFFFFF"],dot_yellow:["#F6E3A1","#EBD283","#DCC06A","#FFFFFF"],dot_brown:["#B08A6E","#9E7A5F","#8A6A52","#F4ECDD"],dot_red:["#E5574B","#D04A40","#B83E35","#FFFFFF"]};
   var BEANIE={beanie:["#F0E6D8","#E4D6C2","#CDBCA4"],beanie_red:["#E5544B","#D2463E","#B83A33"],beanie_navy:["#4A5679","#3E4968","#323B57"],beanie_pink:["#F3C2CB","#E9AEB9","#D898A5"],beanie_mint:["#CBE7D6","#B5DAC4","#9CC8AD"]};
     function avDraw(o){
-     o=o||{};var C=o.col||"#FFA184",id="av"+(++avUid),w=o.items||{},f=o.mood||"base",t=-4;
+     o=o||{};var C=o.col||"#FFB29A";if(C==="#FFA184")C="#FFB29A";id="av"+(++avUid),w=o.items||{},f=o.mood||"base",t=-4;
      if(f==="sad2")t=14;if(f==="sad1")t=10;if(f==="joy")t=-6;var wave=(f==="joy"||o.wv)&&!w.hand;
      var LA='M76 128 Q50 126 32 146 Q22 160 36 166 Q46 168 58 158 Q66 154 76 156 Z';
      var RA=wave?'M123 133 Q145 122 157 100 Q165 88 175 93 Q183 100 176 112 Q159 140 130 155 Z':'M108 136 L124 128 Q150 128 166 148 Q176 164 162 168 Q152 170 142 158 Q134 154 124 156 L108 160 Z';
@@ -488,13 +489,16 @@ details.tp .chips{padding:0 12px 12px}
      if(w.hand==="mic")s+='<path d="M160 162 L150 138" stroke="#5E5E66" stroke-width="6" stroke-linecap="round"/><circle cx="148" cy="132" r="9" fill="#9A9AA4"/>'+hand;
      if(w.hand==="book")s+='<g transform="rotate(-12 160 146)"><rect x="146" y="130" width="28" height="34" rx="3" fill="#6FB38A"/><rect x="149" y="133" width="22" height="28" rx="2" fill="#8CC9A3"/><path d="M153 141h14M153 147h10" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g>'+hand;
      if(w.hand==="balloon")s+='<path d="M163 158 Q172 124 164 98" stroke="#B9A9A2" stroke-width="1.6" fill="none"/><circle cx="164" cy="70" r="27" fill="#FF8FA0"/><path d="M160 96 l4 5 4 -5z" fill="#F27C8F"/><path d="M150 58 q5-9 14-9" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".6"/>'+hand;
-     s+='</g>';return s+'</svg>';
+     s+='</g>';s+='</svg>';
+     if(C==="#FAF6F1")s=s.split('fill="#FAF6F1"').join('fill="#FAF6F1" stroke="#E3D6CE" stroke-width="2" paint-order="stroke"'); /* 크림: 흰 화면에서도 보이게 연한 테두리 */
+     if(C==="#4E4649")s=s.split('#43302A').join('#FFFFFF').split('#8A5446').join('#F4B6A3').split('#2A1C16').join('#EFE6E1'); /* 차콜: 눈·입·안경을 밝게 */
+     return s;
     }
 
   /* 선생님 그로우미: 학생 앱의 '피드백 도착' 알림에 이 얼굴이 떠요. 아이템은 모두 무료 */
   var TAV=null;
   function avFaceOf(a){if(!a)return "";var eq=JSON.parse(JSON.stringify(a.equipped||{}));delete eq.hand;delete eq.bg;return avDraw({col:a.color,mood:"good",items:eq}).replace('viewBox="0 0 200 230"','viewBox="28 20 144 144"');}
-  function drawMyAv(){var b=$("myav");if(!b)return;b.classList.remove("hide");$("myavfc").innerHTML=TAV?avFaceOf(TAV):avFaceOf({color:"#FFA184",equipped:{}});$("myavt").textContent=TAV?"내 그로우미":"내 그로우미 만들기";}
+  function drawMyAv(){var b=$("myav");if(!b)return;b.classList.remove("hide");$("myavfc").innerHTML=TAV?avFaceOf(TAV):avFaceOf({color:"#FFB29A",equipped:{}});$("myavt").textContent=TAV?"내 그로우미":"내 그로우미 만들기";}
   function loadMyAv(){sb.from("avatars").select("*").eq("user_id",ME.id).maybeSingle().then(function(r){TAV=r&&!r.error?r.data:null;drawMyAv();},function(){drawMyAv();});}
   function openMyAv(){
     var st={color:(TAV&&TAV.color)||AVC[0][0],eq:JSON.parse(JSON.stringify((TAV&&TAV.equipped)||{})),tab:"wear",busy:false};
@@ -606,7 +610,7 @@ details.tp .chips{padding:0 12px 12px}
       var isT=s.last_at&&dkey(new Date(s.last_at))===dkey(new Date());
       var stTd=el("td",{cls:"num"});if(st){stTd.innerHTML='<svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5c-4 0-6.8-2.7-6.8-6.4 0-3.3 2.2-5.4 3.7-7.5.3 1.7 1.2 2.9 2.4 3.4-.3-3.2 1.3-6.2 3.8-8 .2 3 2 4.8 3.2 6.6.9 1.4 1.4 2.9 1.4 4.4 0 4.3-3 7.5-7.7 7.5z" fill="currentColor"/></svg>';stTd.appendChild(document.createTextNode(st+"일"));if(rpm){stTd.appendChild(el("span",{cls:"muted",style:"font-size:11px;margin-left:4px",text:"복구 "+rpm}));stTd.title="이번 달 연속 학습 복구 "+rpm+"번";}}else stTd.textContent="–";
       var tr=el("tr",{cls:"click"+(isT?" today":"")+(curDetail&&curDetail.id===s.id?" sel":"")},[
-        el("td",null,[s.av?el("span",{style:"display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle;background:"+(s.av.color||"#FFA184")}):null,el("b",{text:s.name||"(이름 없음)"}),s.av&&s.av.nick&&s.av.nick!==s.name?el("span",{cls:"muted",text:" ("+s.av.nick+")"}):null," ",el("span",{cls:"muted",text:shortId(s)}),s.course?el("span",{cls:"pill cpill",text:CNAME[s.course]||s.course}):null,qOpenN(s.id)?el("span",{cls:"new",style:"margin-left:6px",text:"질문 "+qOpenN(s.id)}):null]),
+        el("td",null,[s.av?el("span",{style:"display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle;background:"+(s.av.color||"#FFB29A")}):null,el("b",{text:s.name||"(이름 없음)"}),s.av&&s.av.nick&&s.av.nick!==s.name?el("span",{cls:"muted",text:" ("+s.av.nick+")"}):null," ",el("span",{cls:"muted",text:shortId(s)}),s.course?el("span",{cls:"pill cpill",text:CNAME[s.course]||s.course}):null,qOpenN(s.id)?el("span",{cls:"new",style:"margin-left:6px",text:"질문 "+qOpenN(s.id)}):null]),
         el("td",{cls:"num","data-l":"이용"},[periodPill(s.paid_until)]),
         stTd,
         el("td",{cls:"num","data-l":"포인트",text:s.pts?s.pts+"점":"–"}),
