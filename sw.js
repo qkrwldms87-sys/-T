@@ -1,7 +1,7 @@
 // 앱 파일을 기기에 저장해 두는 파일이에요. 인터넷이 없어도 열리게 해 줘요.
 // 앱 내용을 고쳐서 새로 올리면 인터넷이 될 때 자동으로 최신 버전으로 바뀌어요.
 // 예전 파일이 계속 보이면 아래 CACHE 이름의 숫자를 하나 올려서 다시 올려 주세요.
-var CACHE = "app-v21";
+var CACHE = "app-v22";
 var FILES = [
   "./", "./index.html", "./speaking.html", "./teacher.html", "./config.js",
   "./icon-quiz-192.png", "./icon-quiz-512.png", "./apple-touch-icon-quiz.png",
