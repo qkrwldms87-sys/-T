@@ -72,9 +72,16 @@ details.tp .chips{padding:0 12px 12px}
 .pvline .bl{display:inline-block;min-width:34px;border-bottom:2px solid var(--pri);color:var(--pri);text-align:center;font-weight:700}
 .fmore{margin-top:8px}.fmore summary{cursor:pointer;font-size:13px;color:var(--sub)}
 .rec.on{background:#FFF6D6;box-shadow:-10px 0 0 #FFF6D6,10px 0 0 #FFF6D6}
-.rec .pick{width:18px;height:18px;margin:0;accent-color:var(--pri);cursor:pointer}
-.selall{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sub);margin:4px 0 2px;cursor:pointer}
-.selall input{width:18px;height:18px;margin:0;accent-color:var(--pri)}
+.pick,.selall input{-webkit-appearance:none;appearance:none;width:16px;height:16px;margin:0;border:1.5px solid var(--line2);border-radius:50%;background:transparent;cursor:pointer;position:relative;flex:0 0 auto;transition:background .12s,border-color .12s}
+.pick:checked,.selall input:checked{background:var(--pri);border-color:var(--pri)}
+.pick:checked::after,.selall input:checked::after{content:"";position:absolute;left:4.5px;top:1.5px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.selall input:indeterminate{border-color:var(--pri)}
+.selall input:indeterminate::after{content:"";position:absolute;left:3px;top:6px;width:7px;height:1.5px;background:var(--pri)}
+.selall{display:none;align-items:center;gap:8px;font-size:13px;color:var(--sub);margin:4px 0 2px;cursor:pointer}
+.rec .pick{display:none}
+.selmode .selall{display:flex}.selmode .rec .pick{display:inline-block}
+.selmode .rec{cursor:pointer}
+#sselbtn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #mvbar{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:50;width:min(980px,calc(100% - 24px));background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.25)}
 #mvbar select{font-size:14px;padding:7px 8px;border-radius:8px;border:0;background:var(--bg);color:var(--ink);max-width:230px}
 #mvbar .ghost{color:var(--bg);border-color:rgba(255,255,255,.4)}
@@ -139,7 +146,7 @@ details.tp .chips{padding:0 12px 12px}
   <section class="card">
     <div class="row" style="margin-bottom:10px"><h2 style="margin:0">문장 관리</h2><span class="muted" id="scount" style="font-size:13px"></span><span class="sp"></span>
       <input id="sq" type="search" class="inp" style="width:230px;padding:8px 10px" placeholder="🔍 한국어·영어로 찾기" autocomplete="off">
-      <button class="ghost" id="scat">🗂 카테고리 관리</button><button class="primary" id="snew">+ 문장 추가</button></div>
+      <button class="ghost" id="sselbtn">여러 개 선택</button><button class="ghost" id="scat">🗂 카테고리 관리</button><button class="primary" id="snew">+ 문장 추가</button></div>
     <div class="tabs" id="sgtabs" style="margin-bottom:8px"></div>
     <div class="row" id="snav"><select id="stopic" class="inp" style="flex:1;min-width:200px"></select><select id="ssub" class="inp" style="flex:1;min-width:200px"></select></div>
 
@@ -414,6 +421,7 @@ details.tp .chips{padding:0 12px 12px}
     var ck=el("input",{type:"checkbox",cls:"pick","aria-label":"#"+r.id+" 선택"});ck.checked=!!SEL[r.id];
     var box=el("div",{cls:"rec"+(SEL[r.id]?" on":""),"data-id":String(r.id)});
     ck.onchange=function(){if(ck.checked)SEL[r.id]=1;else delete SEL[r.id];box.classList.toggle("on",ck.checked);updBar();syncAll();};
+    box.addEventListener("click",function(e){if(!$("p-s").classList.contains("selmode")||e.target===ck||e.target.closest("button"))return;ck.checked=!ck.checked;ck.onchange();});
     return fillRec(box,[
       el("div",{cls:"row"},[ck,el("span",{cls:"muted",style:"font-size:12px",text:"#"+r.id}),showLoc?el("span",{cls:"hint",style:"margin:0",text:r.grp+" › "+r.topic.replace(/^\d+\.\s*/,"")+" › "+r.sub}):null,el("span",{cls:"sp"}),lv,r.story?el("span",{cls:"pill",text:"이야기"}):null,ed]),
       el("div",{cls:"ko",style:"white-space:pre-line;margin-top:4px",text:sp[0]}),
@@ -447,7 +455,9 @@ details.tp .chips{padding:0 12px 12px}
   }
   $("mvg").onchange=function(){mvTopics();};
   $("mvt").onchange=function(){mvSubs();};
-  $("mvclear").onclick=function(){SEL={};drawList();updBar();};
+  $("mvclear").onclick=function(){SEL={};setSelMode(false);drawList();updBar();};
+  function setSelMode(on){$("p-s").classList.toggle("selmode",on);var b=$("sselbtn");b.classList.toggle("on",on);b.textContent=on?"선택 끝내기":"여러 개 선택";}
+  $("sselbtn").onclick=function(){var on=!$("p-s").classList.contains("selmode");if(!on){SEL={};drawList();updBar();}setSelMode(on);};
   $("mvgo").onclick=function(){
     var ids=Object.keys(SEL).map(Number),g=mvG(),t=mvT(),sub=$("mvs").value;
     if(!ids.length||!g||!t){msg("mvmsg","옮길 탭과 주제를 골라 주세요.","bad");return;}
@@ -458,7 +468,7 @@ details.tp .chips{padding:0 12px 12px}
     $("mvgo").disabled=true;msg("mvmsg","옮기는 중…");
     chunks.reduce(function(pr,ch){return pr.then(function(){return sb.from("sentences").update(patch).in("id",ch).then(chk);});},Promise.resolve())
       .then(function(){SEL={};$("mvgo").disabled=false;$("sq").value="";return loadS(true);})
-      .then(function(){goTo(g.n,t.n,sub);updBar();
+      .then(function(){setSelMode(false);goTo(g.n,t.n,sub);updBar();
         $("slist").insertBefore(el("p",{cls:"msg good",text:ids.length+"개 문장을 옮겼어요 ✓"}),$("slist").firstChild);})
       .catch(function(e){$("mvgo").disabled=false;msg("mvmsg",/policy|permission/i.test(errText(e))?"권한이 없어요. 관리자 계정인지 확인해 주세요.":errText(e),"bad");});
   };
