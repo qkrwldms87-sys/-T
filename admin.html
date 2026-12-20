@@ -66,6 +66,11 @@ details.tp>summary{padding:9px 12px;cursor:pointer;font-size:14px;display:flex;j
 details.tp .chips{padding:0 12px 12px}
 .sec{font-size:13px;font-weight:700;color:var(--sub);margin:12px 0 6px}
 .rec{border-top:1px solid var(--line);padding:12px 0}
+#slist #sform{margin:6px 0 10px;border-color:var(--pri)}
+.pvline{margin-top:8px;padding:7px 10px;border:1px dashed var(--line2);border-radius:10px;font-size:13px;color:var(--sub);line-height:1.6}
+.pvline b{color:var(--ink);font-weight:700}
+.pvline .bl{display:inline-block;min-width:34px;border-bottom:2px solid var(--pri);color:var(--pri);text-align:center;font-weight:700}
+.fmore{margin-top:8px}.fmore summary{cursor:pointer;font-size:13px;color:var(--sub)}
 .rec.on{background:#FFF6D6;box-shadow:-10px 0 0 #FFF6D6,10px 0 0 #FFF6D6}
 .rec .pick{width:18px;height:18px;margin:0;accent-color:var(--pri);cursor:pointer}
 .selall{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sub);margin:4px 0 2px;cursor:pointer}
@@ -145,29 +150,34 @@ details.tp .chips{padding:0 12px 12px}
       <div id="cmlist"></div><span class="msg" id="cmmsg"></span>
     </div>
 
+    <div id="sformhome"></div>
     <div id="sform" class="box hide">
-      <h2 id="sftitle" style="font-size:16px">문장 추가</h2>
-      <div class="grid g3">
-        <div><label class="f" for="fgrp">탭</label><select id="fgrp" class="inp"></select></div>
-        <div><label class="f" for="ftopic">주제</label><select id="ftopic" class="inp"></select>
-          <input id="ftopicnew" class="inp hide" style="margin-top:6px" placeholder="새 주제 이름" maxlength="60">
-          <select id="fsec" class="inp hide" style="margin-top:6px"></select></div>
-        <div><label class="f" for="fsub">소주제</label><select id="fsub" class="inp"></select>
-          <input id="fsubnew" class="inp hide" style="margin-top:6px" placeholder="새 소주제 이름" maxlength="60"></div>
+      <div class="row" style="margin-bottom:8px"><b id="sftitle" style="font-size:15px">문장 추가</b><span class="sp"></span><button class="danger sm hide" id="fdel">삭제</button></div>
+      <div class="grid" style="grid-template-columns:1fr 1fr">
+        <div><label class="f" for="fko">한국어</label><textarea id="fko" class="inp" rows="2" placeholder="(사과받고) 괜찮아요."></textarea></div>
+        <div><label class="f" for="fen">영어 정답</label><textarea id="fen" class="inp" rows="2" placeholder="Don't worry about it."></textarea></div>
       </div>
-      <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:10px">
-        <div><label class="f" for="fko">한국어 <span class="muted">(상황 설명은 앞에 괄호로: (사과받고) 괜찮아요.)</span></label><textarea id="fko" class="inp" rows="2"></textarea></div>
-        <div><label class="f" for="fen">영어 (정답)</label><textarea id="fen" class="inp" rows="2"></textarea></div>
-      </div>
-      <div class="grid" style="grid-template-columns:2fr 1fr 1fr;margin-top:10px">
-        <div><label class="f" for="fhint">힌트 단어 <span class="muted">(쉼표로 구분 · 빈칸 쓰기에서 이 단어가 빈칸이 돼요)</span></label><input id="fhint" class="inp" placeholder="예: getting, hang" maxlength="80"></div>
+      <div class="grid" style="grid-template-columns:2fr 1fr;margin-top:8px">
+        <div><label class="f" for="fhint">힌트 단어 <span class="muted">· 빈칸이 될 단어</span></label><input id="fhint" class="inp" placeholder="worry, about" maxlength="80"></div>
         <div><label class="f" for="flv">난이도</label><select id="flv" class="inp"><option value="1">1 · 쉬움</option><option value="2" selected>2 · 보통</option><option value="3">3 · 이야기/긴 글</option></select></div>
-        <div><label class="f">&nbsp;</label><label class="hint" style="display:flex;gap:6px;align-items:center;margin:10px 0 0"><input type="checkbox" id="fstory"> 여러 줄 이야기</label></div>
       </div>
-      <div style="margin-top:10px"><label class="f" for="fnote">ℹ️ 설명 <span class="muted">(정답을 확인할 때 학생에게 보여요. 없어도 돼요)</span></label><textarea id="fnote" class="inp" rows="2" maxlength="600"></textarea></div>
-      <div style="margin-top:10px"><label class="f" for="falts">빈칸 대체 정답 <span class="muted">(선택 · 예: might=may,could; were=was)</span></label><input id="falts" class="inp" maxlength="200"></div>
-      <div class="box" id="fprev" style="background:var(--card);margin-top:10px"></div>
-      <div class="row" style="margin-top:10px"><button class="primary" id="fsave">저장</button><button class="ghost" id="fcancel">취소</button><span class="sp"></span><button class="danger sm hide" id="fdel">이 문장 삭제</button><span class="msg" id="fmsg"></span></div>
+      <div style="margin-top:8px"><label class="f" for="fnote">설명 <span class="muted">· 정답 확인 때 보여요</span></label><textarea id="fnote" class="inp" rows="1" maxlength="600" placeholder="없어도 돼요"></textarea></div>
+      <div id="fprev" class="pvline"></div>
+      <details id="fmore" class="fmore"><summary>더보기 <span class="muted" id="fmoresum"></span></summary>
+        <div class="grid g3" style="margin-top:8px">
+          <div><label class="f" for="fgrp">탭</label><select id="fgrp" class="inp"></select></div>
+          <div><label class="f" for="ftopic">주제</label><select id="ftopic" class="inp"></select>
+            <input id="ftopicnew" class="inp hide" style="margin-top:6px" placeholder="새 주제 이름" maxlength="60">
+            <select id="fsec" class="inp hide" style="margin-top:6px"></select></div>
+          <div><label class="f" for="fsub">소주제</label><select id="fsub" class="inp"></select>
+            <input id="fsubnew" class="inp hide" style="margin-top:6px" placeholder="새 소주제 이름" maxlength="60"></div>
+        </div>
+        <div class="grid" style="grid-template-columns:2fr 1fr;margin-top:8px">
+          <div><label class="f" for="falts">빈칸 대체 정답</label><input id="falts" class="inp" maxlength="200" placeholder="might=may,could; were=was"></div>
+          <div><label class="f">&nbsp;</label><label class="hint" style="display:flex;gap:6px;align-items:center;margin:10px 0 0"><input type="checkbox" id="fstory"> 여러 줄 이야기</label></div>
+        </div>
+      </details>
+      <div class="row" style="margin-top:10px"><button class="primary sm" id="fsave">저장</button><button class="ghost sm" id="fcancel">취소</button><span class="msg" id="fmsg"></span></div>
     </div>
 
     <div id="slist"></div>
@@ -402,7 +412,7 @@ details.tp .chips{padding:0 12px 12px}
     var sp=splitKo(r.ko),ed=el("button",{cls:"ghost sm",text:"수정"});ed.onclick=function(){openForm(r);};
     var lv=el("span",{cls:"pill",text:"난이도 "+(r.lv||1)});
     var ck=el("input",{type:"checkbox",cls:"pick","aria-label":"#"+r.id+" 선택"});ck.checked=!!SEL[r.id];
-    var box=el("div",{cls:"rec"+(SEL[r.id]?" on":"")});
+    var box=el("div",{cls:"rec"+(SEL[r.id]?" on":""),"data-id":String(r.id)});
     ck.onchange=function(){if(ck.checked)SEL[r.id]=1;else delete SEL[r.id];box.classList.toggle("on",ck.checked);updBar();syncAll();};
     return fillRec(box,[
       el("div",{cls:"row"},[ck,el("span",{cls:"muted",style:"font-size:12px",text:"#"+r.id}),showLoc?el("span",{cls:"hint",style:"margin:0",text:r.grp+" › "+r.topic.replace(/^\d+\.\s*/,"")+" › "+r.sub}):null,el("span",{cls:"sp"}),lv,r.story?el("span",{cls:"pill",text:"이야기"}):null,ed]),
@@ -453,7 +463,7 @@ details.tp .chips{padding:0 12px 12px}
       .catch(function(e){$("mvgo").disabled=false;msg("mvmsg",/policy|permission/i.test(errText(e))?"권한이 없어요. 관리자 계정인지 확인해 주세요.":errText(e),"bad");});
   };
   function drawList(){
-    var box=$("slist");box.innerHTML="";var q=$("sq").value.trim().toLowerCase();
+    var box=$("slist");closeForm();box.innerHTML="";var q=$("sq").value.trim().toLowerCase();
     $("snav").classList.toggle("hide",!!q);$("sgtabs").classList.toggle("hide",!!q);
     if(q){
       var hits=SROWS.filter(function(r){return (r.ko+" "+r.en+" "+(r.note||"")).toLowerCase().indexOf(q)>=0;});
@@ -628,7 +638,7 @@ details.tp .chips{padding:0 12px 12px}
   $("cmnewsec").onclick=function(){var g=cur().g;if(g)newSec(g);};
   $("cmnewtopic").onclick=function(){var g=cur().g;if(g)newTopic(g,g.secs.length?g.secs[g.secs.length-1]:null);};
   $("cmdeltab").onclick=delTab;
-  $("scat").onclick=function(){var c=$("cman");c.classList.toggle("hide");if(!c.classList.contains("hide")){$("sform").classList.add("hide");drawCm();msg("cmmsg","");}};
+  $("scat").onclick=function(){var c=$("cman");c.classList.toggle("hide");if(!c.classList.contains("hide")){closeForm();drawCm();msg("cmmsg","");}};
   $("cmclose").onclick=function(){$("cman").classList.add("hide");};
   $("cmtab").onclick=function(){var g=cur().g;if(!g)return;var v=ask("탭 새 이름",g.n);if(!v)return;
     if(STREE.some(function(x){return x.n===v;})){alert("이미 있는 탭 이름이에요.");return;}
@@ -661,23 +671,44 @@ details.tp .chips{padding:0 12px 12px}
     $("fko").value=sp[0];$("fhint").value=sp[1];$("fen").value=r?r.en:"";$("fnote").value=r&&r.note?r.note:"";
     $("flv").value=String(r?(r.lv||1):2);$("fstory").checked=!!(r&&r.story);$("falts").value=r&&r.alts?altsText(r.alts):"";
     $("ftopicnew").value="";$("fsubnew").value="";
-    $("sform").classList.remove("hide");preview();$("sform").scrollIntoView({behavior:"smooth",block:"start"});$("fko").focus();
+    var f=$("sform"),rec=r&&$("slist").querySelector('.rec[data-id="'+r.id+'"]');
+    closeForm(true);
+    if(rec){rec.parentNode.insertBefore(f,rec.nextSibling);rec.classList.add("hide");rec.classList.add("editing");}
+    $("fmore").open=!r;moreSum();
+    f.classList.remove("hide");preview();
+    f.scrollIntoView({behavior:"smooth",block:rec?"nearest":"start"});$("fko").focus();
+  }
+  function moreSum(){var t=$("ftopic").value,sb2=$("fsub").value;$("fmoresum").textContent="· "+$("fgrp").value+" › "+(t===NEW?"새 주제":t.replace(/^\d+\.\s*/,""))+" › "+(sb2===NEW?"새 소주제":sb2);}
+  /* 수정 창을 원래 자리로 돌려놓고 닫기 */
+  function closeForm(keepId){
+    var f=$("sform"),home=$("sformhome");
+    var ed=document.querySelector(".rec.editing");if(ed){ed.classList.remove("hide");ed.classList.remove("editing");}
+    if(f.parentNode!==home.parentNode||f.previousElementSibling!==home)home.parentNode.insertBefore(f,home.nextSibling);
+    f.classList.add("hide");if(!keepId)editId=null;
   }
   $("snew").onclick=function(){openForm(null);};
-  $("fcancel").onclick=function(){$("sform").classList.add("hide");editId=null;};
+  $("fcancel").onclick=function(){closeForm();};
+  ["fgrp","ftopic","fsub"].forEach(function(i){$(i).addEventListener("change",moreSum);});
   ["fko","fen","fhint","fnote"].forEach(function(i){$(i).oninput=preview;});
   function preview(){
     var ko=$("fko").value.trim(),en=$("fen").value.trim(),h=$("fhint").value.trim(),bx=$("fprev");bx.innerHTML="";
-    bx.appendChild(el("div",{cls:"hint",style:"margin:0 0 4px",text:"학생 화면 미리보기"}));
-    if(!ko&&!en){bx.appendChild(el("span",{cls:"muted",text:"한국어와 영어를 입력하면 여기에 보여요."}));return;}
+    bx.appendChild(document.createTextNode("미리보기 · "));
+    if(!ko&&!en){bx.appendChild(el("span",{text:"한국어와 영어를 입력하면 여기에 보여요."}));return;}
     var m=ko.match(/^(\([^)\n]{1,40}\))\s*([\s\S]+)$/);
-    if(m)bx.appendChild(el("div",{cls:"hint",style:"margin:0",text:m[1]}));
-    bx.appendChild(el("div",{cls:"ko",style:"font-size:18px;white-space:pre-line",text:m?m[2]:ko}));
-    if(h)bx.appendChild(el("div",{cls:"hint",style:"margin:2px 0",text:"💡 힌트: "+h}));
-    bx.appendChild(el("div",{style:"font-size:18px;font-weight:700;margin-top:4px;white-space:pre-line",text:en}));
-    if($("fnote").value.trim())bx.appendChild(el("div",{cls:"hint",text:"ℹ️ "+$("fnote").value.trim()}));
-    var miss=h?h.split(/[\s,\/]+/).filter(Boolean).filter(function(w){return en.toLowerCase().indexOf(w.toLowerCase().slice(0,Math.max(3,w.length-3)))<0;}):[];
-    if(miss.length)bx.appendChild(el("div",{cls:"msg bad",style:"margin:4px 0 0",text:"⚠️ 힌트 단어 '"+miss.join(", ")+"'가 영어 문장에 없어요. 빈칸이 다른 단어에 생길 수 있어요."}));
+    if(m)bx.appendChild(document.createTextNode(m[1]+" "));
+    bx.appendChild(el("b",{text:(m?m[2]:ko).replace(/\n/g," / ")}));
+    bx.appendChild(document.createTextNode("  →  "));
+    var words=h?h.split(/[\s,\/]+/).filter(Boolean).map(function(w){return w.toLowerCase();}):[];
+    en.replace(/\n/g," / ").split(/(\s+)/).forEach(function(tok){
+      var core=tok.replace(/^[^A-Za-z']+|[^A-Za-z']+$/g,"").toLowerCase();
+      if(core&&words.indexOf(core)>=0){var i=tok.toLowerCase().indexOf(core);
+        if(i>0)bx.appendChild(document.createTextNode(tok.slice(0,i)));
+        bx.appendChild(el("span",{cls:"bl",text:"___"}));
+        if(i+core.length<tok.length)bx.appendChild(document.createTextNode(tok.slice(i+core.length)));}
+      else bx.appendChild(el("b",{text:tok}));
+    });
+    var miss=words.filter(function(w){return en.toLowerCase().indexOf(w.slice(0,Math.max(3,w.length-3)))<0;});
+    if(miss.length)bx.appendChild(el("div",{cls:"msg bad",style:"margin:2px 0 0",text:"⚠️ 힌트 단어 '"+miss.join(", ")+"'가 영어 문장에 없어요. 빈칸이 다른 단어에 생길 수 있어요."}));
   }
   $("fsave").onclick=function(){
     try{
@@ -698,7 +729,7 @@ details.tp .chips{padding:0 12px 12px}
     $("fsave").disabled=true;msg("fmsg","저장하는 중…");
     var q=editId?sb.from("sentences").update(row).eq("id",editId):sb.from("sentences").insert(row);
     q.then(function(r){chk(r);$("fsave").disabled=false;
-      var wasEdit=!!editId;$("sform").classList.add("hide");editId=null;
+      var wasEdit=!!editId;closeForm();
       return loadS(true).then(function(){
         /* 저장한 문장이 있는 곳으로 이동 */
         STREE.forEach(function(g,gi){g.topics.forEach(function(tp,ti){tp.subs.forEach(function(s,si){if(g.n===row.grp&&tp.n===row.topic&&s.n===row.sub){sG=gi;sT=ti;sS=si;}});});});
@@ -710,7 +741,7 @@ details.tp .chips{padding:0 12px 12px}
   $("fdel").onclick=function(){
     if(!editId)return;
     if(!confirm("#"+editId+" 문장을 삭제할까요?\n학생들의 이 문장 오답 노트·빈칸 기록·녹음 기록도 함께 지워지고, 되돌릴 수 없어요."))return;
-    sb.from("sentences").delete().eq("id",editId).then(function(r){chk(r);$("sform").classList.add("hide");editId=null;return loadS(true);})
+    sb.from("sentences").delete().eq("id",editId).then(function(r){chk(r);closeForm();return loadS(true);})
       .catch(function(e){msg("fmsg",errText(e),"bad");});
   };
 
