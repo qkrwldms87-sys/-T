@@ -535,6 +535,12 @@ details.tp>summary>span:first-child,.set{font-weight:500}
 .fbav{width:42px;height:42px;flex:none;border-radius:50%;overflow:hidden;background:#FFE6DC;cursor:pointer}
 .fbav svg{width:100%;height:100%;display:block}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fbav{background:#3A2A25}}
+/* 기간 종료 화면 */
+.endav{width:130px;height:150px;margin:0 auto 14px;border-radius:20px}
+.endt{margin:0;color:var(--ink);font-size:16px;line-height:1.6;white-space:pre-line;font-weight:600}
+.endk{margin:8px 0 0;font-size:13.5px;color:var(--sub)}
+/* 피드백함 질문 줄: 선생님 그로우미 얼굴 */
+.qbar .fbav{width:40px;height:40px;cursor:default}.qbar>span{flex:1;min-width:0}
 /* 하단 바: 목록이 짧으면 카드 바로 아래, 길면 화면 아래에 떠서 따라와요 */
 #setup.card{padding-bottom:24px}
 #dock{position:sticky;left:auto;transform:none;width:auto;max-width:none;margin-top:18px}
@@ -556,7 +562,7 @@ details.tp>summary>span:first-child,.set{font-weight:500}
   <p class="hint" id="pwmsg" style="margin-bottom:0"></p>
 </section>
 
-<section id="loading" class="card hide"><p class="loading" id="loadmsg">불러오는 중…</p><button class="ghost hide" id="logout2" style="width:100%">로그아웃</button></section>
+<section id="loading" class="card hide"><div class="loading" id="loadmsg">불러오는 중…</div><button class="ghost hide" id="logout2" style="width:100%">로그아웃</button></section>
 
 <section id="setup" class="card hide">
   <div id="searchbox" class="hide">
@@ -1230,6 +1236,12 @@ details.tp>summary>span:first-child,.set{font-weight:500}
   function avSVG(mood){if(!AV)return "";return avDraw({col:AV.color,mood:mood||avMood(),items:avEq()});}
   /* 피드백 알림용: 선생님 그로우미 얼굴 (선생님 화면에서 꾸민 모습 · 손 소품은 빼요) */
   function avFace(){if(!TAV)return "";var eq=JSON.parse(JSON.stringify(TAV.equipped||{}));delete eq.hand;delete eq.bg;return avDraw({col:TAV.color||"#FFA184",mood:"good",items:eq}).replace('viewBox="0 0 200 230"','viewBox="28 20 144 144"');}
+  /* 이용 기간이 끝났을 때: 내 그로우미(기본 표정) + 안내 */
+  function endScreen(t){var m=$("loadmsg");m.innerHTML="";
+    if(AV){var g=document.createElement("div");g.className="endav gav";g.style.background=avBg(avEq());g.innerHTML=avDraw({col:AV.color,mood:"base",items:avEq()});m.appendChild(g);}
+    var p=document.createElement("p");p.className="endt";p.textContent=t;m.appendChild(p);
+    var k=document.createElement("p");k.className="endk";k.textContent="(내 그로우미와 기록들은 모두 남아있어요)";m.appendChild(k);
+    $("logout2").classList.remove("hide");}
   function avBg(eq){var b=eq&&eq.bg&&AVBG[eq.bg];return b?b[1]:"var(--card)";}
   function owned(k){return BUYS.some(function(b){return b.item===k;});}
   function saveAV(row){return sb.from("avatars").upsert(row,{onConflict:"user_id"}).then(function(r){if(r&&r.error)throw r.error;return r;});}
@@ -1618,7 +1630,7 @@ details.tp>summary>span:first-child,.set{font-weight:500}
     function tag(el,isNew){if(isNew){var t=document.createElement("span");t.className="newtag";t.textContent="NEW";el.appendChild(t);}}
     var qsec=null;
     if(qOn()){
-      var qb=document.createElement("div");qb.className="qbar";var qt=document.createElement("span");qt.textContent=QQ.course==="self"?"질문 쪽지는 피드백 코스에서 쓸 수 있어요":"궁금한 점은 "+tLabel()+"께 물어보세요";qb.appendChild(qt);
+      var qb=document.createElement("div");qb.className="qbar";var qt=document.createElement("span");qt.textContent=QQ.course==="self"?"질문 쪽지는 피드백 코스에서 쓸 수 있어요":"궁금한 점은 "+tLabel()+"께 물어보세요";if(TAV){var qf=document.createElement("div");qf.className="fbav";qf.setAttribute("aria-hidden","true");qf.innerHTML=avFace();qb.appendChild(qf);}qb.appendChild(qt);
       var qbtn=document.createElement("button");qbtn.className="ghost";qbtn.innerHTML=ic("chat")+"질문하기";qbtn.onclick=function(){openAsk(null);};qb.appendChild(qbtn);box.appendChild(qb);
       if(QS.length){qsec=document.createDocumentFragment();
         var hq=document.createElement("p");hq.className="fbsec";hq.innerHTML='<span class="ci s">'+ICO.msg+'</span>내 질문';qsec.appendChild(hq);
@@ -2417,9 +2429,9 @@ details.tp>summary>span:first-child,.set{font-weight:500}
         TNAME=TI.name||"";
         setTitle(TI.app_title);
         try{if(TI.app_title)localStorage.setItem("speak-title",TI.app_title);else localStorage.removeItem("speak-title");if(ME.role==="student"&&TI.code){localStorage.setItem("speak-tcode",TI.code);TCODE=TI.code;}}catch(e){}
-        if(!TI.active){$("loadmsg").textContent="이용 기간이 끝났어요. 선생님께 문의해 주세요. (연습 기록은 그대로 남아 있어요)";$("logout2").classList.remove("hide");return;}
+        if(!TI.active){AV=res[11]==="x"?null:(res[11]||null);endScreen("이용 기간이 끝났어요.\n"+tLabel()+"께 문의해 주세요.");return;}
       }
-      if(ME.role==="student"&&periodLeft()!==null&&periodLeft()<0){$("loadmsg").textContent="이용 기간이 "+periodDate(ME.paid_until)+"에 끝났어요. 계속하려면 선생님께 문의해 주세요. (연습 기록과 피드백은 그대로 남아 있어요)";$("logout2").classList.remove("hide");return;}
+      if(ME.role==="student"&&periodLeft()!==null&&periodLeft()<0){AV=res[11]==="x"?null:(res[11]||null);endScreen("이용 기간이 "+periodDate(ME.paid_until)+"에 끝났어요.\n계속하려면 "+tLabel()+"께 문의해 주세요.");return;}
       ORD={};(res[8]||[]).forEach(function(x){ORD[x.grp]=x.data||{};});
       buildGroups(res[0]);orderGroups();
       SESS=res[1].map(function(s){return {t:Date.parse(s.created_at),m:s.mode,n:s.n,ok:s.ok,tot:s.tot,lab:s.label||"연습",asg:s.assignment_id,c:s.complete!==false};}).reverse();
