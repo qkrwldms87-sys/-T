@@ -31,6 +31,23 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:0 0 4px}
 .grid{display:grid;gap:10px}
 .g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:2fr 1fr 1fr 1fr}
 @media (max-width:700px){.g3,.g4{grid-template-columns:1fr}}
+@media (max-width:640px){
+  main{padding-left:12px;padding-right:12px}.card{padding:14px}
+  #ttbl tr:first-child{display:none}
+  #ttbl,#ttbl tbody{display:block}
+  #ttbl tr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:12px 2px;border-bottom:1px solid var(--line)}
+  #ttbl td{display:block;border:0;padding:0;text-align:left}
+  #ttbl td:first-child,#ttbl td:last-child{width:100%}
+  #ttbl td[data-l]:before{content:attr(data-l) " ";color:var(--sub);font-size:12px;margin-right:2px}
+  #sform .grid{grid-template-columns:1fr!important}
+  #sform .grid.hl{grid-template-columns:1fr 118px!important}
+  #sform .inp{font-size:16px}
+  #sform .pvline{font-size:14px}
+  .rec .row{gap:6px}
+  #mvbar{bottom:8px;padding:10px}
+  #mvbar select{flex:1 1 30%;max-width:none;min-width:0}
+  #mvbar .sp{display:none}
+}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .top .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;scrollbar-width:none}
@@ -164,7 +181,7 @@ details.tp .chips{padding:0 12px 12px}
         <div><label class="f" for="fko">한국어</label><textarea id="fko" class="inp" rows="2" placeholder="(사과받고) 괜찮아요."></textarea></div>
         <div><label class="f" for="fen">영어 정답</label><textarea id="fen" class="inp" rows="2" placeholder="Don't worry about it."></textarea></div>
       </div>
-      <div class="grid" style="grid-template-columns:2fr 1fr;margin-top:8px">
+      <div class="grid hl" style="grid-template-columns:2fr 1fr;margin-top:8px">
         <div><label class="f" for="fhint">힌트 단어 <span class="muted">· 빈칸이 될 단어</span></label><input id="fhint" class="inp" placeholder="worry, about" maxlength="80"></div>
         <div><label class="f" for="flv">난이도</label><select id="flv" class="inp"><option value="1">1 · 쉬움</option><option value="2" selected>2 · 보통</option><option value="3">3 · 이야기/긴 글</option></select></div>
       </div>
@@ -298,9 +315,9 @@ details.tp .chips{padding:0 12px 12px}
       tb.appendChild(el("tr",null,[
         el("td",null,[el("b",{text:t.name||"(이름 없음)"}),el("div",{cls:"hint",style:"margin:0",text:t.email||""}),el("div",{cls:"hint",style:"margin:0",text:t.app_title?"제목: "+t.app_title:""})]),
         el("td",null,t.code?[el("b",{text:t.code})," ",lk]:[el("span",{cls:"muted",text:"코드 없음"})]),
-        el("td",{cls:"num",text:String(t.students||0)}),
-        el("td",{cls:"num",text:ago(t.last_at)}),
-        el("td",null,[period(t)]),
+        el("td",{cls:"num","data-l":"학생",text:String(t.students||0)}),
+        el("td",{cls:"num","data-l":"최근 학습",text:ago(t.last_at)}),
+        el("td",{"data-l":"이용 기간"},[period(t)]),
         el("td",null,[acts])
       ]));
     });
