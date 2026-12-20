@@ -131,7 +131,8 @@ details.tp .chips{padding:0 12px 12px}
 
     <div id="cman" class="cm hide">
       <div class="row" style="margin-bottom:6px"><b id="cmtitle">카테고리 관리</b><span class="sp"></span><button class="ghost sm" id="cmtab">탭 이름 바꾸기</button><button class="ghost sm" id="cmtabup">◀ 탭 앞으로</button><button class="ghost sm" id="cmtabdn">탭 뒤로 ▶</button><button class="ghost sm" id="cmclose">닫기</button></div>
-      <p class="hint" style="margin:0 0 8px">이름 바꾸기·옮기기·순서 바꾸기는 학생 기록(진행률·녹음·오답 노트)에 영향을 주지 않아요. 새 섹션·주제·소주제는 '+ 문장 추가'에서 만들어요.</p>
+      <div class="row" style="margin-bottom:6px"><button class="primary sm" id="cmnewtab">+ 새 탭</button><button class="primary sm" id="cmnewsec">+ 새 섹션</button><button class="primary sm" id="cmnewtopic">+ 새 주제</button><button class="danger sm" id="cmdeltab">이 탭 삭제</button></div>
+      <p class="hint" style="margin:0 0 8px">이름 바꾸기·옮기기·순서 바꾸기는 학생 기록(진행률·녹음·오답 노트)에 영향을 주지 않아요. 섹션 줄의 '+ 주제', 주제 줄의 '+ 소주제'로 그 자리에 바로 만들 수 있어요. 새로 만든 빈 카테고리는 문장을 넣기 전까지 학생 앱에 보이지 않아요.</p>
       <div id="cmlist"></div><span class="msg" id="cmmsg"></span>
     </div>
 
@@ -321,12 +322,21 @@ details.tp .chips{padding:0 12px 12px}
   }
   function buildS(){
     STREE=[];var gi={};
+    function G(n){var g=gi[n];if(!g){g={n:n,topics:[],_t:{},secs:[]};gi[n]=g;STREE.push(g);}return g;}
+    function T(g,n,sec){var t=g._t[n];if(!t){t={n:n,sec:sec||null,subs:[],_s:{}};g._t[n]=t;g.topics.push(t);}return t;}
+    function S(t,n){var s=t._s[n];if(!s){s={n:n,rows:[]};t._s[n]=s;t.subs.push(s);}return s;}
     SROWS.forEach(function(r){
-      var g=gi[r.grp];if(!g){g={n:r.grp,topics:[],_t:{},secs:[]};gi[r.grp]=g;STREE.push(g);}
+      var g=G(r.grp);
       if(r.sec&&g.secs.indexOf(r.sec)<0)g.secs.push(r.sec);
-      var t=g._t[r.topic];if(!t){t={n:r.topic,sec:r.sec,subs:[],_s:{}};g._t[r.topic]=t;g.topics.push(t);}
-      var s=t._s[r.sub];if(!s){s={n:r.sub,rows:[]};t._s[r.sub]=s;t.subs.push(s);}
-      s.rows.push(r);
+      S(T(g,r.topic,r.sec),r.sub).rows.push(r);
+    });
+    /* 문장이 아직 없는 빈 탭·섹션·주제·소주제 (관리자 화면에만 보여요) */
+    ((ORD.__tabs__||{}).empty||[]).forEach(function(n){G(n);});
+    STREE.forEach(function(g){
+      var e=(ORD[g.n]||{}).empty;if(!e)return;
+      (e.secs||[]).forEach(function(x){if(g.secs.indexOf(x)<0)g.secs.push(x);});
+      (e.topics||[]).forEach(function(x){if(x.sec&&g.secs.indexOf(x.sec)<0)g.secs.push(x.sec);T(g,x.n,x.sec);});
+      Object.keys(e.subs||{}).forEach(function(tn){var t=g._t[tn];if(t)(e.subs[tn]||[]).forEach(function(sn){S(t,sn);});});
     });
     orderTree();
   }
@@ -348,10 +358,14 @@ details.tp .chips{padding:0 12px 12px}
   /* 지금 화면 순서를 그대로 저장 */
   function saveOrd(gnames){
     var rows=gnames.map(function(gn){
-      if(gn==="__tabs__")return {grp:"__tabs__",data:{tabs:STREE.map(function(g){return g.n;})},updated_at:new Date().toISOString()};
+      if(gn==="__tabs__")return {grp:"__tabs__",data:{tabs:STREE.map(function(g){return g.n;}),empty:STREE.filter(function(g){return !g.topics.some(cnt);}).map(function(g){return g.n;})},updated_at:new Date().toISOString()};
       var g=STREE.filter(function(x){return x.n===gn;})[0];if(!g)return null;
-      var subs={};g.topics.forEach(function(t){subs[t.n]=t.subs.map(function(x){return x.n;});});
-      return {grp:gn,data:{secs:g.secs.slice(),topics:g.topics.map(function(t){return t.n;}),subs:subs},updated_at:new Date().toISOString()};
+      var subs={},emp={secs:[],topics:[],subs:{}};
+      g.topics.forEach(function(t){subs[t.n]=t.subs.map(function(x){return x.n;});
+        if(!cnt(t))emp.topics.push({n:t.n,sec:t.sec||null});
+        var es=t.subs.filter(function(s){return !s.rows.length;}).map(function(s){return s.n;});if(es.length)emp.subs[t.n]=es;});
+      g.secs.forEach(function(x){if(!g.topics.some(function(t){return t.sec===x&&cnt(t)>0;}))emp.secs.push(x);});
+      return {grp:gn,data:{secs:g.secs.slice(),topics:g.topics.map(function(t){return t.n;}),subs:subs,empty:emp},updated_at:new Date().toISOString()};
     }).filter(Boolean);
     rows.forEach(function(r){ORD[r.grp]=r.data;});
     return sb.from("cat_order").upsert(rows,{onConflict:"grp"}).then(chk);
@@ -360,7 +374,7 @@ details.tp .chips{padding:0 12px 12px}
   function drawNav(){
     var tb=$("sgtabs");tb.innerHTML="";
     STREE.forEach(function(g,i){var b=el("button",{cls:"tab"+(i===sG?" on":""),text:g.n});b.onclick=function(){sG=i;sT=0;sS=0;$("sq").value="";drawNav();drawList();if(!$("cman").classList.contains("hide"))drawCm();};tb.appendChild(b);});
-    var c=cur(),ts=$("stopic"),ss=$("ssub");ts.innerHTML="";ss.innerHTML="";if(!c.g)return;
+    var c=cur(),ts=$("stopic"),ss=$("ssub");ts.innerHTML="";ss.innerHTML="";if(!c.g||!c.t)return;
     c.g.topics.forEach(function(t,i){var n=0;t.subs.forEach(function(s){n+=s.rows.length;});ts.appendChild(el("option",{value:i,text:t.n+" ("+n+")"}));});
     ts.value=sT;
     c.t.subs.forEach(function(s,i){ss.appendChild(el("option",{value:i,text:s.n+" ("+s.rows.length+")"}));});
@@ -404,70 +418,157 @@ details.tp .chips{padding:0 12px 12px}
   /* ---- 카테고리 관리 ---- */
   function cmBusy(t){msg("cmmsg",t||"");Array.prototype.forEach.call($("cman").querySelectorAll("button,select"),function(b){b.disabled=!!t;});}
   function cmErr(e){cmBusy("");var t=errText(e);msg("cmmsg",/cat_order|relation|schema cache/i.test(t)?"19_categories.sql을 먼저 실행해 주세요.":/policy|permission/i.test(t)?"권한이 없어요. 관리자 계정인지 확인해 주세요.":t,"bad");}
-  function cmDone(t){return loadS(true).then(function(){drawCm();cmBusy("");msg("cmmsg",t||"저장했어요 ✓","good");});}
+  function cmDone(t,go){return loadS(true).then(function(){if(go)goTo(go[0],go[1],go[2]);drawCm();cmBusy("");msg("cmmsg",t||"저장했어요 ✓","good");});}
   function upd(patch,filt){var q=sb.from("sentences").update(patch);Object.keys(filt).forEach(function(k){q=filt[k]===null?q.is(k,null):q.eq(k,filt[k]);});return q.then(chk);}
   function del(filt){var q=sb.from("sentences").delete();Object.keys(filt).forEach(function(k){q=filt[k]===null?q.is(k,null):q.eq(k,filt[k]);});return q.then(chk);}
   function cnt(t){var n=0;t.subs.forEach(function(s){n+=s.rows.length;});return n;}
   function ask(label,old){var v=prompt(label,old);if(v==null)return null;v=v.trim();if(!v||v===old)return null;return v;}
   function swap(arr,i,j){if(j<0||j>=arr.length)return false;var t=arr[i];arr[i]=arr[j];arr[j]=t;return true;}
   function btn(text,fn,cls){var b=el("button",{cls:(cls||"ghost")+" sm",text:text});b.onclick=fn;return b;}
+  function uniq(a){return a.filter(function(x,i){return a.indexOf(x)===i;});}
+  function cmSave(gns,t,go){cmBusy("저장 중…");return saveOrd(uniq(gns)).then(function(){return cmDone(t,go);}).catch(cmErr);}
+  function goTo(gn,tn,sn){
+    STREE.forEach(function(g,gi){if(g.n!==gn)return;sG=gi;sT=0;sS=0;
+      g.topics.forEach(function(t,ti){if(t.n!==tn)return;sT=ti;t.subs.forEach(function(s,si){if(s.n===sn)sS=si;});});});
+    drawNav();drawList();
+  }
+  function hasName(arr,v){return arr.some(function(x){return (x&&x.n!==undefined?x.n:x)===v;});}
+  /* ---- 새로 만들기 ---- */
+  function newTab(){
+    var v=ask("새 탭 이름","");if(!v)return;
+    if(hasName(STREE,v)){alert("이미 있는 탭 이름이에요.");return;}
+    STREE.push({n:v,topics:[],_t:{},secs:[]});
+    cmSave(["__tabs__",v],"'"+v+"' 탭을 만들었어요 ✓ 이제 '+ 새 섹션'이나 '+ 새 주제'로 채워 보세요.",[v]);
+  }
+  function newSec(g){
+    var v=ask("새 섹션 이름 (예: F. 새 섹션)","");if(!v)return;
+    if(g.secs.indexOf(v)>=0){alert("이미 있는 섹션 이름이에요.");return;}
+    g.secs.push(v);
+    cmSave([g.n],"'"+v+"' 섹션을 만들었어요 ✓ 섹션 줄의 '+ 주제'로 주제를 넣어 보세요.");
+  }
+  function newTopic(g,sec){
+    var v=ask("새 주제 이름 (예: "+(g.topics.length+1)+". 주제 이름)"+(sec?"\n→ '"+sec+"' 섹션에 들어가요.":""),"");if(!v)return;
+    if(hasName(g.topics,v)){alert("이미 있는 주제 이름이에요.");return;}
+    var s1=(prompt("첫 소주제 이름도 같이 만들까요?\n(비워 두면 나중에 '+ 소주제'로 만들 수 있어요)","")||"").trim();
+    var t={n:v,sec:sec||null,subs:s1?[{n:s1,rows:[]}]:[],_s:{}};
+    var last=-1;g.topics.forEach(function(x,i){if((x.sec||null)===(sec||null))last=i;});
+    g.topics.splice(last<0?g.topics.length:last+1,0,t);
+    if(sec&&g.secs.indexOf(sec)<0)g.secs.push(sec);
+    cmSave([g.n,"__tabs__"],"'"+v+"' 주제를 만들었어요 ✓",[g.n,v,s1]);
+  }
+  function newSub(g,t){
+    var v=ask("'"+t.n+"' 안에 만들 새 소주제 이름","");if(!v)return;
+    if(hasName(t.subs,v)){alert("이 주제에 이미 있는 소주제 이름이에요.");return;}
+    t.subs.push({n:v,rows:[]});
+    cmSave([g.n],"'"+v+"' 소주제를 만들었어요 ✓ '+ 문장 추가'에서 이 소주제를 골라 문장을 넣으세요.",[g.n,t.n,v]);
+  }
+  /* ---- 지우기 (문장이 있으면 한 번 더 확인) ---- */
+  function sureDel(what,name,n){
+    if(!n)return confirm("'"+name+"' "+what+"를 지울까요? (문장이 없는 빈 "+what+"예요)");
+    if(!confirm("'"+name+"' "+what+"를 지울까요?\n문장 "+n+"개가 모두 지워지고, 학생들의 이 문장 기록(진행률·녹음·오답 노트)도 함께 지워져요. 되돌릴 수 없어요."))return false;
+    return prompt("정말 지우려면 '삭제'라고 입력해 주세요.")==="삭제";
+  }
+  function delTab(){
+    var g=cur().g;if(!g)return;
+    if(g.topics.some(cnt)){alert("문장이 들어 있는 탭은 지울 수 없어요.\n주제를 다른 탭으로 옮기거나 지운 다음 다시 눌러 주세요.");return;}
+    if(!confirm("'"+g.n+"' 탭을 지울까요? (문장이 없는 빈 탭이에요)"))return;
+    STREE.splice(STREE.indexOf(g),1);sG=0;sT=0;sS=0;cmBusy("지우는 중…");
+    sb.from("cat_order").delete().eq("grp",g.n).then(chk).then(function(){return saveOrd(["__tabs__"]);}).then(function(){return cmDone("지웠어요");}).catch(cmErr);
+  }
+  /* ---- 옮기기 ---- */
+  function topicToTab(g,t,to){
+    var same=to.topics.filter(function(x){return x.n===t.n;})[0];
+    if(same&&!confirm("'"+to.n+"' 탭에 '"+t.n+"' 주제가 이미 있어요. 두 주제를 합칠까요?"))return;
+    var sec=same?same.sec:t.sec;cmBusy("옮기는 중…");
+    (cnt(t)?upd({grp:to.n,sec:sec||null},{grp:g.n,topic:t.n}):Promise.resolve()).then(function(){
+      g.topics.splice(g.topics.indexOf(t),1);
+      if(same){t.subs.forEach(function(s){var o=same.subs.filter(function(x){return x.n===s.n;})[0];if(o)o.rows=o.rows.concat(s.rows);else same.subs.push(s);});}
+      else{to.topics.push(t);if(t.sec&&to.secs.indexOf(t.sec)<0)to.secs.push(t.sec);}
+      return saveOrd(uniq([g.n,to.n,"__tabs__"]));
+    }).then(function(){return cmDone("'"+to.n+"' 탭으로 옮겼어요 ✓");}).catch(cmErr);
+  }
+  function subTo(g,t,s,g2,to){
+    var same=to.subs.filter(function(x){return x.n===s.n;})[0];
+    if(same&&!confirm("'"+to.n+"'에 '"+s.n+"' 소주제가 이미 있어요. 두 소주제를 합칠까요?"))return;
+    cmBusy("옮기는 중…");
+    (s.rows.length?upd({grp:g2.n,topic:to.n,sec:to.sec||null},{grp:g.n,topic:t.n,sub:s.n}):Promise.resolve()).then(function(){
+      t.subs.splice(t.subs.indexOf(s),1);
+      if(same)same.rows=same.rows.concat(s.rows);else to.subs.push(s);
+      return saveOrd(uniq([g.n,g2.n,"__tabs__"]));
+    }).then(function(){return cmDone("옮겼어요 ✓");}).catch(cmErr);
+  }
   function drawCm(){
     var g=cur().g,box=$("cmlist");box.innerHTML="";if(!g)return;
     $("cmtitle").textContent="카테고리 관리 · "+g.n;
+    $("cmdeltab").classList.toggle("hide",g.topics.some(cnt));
+    if(!g.secs.length&&!g.topics.length){box.appendChild(el("p",{cls:"hint",text:"아직 비어 있는 탭이에요. 위의 '+ 새 섹션' 또는 '+ 새 주제'로 시작해 보세요."}));return;}
     var secs=g.secs.slice();if(g.topics.some(function(t){return !t.sec;}))secs.push(null);
     secs.forEach(function(sec,si){
       var tops=g.topics.filter(function(t){return (t.sec||null)===sec;});
       var r0=el("div",{cls:"cmr l0"},[el("span",{cls:"nm"},[sec||"(섹션 없음)",el("small",{text:"주제 "+tops.length+"개"})])]);
+      r0.appendChild(btn("+ 주제",function(){newTopic(g,sec);}));
       if(sec){
         r0.appendChild(btn("이름 바꾸기",function(){var v=ask("섹션 새 이름",sec);if(!v)return;
           if(g.secs.indexOf(v)>=0&&!confirm("'"+v+"' 섹션이 이미 있어요. 두 섹션을 합칠까요?"))return;
-          cmBusy("바꾸는 중…");upd({sec:v},{grp:g.n,sec:sec}).then(function(){var i=g.secs.indexOf(sec);if(g.secs.indexOf(v)<0)g.secs[i]=v;else g.secs.splice(i,1);return saveOrd([g.n]);}).then(function(){return cmDone();}).catch(cmErr);}));
-        r0.appendChild(btn("▲",function(){if(swap(g.secs,si,si-1)){cmBusy("저장 중…");saveOrd([g.n]).then(function(){return cmDone();}).catch(cmErr);}}));
-        r0.appendChild(btn("▼",function(){if(swap(g.secs,si,si+1)){cmBusy("저장 중…");saveOrd([g.n]).then(function(){return cmDone();}).catch(cmErr);}}));
+          cmBusy("바꾸는 중…");upd({sec:v},{grp:g.n,sec:sec}).then(function(){var i=g.secs.indexOf(sec);if(g.secs.indexOf(v)<0)g.secs[i]=v;else g.secs.splice(i,1);
+            g.topics.forEach(function(t){if(t.sec===sec)t.sec=v;});return saveOrd([g.n]);}).then(function(){return cmDone();}).catch(cmErr);}));
+        r0.appendChild(btn("▲",function(){if(swap(g.secs,si,si-1))cmSave([g.n]);}));
+        r0.appendChild(btn("▼",function(){if(swap(g.secs,si,si+1))cmSave([g.n]);}));
+        if(!tops.length)r0.appendChild(btn("삭제",function(){if(!confirm("빈 섹션 '"+sec+"'을 지울까요?"))return;g.secs.splice(g.secs.indexOf(sec),1);cmSave([g.n],"지웠어요");},"danger"));
       }
       box.appendChild(r0);
       tops.forEach(function(t,ti){
-        var r1=el("div",{cls:"cmr l1"},[el("span",{cls:"nm"},[t.n,el("small",{text:"소주제 "+t.subs.length+"개 · "+cnt(t)+"문장"})])]);
+        var n=cnt(t);
+        var r1=el("div",{cls:"cmr l1"},[el("span",{cls:"nm"},[t.n,el("small",{text:"소주제 "+t.subs.length+"개 · "+(n?n+"문장":"비어 있음")})])]);
+        r1.appendChild(btn("+ 소주제",function(){newSub(g,t);}));
         r1.appendChild(btn("이름",function(){var v=ask("주제 새 이름",t.n);if(!v)return;
-          if(g.topics.some(function(x){return x.n===v;})){alert("이미 있는 주제 이름이에요.");return;}
-          cmBusy("바꾸는 중…");upd({topic:v},{grp:g.n,topic:t.n}).then(function(){var o=t.n;t.n=v;return saveOrd([g.n]).then(function(){return o;});}).then(function(){return cmDone();}).catch(cmErr);}));
+          if(hasName(g.topics,v)){alert("이미 있는 주제 이름이에요.");return;}
+          cmBusy("바꾸는 중…");upd({topic:v},{grp:g.n,topic:t.n}).then(function(){t.n=v;return saveOrd([g.n]);}).then(function(){return cmDone();}).catch(cmErr);}));
         if(g.secs.length>1||(g.secs.length&&!t.sec)){
           var ms=el("select",{"aria-label":"섹션 옮기기"});ms.appendChild(el("option",{value:"",text:"섹션 옮기기…"}));
           g.secs.forEach(function(x){if(x!==t.sec)ms.appendChild(el("option",{value:x,text:x}));});
-          ms.onchange=function(){var to=ms.value;if(!to)return;cmBusy("옮기는 중…");upd({sec:to},{grp:g.n,topic:t.n}).then(function(){t.sec=to;return saveOrd([g.n]);}).then(function(){return cmDone();}).catch(cmErr);};
+          ms.onchange=function(){var to=ms.value;if(!to)return;cmBusy("옮기는 중…");(n?upd({sec:to},{grp:g.n,topic:t.n}):Promise.resolve()).then(function(){t.sec=to;return saveOrd([g.n]);}).then(function(){return cmDone();}).catch(cmErr);};
           r1.appendChild(ms);
         }
+        if(STREE.length>1){
+          var mg=el("select",{"aria-label":"다른 탭으로 옮기기"});mg.appendChild(el("option",{value:"",text:"다른 탭으로…"}));
+          STREE.forEach(function(x,xi){if(x!==g)mg.appendChild(el("option",{value:String(xi),text:x.n}));});
+          mg.onchange=function(){if(mg.value==="")return;var to=STREE[+mg.value];mg.value="";topicToTab(g,t,to);};
+          r1.appendChild(mg);
+        }
         var gi=g.topics.indexOf(t);
-        r1.appendChild(btn("▲",function(){var j=ti-1;if(j<0)return;var a=g.topics.indexOf(tops[j]);swap(g.topics,gi,a);cmBusy("저장 중…");saveOrd([g.n]).then(function(){return cmDone();}).catch(cmErr);}));
-        r1.appendChild(btn("▼",function(){var j=ti+1;if(j>=tops.length)return;var a=g.topics.indexOf(tops[j]);swap(g.topics,gi,a);cmBusy("저장 중…");saveOrd([g.n]).then(function(){return cmDone();}).catch(cmErr);}));
-        r1.appendChild(btn("삭제",function(){var n=cnt(t);
-          if(!confirm("'"+t.n+"' 주제를 지울까요?\n문장 "+n+"개가 모두 지워지고, 학생들의 이 문장 기록(진행률·녹음·오답 노트)도 함께 지워져요. 되돌릴 수 없어요."))return;
-          if(prompt("정말 지우려면 '삭제'라고 입력해 주세요.")!=="삭제")return;
-          cmBusy("지우는 중…");del({grp:g.n,topic:t.n}).then(function(){return cmDone("지웠어요");}).catch(cmErr);},"danger"));
+        r1.appendChild(btn("▲",function(){var j=ti-1;if(j<0)return;swap(g.topics,gi,g.topics.indexOf(tops[j]));cmSave([g.n]);}));
+        r1.appendChild(btn("▼",function(){var j=ti+1;if(j>=tops.length)return;swap(g.topics,gi,g.topics.indexOf(tops[j]));cmSave([g.n]);}));
+        r1.appendChild(btn("삭제",function(){if(!sureDel("주제",t.n,n))return;
+          cmBusy("지우는 중…");(n?del({grp:g.n,topic:t.n}):Promise.resolve()).then(function(){g.topics.splice(g.topics.indexOf(t),1);sT=0;sS=0;return saveOrd([g.n,"__tabs__"]);}).then(function(){return cmDone("지웠어요");}).catch(cmErr);},"danger"));
         box.appendChild(r1);
         t.subs.forEach(function(s,si2){
-          var r2=el("div",{cls:"cmr l2"},[el("span",{cls:"nm"},[s.n,el("small",{text:s.rows.length+"문장"})])]);
+          var r2=el("div",{cls:"cmr l2"},[el("span",{cls:"nm"},[s.n,el("small",{text:s.rows.length?s.rows.length+"문장":"비어 있음"})])]);
           r2.appendChild(btn("이름",function(){var v=ask("소주제 새 이름",s.n);if(!v)return;
-            if(t.subs.some(function(x){return x.n===v;})&&!confirm("'"+v+"' 소주제가 이미 있어요. 두 소주제를 합칠까요?"))return;
-            cmBusy("바꾸는 중…");upd({sub:v},{grp:g.n,topic:t.n,sub:s.n}).then(function(){if(t.subs.some(function(x){return x.n===v;}))t.subs.splice(si2,1);else s.n=v;return saveOrd([g.n]);}).then(function(){return cmDone();}).catch(cmErr);}));
-          if(g.topics.length>1){
+            var merge=hasName(t.subs,v);if(merge&&!confirm("'"+v+"' 소주제가 이미 있어요. 두 소주제를 합칠까요?"))return;
+            cmBusy("바꾸는 중…");upd({sub:v},{grp:g.n,topic:t.n,sub:s.n}).then(function(){if(merge){var o=t.subs.filter(function(x){return x.n===v;})[0];o.rows=o.rows.concat(s.rows);t.subs.splice(t.subs.indexOf(s),1);}else s.n=v;return saveOrd([g.n]);}).then(function(){return cmDone();}).catch(cmErr);}));
+          var others=[];STREE.forEach(function(x){x.topics.forEach(function(y){if(y!==t)others.push([x,y]);});});
+          if(others.length){
             var mt=el("select",{"aria-label":"다른 주제로 옮기기"});mt.appendChild(el("option",{value:"",text:"다른 주제로…"}));
-            g.topics.forEach(function(x,xi){if(x!==t)mt.appendChild(el("option",{value:String(xi),text:x.n}));});
-            mt.onchange=function(){if(mt.value==="")return;var to=g.topics[+mt.value];
-              cmBusy("옮기는 중…");upd({topic:to.n,sec:to.sec||null},{grp:g.n,topic:t.n,sub:s.n}).then(function(){t.subs.splice(si2,1);if(!to.subs.some(function(x){return x.n===s.n;}))to.subs.push(s);return saveOrd([g.n]);}).then(function(){return cmDone();}).catch(cmErr);};
+            var og=null,last=null;
+            others.forEach(function(p,pi){var o=el("option",{value:String(pi),text:p[1].n});
+              if(STREE.length>1){if(p[0]!==last){og=el("optgroup",{label:p[0].n+(p[0]===g?" (지금 탭)":"")});mt.appendChild(og);last=p[0];}og.appendChild(o);}else mt.appendChild(o);});
+            mt.onchange=function(){if(mt.value==="")return;var p=others[+mt.value];mt.value="";subTo(g,t,s,p[0],p[1]);};
             r2.appendChild(mt);
           }
-          r2.appendChild(btn("▲",function(){if(swap(t.subs,si2,si2-1)){cmBusy("저장 중…");saveOrd([g.n]).then(function(){return cmDone();}).catch(cmErr);}}));
-          r2.appendChild(btn("▼",function(){if(swap(t.subs,si2,si2+1)){cmBusy("저장 중…");saveOrd([g.n]).then(function(){return cmDone();}).catch(cmErr);}}));
-          r2.appendChild(btn("삭제",function(){
-            if(!confirm("'"+s.n+"' 소주제를 지울까요?\n문장 "+s.rows.length+"개가 모두 지워지고, 학생들의 이 문장 기록(진행률·녹음·오답 노트)도 함께 지워져요. 되돌릴 수 없어요."))return;
-            if(prompt("정말 지우려면 '삭제'라고 입력해 주세요.")!=="삭제")return;
-            cmBusy("지우는 중…");del({grp:g.n,topic:t.n,sub:s.n}).then(function(){return cmDone("지웠어요");}).catch(cmErr);},"danger"));
+          r2.appendChild(btn("▲",function(){if(swap(t.subs,si2,si2-1))cmSave([g.n]);}));
+          r2.appendChild(btn("▼",function(){if(swap(t.subs,si2,si2+1))cmSave([g.n]);}));
+          r2.appendChild(btn("삭제",function(){if(!sureDel("소주제",s.n,s.rows.length))return;
+            cmBusy("지우는 중…");(s.rows.length?del({grp:g.n,topic:t.n,sub:s.n}):Promise.resolve()).then(function(){t.subs.splice(t.subs.indexOf(s),1);sS=0;return saveOrd([g.n]);}).then(function(){return cmDone("지웠어요");}).catch(cmErr);},"danger"));
           box.appendChild(r2);
         });
       });
     });
   }
+  $("cmnewtab").onclick=newTab;
+  $("cmnewsec").onclick=function(){var g=cur().g;if(g)newSec(g);};
+  $("cmnewtopic").onclick=function(){var g=cur().g;if(g)newTopic(g,g.secs.length?g.secs[g.secs.length-1]:null);};
+  $("cmdeltab").onclick=delTab;
   $("scat").onclick=function(){var c=$("cman");c.classList.toggle("hide");if(!c.classList.contains("hide")){$("sform").classList.add("hide");drawCm();msg("cmmsg","");}};
   $("cmclose").onclick=function(){$("cman").classList.add("hide");};
   $("cmtab").onclick=function(){var g=cur().g;if(!g)return;var v=ask("탭 새 이름",g.n);if(!v)return;
