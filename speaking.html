@@ -684,6 +684,18 @@ input[type=radio],input[type=checkbox]{accent-color:var(--btn)}
 @media (prefers-reduced-motion:reduce){.room *{animation:none!important}}
 .sc{overflow:visible!important}
 @media (max-width:359px){.hello .hp h2{font-size:17px}.hst>div+div{margin-left:9px;padding-left:9px}.hello .hp .hav{transform:scale(.84);transform-origin:100% 100%}.hp{padding-right:96px}}
+/* 연습 화면: 정답 밑 노란 줄 없음 */
+.en{background:none}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]){--hl:#F1E2D5}
+:root:not([data-theme="light"]) :is(.set.on,.rate button.on,.week div.on,.badge,.sub.on,.ri button.on,.mark.on,mark){color:#43302A}
+:root:not([data-theme="light"]) .anscard{background:linear-gradient(135deg,#3A251D,#2C1F1A);border-color:#50352A}
+:root:not([data-theme="light"]) .dots i{border-color:#7A6257}
+:root:not([data-theme="light"]) .dots i.on,:root:not([data-theme="light"]) .anscard .dots i.on{background:var(--btn);border-color:var(--btn)}
+:root:not([data-theme="light"]) .think{background:#2C1F1A;border-color:#50352A}
+}
+#enote:not(.hide){margin:6px 0 14px!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dhero:before,:root:not([data-theme="light"]) .dhero:after{opacity:.25}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
