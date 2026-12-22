@@ -125,6 +125,7 @@ details.tp .chips{padding:0 12px 12px}
 .dhead b{font-size:16px}
 .dlist{margin:10px 0;border-top:1px solid var(--line)}
 .ditem{display:flex;gap:10px;align-items:flex-start;padding:8px 6px;border-bottom:1px solid var(--line);border-radius:8px;cursor:pointer}
+.ditem .dbt{flex:none;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}@media (max-width:560px){.ditem .dbt{flex-direction:column}}
 .ditem:hover{background:var(--card)}
 .ditem.on{background:var(--hl);color:#14213D}
 .ditem.on .muted{color:#14213D}
@@ -188,7 +189,7 @@ details.tp .chips{padding:0 12px 12px}
 
 <div id="app" class="hide">
   <div class="brand"><span class="bl"><svg class="mk" viewBox="0 0 28 16" aria-hidden="true"><rect x="1" y="6" width="1.8" height="4" rx=".9" fill="currentColor"/><rect x="4.6" y="3.5" width="1.8" height="9" rx=".9" fill="currentColor"/><rect x="8.2" y="1" width="1.8" height="14" rx=".9" fill="currentColor"/><rect x="11.8" y="4.5" width="1.8" height="7" rx=".9" fill="currentColor"/><rect x="15.4" y="2" width="1.8" height="12" rx=".9" fill="currentColor"/><rect x="19" y="5.5" width="1.8" height="5" rx=".9" fill="currentColor"/><rect x="22.6" y="3" width="1.8" height="10" rx=".9" fill="currentColor"/><rect x="26.2" y="6" width="1.8" height="4" rx=".9" fill="currentColor"/></svg><span id="tbrand"><b>GROW</b></span></span>
-    <span class="br"><a class="hide" id="adminlink" href="admin.html">관리자</a><a id="stulink" href="speaking.html">학생 앱</a><button id="logout">로그아웃</button><span class="ver" title="화면 버전">v1217d</span></span></div>
+    <span class="br"><a class="hide" id="adminlink" href="admin.html">관리자</a><a id="stulink" href="speaking.html">학생 앱</a><button id="logout">로그아웃</button><span class="ver" title="화면 버전">v1222</span></span></div>
   <div class="top">
     <h1>선생님 화면 <span class="muted" id="tname" style="font-size:15px;font-weight:400"></span></h1>
     <button type="button" class="myav hide" id="myav"><span class="fc" id="myavfc"></span><span id="myavt">내 그로우미 만들기</span></button>
@@ -289,6 +290,7 @@ details.tp .chips{padding:0 12px 12px}
     <div class="qseg" id="rmode"><button class="on" data-v="rec">녹음 듣기</button><button data-v="all">남긴 피드백 모두 보기</button></div>
     <div class="row" style="justify-content:flex-start;gap:8px">
       <select id="rstu" class="inp" style="width:auto"></select>
+      <select id="rkind" class="inp" style="width:auto" aria-label="녹음 종류"><option value="asg" selected>숙제 녹음만</option><option value="all">전체 녹음</option></select>
       <span id="rchk" style="display:contents"><label class="hint" style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="rnew"> 안 들은 것만</label><label class="hint" style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="rnofb"> 피드백 안 한 것만</label></span>
       <select id="rper2" class="inp hide" style="width:auto"><option value="7">최근 1주일</option><option value="30">최근 1개월</option><option value="90">최근 3개월</option><option value="0" selected>전체 기간</option></select></div>
     <details class="fold"><summary><b>보기 설정 · 녹음 정리</b><span class="sp"></span></summary>
@@ -657,7 +659,7 @@ details.tp .chips{padding:0 12px 12px}
       var rows=res[0],ORD={};res[1].forEach(function(x){ORD[x.grp]=x.data||{};});
       buildTree(rows);orderTree(ORD);
       $("gate").classList.add("hide");$("app").classList.remove("hide");msg("gmsg","");
-      loadStudents();loadRecs(true);loadQs(true);setTimeout(recAutoClean,1500);
+      loadStudents();loadRecs(true);loadQs(true);setTimeout(function(){freeClean().then(recAutoClean);},1500);
       loadMyAv();$("myav").onclick=openMyAv;
     }).catch(function(e){$("gate").classList.remove("hide");$("app").classList.add("hide");msg("gmsg",errText(e),"bad");});
   }
@@ -1048,7 +1050,7 @@ details.tp .chips{padding:0 12px 12px}
       var md=a.mode==="blank"?"빈칸 쓰기":a.mode==="speak"?"말하기":"학생 선택";
       var late=a.due_date&&a.due_date<today;
       var del=el("button",{cls:"ghost sm",text:"삭제"});
-      del.onclick=function(){if(!confirm("'"+a.title+"' 숙제를 삭제할까요? 학생 기록은 남아요."))return;sb.from("assignments").delete().eq("id",a.id).then(function(r){chk(r);loadAsg();}).catch(function(e){alert(errText(e));});};
+      del.onclick=function(){if(!confirm("'"+a.title+"' 숙제를 삭제할까요? 학생 기록은 남아요.\n\n이 숙제로 한 녹음은 '자유 연습'으로 바뀌어서, 피드백을 안 남긴 것은 녹음한 지 14일이 지나면 정리돼요."))return;sb.from("assignments").delete().eq("id",a.id).then(function(r){chk(r);loadAsg();}).catch(function(e){alert(errText(e));});};
       box.appendChild(el("div",{cls:"box"},[
         el("div",{cls:"row"},[el("b",{text:a.title}),el("span",{cls:"pill",text:md}),el("span",{cls:"pill"+(late?" no":""),text:a.due_date?a.due_date.slice(5).replace("-","/")+" 마감":"마감 없음"}),el("span",{cls:"sp"}),
           el("span",{cls:"muted",text:tot+"문장 · 완료 "+done+"/"+who.length+"명"}),del]),
@@ -1138,7 +1140,7 @@ details.tp .chips{padding:0 12px 12px}
   function fmtMB(b){return b>=1024*MB?(b/1024/MB).toFixed(2)+"GB":Math.round(b/MB)+"MB";}
   function drawRstat(){var p=$("rstat");if(!p)return;
     if(!RSTAT){p.textContent="23_recording_auto_cleanup.sql 을 실행하면 녹음 저장 공간을 자동으로 관리해요.";return;}
-    p.textContent="파일 저장 공간 "+fmtMB(RSTAT.all)+" / 1GB 사용 중 (학생 녹음 "+fmtMB(RSTAT.rec)+"). "+fmtMB(REC_MAX)+"를 넘으면 이미 들은 30일 지난 녹음 파일부터 자동으로 지워요. 피드백 글은 그대로 남아요."+(RSTAT.cleaned?" · 최근 자동 정리: 녹음 파일 "+RSTAT.cleaned+"개":"");}
+    p.textContent="파일 저장 공간 "+fmtMB(RSTAT.all)+" / 1GB 사용 중 (학생 녹음 "+fmtMB(RSTAT.rec)+"). "+fmtMB(REC_MAX)+"를 넘으면 이미 들은 30일 지난 녹음 파일부터 자동으로 지워요. 자유 연습 녹음은 "+FREE_DAYS+"일이 지나면 정리해요 (피드백을 남긴 것과 문장마다 처음 녹음은 남겨요). 피드백 글은 그대로 남아요."+(RSTAT.cleaned?" · 최근 자동 정리: 녹음 파일 "+RSTAT.cleaned+"개":"");}
   function recAutoClean(){
     if(!sb||!ME)return;
     sb.rpc("rec_storage_total").then(function(r){
@@ -1168,17 +1170,81 @@ details.tp .chips{padding:0 12px 12px}
       });
     }).catch(function(e){if(window.console)console.warn(e);});
   }
+  /* 숙제 녹음: 그 학생에게 낸 숙제에 든 문장을, 숙제를 낸 뒤에 녹음한 것 */
+  var RASG=[];
+  function loadRasg(){return fetchAll(function(a,b){return sb.from("assignments").select("id,sentence_ids,student_ids,created_at").eq("teacher_id",ME.id).order("created_at",{ascending:false}).range(a,b);}).then(function(d){
+    RASG=d.map(function(a){var m={};(a.sentence_ids||[]).forEach(function(id){m[id]=1;});return {t:Date.parse(a.created_at),m:m,who:a.student_ids&&a.student_ids.length?a.student_ids:null};});return RASG;});}
+  function isHw(x){var t=Date.parse(x.updated_at);return RASG.some(function(a){return a.m[x.sentence_id]&&t>=a.t&&(!a.who||a.who.indexOf(x.user_id)>=0);});}
+  function recVis(x){return $("rkind").value==="all"||isHw(x);}
+  function recEmpty(since){
+    var f=$("rstu").value,free=$("rkind").value==="all"?0:RECS.filter(function(x){return (!f||x.user_id===f)&&x.path&&(!since||x.updated_at>=since)&&!isHw(x);}).length;
+    return ($("rnofb").checked?"피드백할 "+(free||$("rkind").value!=="all"?"숙제 ":"")+"녹음이 없어요.":(since?perName("rper")+" 동안 ":"")+($("rkind").value==="all"?"":"숙제 ")+"녹음이 없어요.")+(free?"\n자유 연습 녹음 "+free+"개는 위에서 '전체 녹음'을 고르면 볼 수 있어요.":"");}
+  /* 녹음 파일을 컴퓨터에 저장 */
+  function recFile(x,i){
+    var st=STUMAP[x.user_id],r=SENT[x.sentence_id],c=function(t){return String(t||"").replace(/[\\\/:*?"<>|\x00-\x1f]+/g," ").replace(/\s+/g," ").trim();};
+    return kday(x.updated_at)+"_"+(c(st&&(st.name||st.login_id))||"학생")+"_"+(i===undefined?"":pad(i+1)+"_")+(c(r&&r.en).slice(0,50).replace(/[ .]+$/,"")||"문장");}
+  function recExt(b){var t=b.type||"";return /webm/.test(t)?".webm":/ogg/.test(t)?".ogg":/wav/.test(t)?".wav":/mpeg|mp3/.test(t)?".mp3":/mp4|m4a|aac/.test(t)?".m4a":".webm";}
+  function recBlob(x){return sb.storage.from("recordings").download(x.path).then(function(r){return chk(r);});}
+  function saveBlob(b,name){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},60000);}
+  function zipStore(files){ /* [{n:이름,d:Uint8Array}] → 압축 없는 zip (녹음은 이미 압축돼 있어요) */
+    var T=[],i,j,c;for(i=0;i<256;i++){c=i;for(j=0;j<8;j++)c=c&1?0xEDB88320^(c>>>1):c>>>1;T[i]=c>>>0;}
+    var crc=function(d){var v=0xFFFFFFFF;for(var k=0;k<d.length;k++)v=T[(v^d[k])&255]^(v>>>8);return (v^0xFFFFFFFF)>>>0;};
+    var now=new Date(),tm=(now.getHours()<<11)|(now.getMinutes()<<5)|(now.getSeconds()>>1),dt=((now.getFullYear()-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate();
+    var out=[],cen=[],off=0,cl=0,te=new TextEncoder();
+    files.forEach(function(f){var nm=te.encode(f.n),k=crc(f.d),L=f.d.length;
+      var h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x800,true);h.setUint16(10,tm,true);h.setUint16(12,dt,true);h.setUint32(14,k,true);h.setUint32(18,L,true);h.setUint32(22,L,true);h.setUint16(26,nm.length,true);
+      var e=new DataView(new ArrayBuffer(46));e.setUint32(0,0x02014b50,true);e.setUint16(4,20,true);e.setUint16(6,20,true);e.setUint16(8,0x800,true);e.setUint16(12,tm,true);e.setUint16(14,dt,true);e.setUint32(16,k,true);e.setUint32(20,L,true);e.setUint32(24,L,true);e.setUint16(28,nm.length,true);e.setUint32(42,off,true);
+      out.push(h.buffer,nm,f.d);cen.push(e.buffer,nm);off+=30+nm.length+L;cl+=46+nm.length;});
+    var z=new DataView(new ArrayBuffer(22));z.setUint32(0,0x06054b50,true);z.setUint16(8,files.length,true);z.setUint16(10,files.length,true);z.setUint32(12,cl,true);z.setUint32(16,off,true);
+    return new Blob(out.concat(cen,[z.buffer]),{type:"application/zip"});}
+  function saveBtn(items,label,title){
+    var b=el("button",{cls:"ghost sm",style:"flex:none",text:label,title:title});
+    b.onclick=function(e){if(e)e.stopPropagation();b.disabled=true;b.textContent="받는 중…";var fail=0;
+      var p=items.length===1?recBlob(items[0]).then(function(d){saveBlob(d,recFile(items[0])+recExt(d));}):
+        items.reduce(function(pr,x,i){return pr.then(function(L){return recBlob(x).then(function(d){return d.arrayBuffer().then(function(a){L.push({n:recFile(x,i)+recExt(d),d:new Uint8Array(a)});});},function(){fail++;}).then(function(){b.textContent="받는 중 "+(i+1)+"/"+items.length;return L;});});},Promise.resolve([])).then(function(L){
+          if(!L.length)throw new Error("받을 수 있는 파일이 없어요");var st=STUMAP[items[0].user_id];saveBlob(zipStore(L),kday(items[0].updated_at)+"_"+((st&&st.name)||"학생").replace(/[\\\/:*?"<>|]+/g," ")+"_녹음 "+L.length+"개.zip");});
+      p.then(function(){b.textContent=fail?fail+"개는 못 받았어요":"저장했어요 ✓";},function(er){b.textContent=label;alert("녹음을 저장하지 못했어요: "+errText(er));}).then(function(){b.disabled=false;setTimeout(function(){b.textContent=label;},2500);});};
+    return b;}
+  /* 자유 연습 녹음은 FREE_DAYS가 지나면 자동으로 정리해요. 숙제 녹음과 피드백을 남긴 녹음은 그대로 둬요.
+     문장마다 '처음 녹음' 1개는 남겨서, 학생이 나중에 다시 녹음해도 처음과 비교할 수 있어요.
+     숙제 목록을 못 불러오면 아무것도 지우지 않아요. */
+  var FREE_DAYS=14,FREE_KEY="t-freeclean";
+  function freeClean(){
+    if(!sb||!ME||!active())return Promise.resolve();
+    var lim=new Date(Date.now()-FREE_DAYS*864e5).toISOString();
+    return Promise.all([loadRasg(),sb.from("profiles").select("id").eq("teacher_id",ME.id).then(chk)]).then(function(z){
+      var mine={};(z[1]||[]).forEach(function(p){mine[p.id]=1;});
+      return fetchAll(function(a,b){return sb.from("recordings").select("user_id,sentence_id,path,first_path,feedback,updated_at").lt("updated_at",lim).order("updated_at").order("user_id").order("sentence_id").range(a,b);}).then(function(d){
+        return d.filter(function(x){return mine[x.user_id]&&x.updated_at<lim&&x.path&&!x.feedback&&!isHw(x);});});
+    }).then(function(L){
+      if(!L.length)return;
+      var ok=false;try{ok=localStorage.getItem(FREE_KEY)===ME.id;}catch(e){}
+      if(!ok){ /* 처음 한 번만 확인 */
+        if(!confirm(FREE_DAYS+"일이 지난 자유 연습 녹음 "+L.length+"개를 정리할까요?\n\n학생 앱의 '내 녹음' 목록에서도 사라지고, 되돌릴 수 없어요.\n문장마다 처음 녹음 1개는 비교용으로 남겨 둬요.\n숙제 녹음과 피드백을 남긴 녹음은 지우지 않아요.\n\n확인을 누르면 앞으로는 묻지 않고 자동으로 정리해요."))return;
+        try{localStorage.setItem(FREE_KEY,ME.id);}catch(e){}
+      }
+      var ch=[],done=0;for(var i=0;i<L.length;i+=50)ch.push(L.slice(i,i+50));
+      return ch.reduce(function(pr,c){return pr.then(function(){
+        /* 녹음이 하나뿐이면 그게 '처음 녹음'이라 파일은 두고 자리만 옮기고, 둘이면 최근 것만 지워요 */
+        return Promise.all(c.map(function(x){
+          var v=x.first_path?{path:null,heard:true}:{path:null,heard:true,first_path:x.path,first_at:x.updated_at};
+          return sb.from("recordings").update(v).eq("user_id",x.user_id).eq("sentence_id",x.sentence_id).eq("path",x.path).select("sentence_id").then(function(r){var d=chk(r);if(!d||!d.length)return null;done++;return x.first_path&&x.first_path!==x.path?x.path:null;});
+        })).then(function(ps){ps=ps.filter(Boolean);return ps.length?sb.storage.from("recordings").remove(ps).then(chk):null;});});},Promise.resolve()).then(function(){
+        msg("rmsg",FREE_DAYS+"일이 지난 자유 연습 녹음 "+done+"개를 자동으로 정리했어요. (처음 녹음은 비교용으로 남겨 뒀어요)","good");loadRecs(true);});
+    }).catch(function(e){if(window.console)console.warn("free clean",e);});
+  }
   function loadRecs(badgeOnly){
     var q=sb.from("recordings").select("*").order("updated_at",{ascending:false}).range(0,999);
-    (badgeOnly?Promise.resolve():loadDFB()).then(function(){return q;}).then(function(r){
+    Promise.all([badgeOnly?null:loadDFB(),loadRasg()]).then(function(){return q;}).then(function(r){
       RECS=(chk(r)||[]).filter(function(x){return x.user_id!==ME.id&&!x.t_hidden;});
-      var nn=RECS.filter(function(x){return !x.heard;}).length;
+      var N={},nn=RECS.filter(function(x){if(x.heard||!x.path||!isHw(x))return false;N[x.user_id]=(N[x.user_id]||0)+1;return true;}).length; /* 새 녹음 숫자는 숙제 기준 */
+      var ch=false;STU.forEach(function(s){var v=N[s.id]||0;if((s.rec_new||0)!==v){s.rec_new=v;ch=true;}});if(ch)drawStudents();
       $("recbadge").innerHTML="";if(nn)$("recbadge").appendChild(el("span",{cls:"badge",text:String(nn)}));
       if(!badgeOnly){drawRecs();drawRstat();}
     }).catch(function(e){if(!badgeOnly)$("rlist").textContent="불러오지 못했어요: "+errText(e);});
   }
   $("rreload").onclick=function(){loadRecs();};
-  $("rstu").onchange=drawRecs;$("rnew").onchange=drawRecs;$("rnofb").onchange=drawRecs;
+  $("rstu").onchange=drawRecs;$("rkind").onchange=function(){plStop();drawRecs();};$("rnew").onchange=drawRecs;$("rnofb").onchange=drawRecs;
   try{var rv=localStorage.getItem("t-rview");if(rv)$("rview").value=rv;}catch(e){}
   $("rview").onchange=function(){try{localStorage.setItem("t-rview",$("rview").value);}catch(e){}plStop();drawRecs();};
   /* 녹음 지우기: 선생님 화면에서만 숨김 (학생 앱의 녹음·피드백은 그대로) */
@@ -1193,7 +1259,7 @@ details.tp .chips{padding:0 12px 12px}
   function cleanBy(pred,label){
     var f=$("rstu").value,who=f&&STUMAP[f]?(STUMAP[f].name||STUMAP[f].login_id)+" 학생의 ":"";
     var since=perSince("rper");if(since)who=perName("rper")+" "+who;
-    var list=RECS.filter(function(x){return pred(x)&&(!f||x.user_id===f)&&(!since||x.updated_at>=since);});
+    if($("rkind").value!=="all")label="숙제 "+label;var list=RECS.filter(function(x){return pred(x)&&recVis(x)&&(!f||x.user_id===f)&&(!since||x.updated_at>=since);});
     if(!list.length){msg("rmsg","지울 "+label+"이 없어요.");return;}
     var fb=list.filter(function(x){return x.feedback;}).length;
     if(!confirm(who+label+" "+list.length+"개를 선생님 화면에서 지울까요?\n학생 앱의 녹음과 피드백은 그대로 남아요."))return;
@@ -1206,7 +1272,7 @@ details.tp .chips{padding:0 12px 12px}
   $("rcleanall").onclick=function(){cleanBy(function(){return true;},"녹음 전체");};
   var RMODE="rec";
   Array.prototype.forEach.call($("rmode").children,function(b){b.onclick=function(){RMODE=b.dataset.v;Array.prototype.forEach.call($("rmode").children,function(x){x.classList.toggle("on",x===b);});
-    $("rchk").classList.toggle("hide",RMODE!=="rec");$("rper2").classList.toggle("hide",RMODE==="rec");$("rclean").closest("details").classList.toggle("hide",RMODE!=="rec");if(typeof plStop==="function")plStop();drawRecs();};});
+    $("rchk").classList.toggle("hide",RMODE!=="rec");$("rkind").classList.toggle("hide",RMODE!=="rec");$("rper2").classList.toggle("hide",RMODE==="rec");$("rclean").closest("details").classList.toggle("hide",RMODE!=="rec");if(typeof plStop==="function")plStop();drawRecs();};});
   $("rper2").onchange=function(){drawRecs();};
   function drawRecs(){
     if(RMODE==="all")return drawAllFb();
@@ -1216,8 +1282,8 @@ details.tp .chips{padding:0 12px 12px}
     var f=$("rstu").value,onlyNew=$("rnew").checked,old=false;
     var since=perSince("rper");
     var noFb=$("rnofb").checked;
-    var list=RECS.filter(function(x){return (!f||x.user_id===f)&&(!onlyNew||!x.heard)&&(!noFb||!x.feedback)&&(old||x.path)&&(!since||x.updated_at>=since);});
-    if(!list.length){box.appendChild(el("div",{cls:"empty",text:$("rnofb").checked?"피드백할 녹음이 없어요. 모두 피드백했어요!":since?perName("rper")+" 동안 녹음이 없어요.":"녹음이 없어요."}));return;}
+    var list=RECS.filter(function(x){return recVis(x)&&(!f||x.user_id===f)&&(!onlyNew||!x.heard)&&(!noFb||!x.feedback)&&(old||x.path)&&(!since||x.updated_at>=since);});
+    if(!list.length){box.appendChild(el("div",{cls:"empty",style:"white-space:pre-line",text:recEmpty(since)}));return;}
     list.forEach(function(x){
       var s=STUMAP[x.user_id],r=SENT[x.sentence_id];
       var au=el("audio",{controls:"",preload:"none",cls:"hide"});
@@ -1246,7 +1312,7 @@ details.tp .chips{padding:0 12px 12px}
         delRecs([x]).then(function(){drawRecs();loadRecs(true);})
           .catch(function(e){del.disabled=false;alert("지우지 못했어요: "+errText(e));});
       };
-      var media=x.path?[pl,au,nat]:[el("span",{cls:"muted",text:"🗑 녹음 파일은 지웠어요 · 피드백만 남아 있어요"}),nat];
+      var media=x.path?[pl,au,nat,saveBtn([x],"⬇ 파일 저장","이 녹음을 컴퓨터에 저장")]:[el("span",{cls:"muted",text:"🗑 녹음 파일은 지웠어요 · 피드백만 남아 있어요"}),nat];
       box.appendChild(el("div",{cls:"rec"},[
         el("div",{cls:"row"},[el("b",{text:s?(s.name||s.login_id):"(삭제된 학생)"}),el("span",{cls:"muted",text:when(x.updated_at)}),nw,el("span",{cls:"sp"}),del]),
         el("div",{cls:"ko",style:"margin-top:4px;white-space:pre-line",text:r?koOf(r.ko):"(삭제된 문장)"}),
@@ -1312,13 +1378,13 @@ details.tp .chips{padding:0 12px 12px}
     var box=$("rlist");box.innerHTML="";
     var f=$("rstu").value,onlyNew=$("rnew").checked,old=false;
     var since=perSince("rper");
-    var list=RECS.filter(function(x){return (!f||x.user_id===f)&&(old||x.path)&&(!since||x.updated_at>=since);});
+    var list=RECS.filter(function(x){return recVis(x)&&(!f||x.user_id===f)&&(old||x.path)&&(!since||x.updated_at>=since);});
     var G={},order=[];
     list.forEach(function(x){var k=x.user_id+"|"+kday(x.updated_at);if(!G[k]){G[k]={user:x.user_id,day:kday(x.updated_at),items:[]};order.push(k);}G[k].items.push(x);});
     var noFb=$("rnofb").checked; /* 피드백 안 한 날: 총평도 없고 문장 피드백도 하나도 없는 묶음 */
     order=order.filter(function(k){return (!onlyNew||G[k].items.some(function(x){return !x.heard;}))&&(!noFb||(!DFB[k]&&!G[k].items.some(function(x){return x.feedback;})));});
     order.sort(function(a,b){var A=G[a],B=G[b];return A.day<B.day?1:A.day>B.day?-1:0;});
-    if(!order.length){box.appendChild(el("div",{cls:"empty",text:$("rnofb").checked?"피드백할 녹음이 없어요. 모두 피드백했어요!":since?perName("rper")+" 동안 녹음이 없어요.":"녹음이 없어요."}));return;}
+    if(!order.length){box.appendChild(el("div",{cls:"empty",style:"white-space:pre-line",text:recEmpty(since)}));return;}
     if(DFB_ERR)box.appendChild(el("p",{cls:"msg bad",text:"총평을 저장하려면 Supabase에서 6_daily_feedback.sql을 먼저 실행해 주세요. ("+DFB_ERR+")"}));
     order.forEach(function(k){
       var g=G[k],s=STUMAP[g.user];
@@ -1334,10 +1400,10 @@ details.tp .chips{padding:0 12px 12px}
         var pb=el("button",{cls:"ghost pb",text:"▶",title:"이 문장만 듣기"});
         var tx=el("div",{cls:"tx"},[
           el("div",{cls:"e",style:"white-space:pre-line",text:r?r.en:"(삭제된 문장)"}),
-          el("div",{cls:"k",style:"white-space:pre-line",text:(r?koOf(r.ko):"")+(x.heard?"":"  ● 새 녹음")+(x.feedback?"  💬 문장 피드백 있음":"")+(x.path?"":"  · 녹음 파일 없음")})
+          el("div",{cls:"k",style:"white-space:pre-line",text:(r?koOf(r.ko):"")+(x.heard?"":"  ● 새 녹음")+(x.feedback?"  💬 문장 피드백 있음":"")+(x.path?"":"  · 녹음 파일 없음")+($("rkind").value==="all"&&!isHw(x)?"  · 자유 연습":"")})
         ]);
         var fbtn=el("button",{cls:"ghost sm",style:"flex:none",text:x.feedback?"💬 피드백 수정":"✏️ 문장 피드백"});
-        var row=el("div",{cls:"ditem"},[pb,tx,fbtn]);
+        var row=el("div",{cls:"ditem"},[pb,tx,el("div",{cls:"dbt"},[fbtn,x.path?saveBtn([x],"⬇ 저장","이 녹음을 컴퓨터에 저장"):null])]);
         if(x.path){
           var one=function(e){if(e)e.stopPropagation();plStart([x],[row],stat,null,pstop,0,true);};
           pb.onclick=one;row.onclick=one;
@@ -1382,7 +1448,7 @@ details.tp .chips{padding:0 12px 12px}
       var gdel=el("button",{cls:"ghost sm",text:"🗑 이날 묶음 지우기"});
       gdel.onclick=function(){
         var who=s?(s.name||s.login_id):"학생";
-        if(!confirm(who+" · "+dayLabel(g.day)+" 묶음을 선생님 화면에서 지울까요?\n학생 앱의 녹음, 문장 피드백, 총평은 그대로 남아요."))return;
+        if(!confirm(who+" · "+dayLabel(g.day)+($("rkind").value==="all"?"":" 숙제")+" 묶음을 선생님 화면에서 지울까요?\n학생 앱의 녹음, 문장 피드백, 총평은 그대로 남아요."))return;
         plStop();gdel.disabled=true;gdel.textContent="지우는 중…";
         delRecs(g.items).then(function(){
           msg("rmsg",who+" · "+dayLabel(g.day)+" 묶음을 지웠어요. (학생 앱에는 남아 있어요)","good");drawRecs();loadRecs(true);
@@ -1390,7 +1456,7 @@ details.tp .chips{padding:0 12px 12px}
       };
       box.appendChild(el("div",{cls:"dgrp"},[
         el("div",{cls:"dhead"},[el("b",{text:s?(s.name||s.login_id):"(삭제된 학생)"}),el("span",{cls:"muted",text:dayLabel(g.day)+" · 녹음 "+g.items.length+"개"}),el("span",{cls:"new",text:nn?"● 새 녹음 "+nn+"개":""}),el("span",{cls:"sp"}),gdel]),
-        el("div",{cls:"row",style:"margin-top:10px"},[pall,pstop,stat]),
+        el("div",{cls:"row",style:"margin-top:10px"},[pall,playable.length?saveBtn(playable,playable.length>1?"⬇ 묶음 저장 (zip)":"⬇ 저장","이날 녹음을 컴퓨터에 저장"):null,pstop,stat]),
         ul,
         el("div",{cls:"row",style:"margin-bottom:6px"},[el("b",{text:"📝 이날의 총평"}),el("span",{cls:"sp"}),tpl]),
         ta,el("div",{cls:"row",style:"margin-top:6px"},[sv,dl,sm])
