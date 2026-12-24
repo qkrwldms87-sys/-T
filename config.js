@@ -6,5 +6,5 @@ window.APP_CONFIG = {
   SUPABASE_ANON_KEY: "sb_publishable_gZK1vqchZzRJhRnqs8t-Hw_C3_lcTOe",
 
   /* 학생 아이디 → 로그인용 이메일 규칙. 한번 정하면 바꾸지 마세요. */
-  ID_EMAIL: "qkrwldms87+{id}@gmail.com"
+  ID_EMAIL: "growspeaking+{id}@gmail.com"
 };
