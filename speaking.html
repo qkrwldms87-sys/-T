@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>GROW</title>
 <meta name="theme-color" content="#F8F0EA" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#171210" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0F1012" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest-grow.json">
 <link rel="apple-touch-icon" href="apple-touch-icon-grow.png">
 <link rel="icon" type="image/png" href="favicon-grow-64.png">
@@ -807,6 +807,30 @@ body{letter-spacing:-.02em}
 .sets details.tp>summary{font-size:15px}.sets details.tp .cnt{font-size:13px}
 .hello .hp h2,.hello .hp h2.lg{font-family:"Figtree","Pretendard",sans-serif;font-weight:600;letter-spacing:-.015em;line-height:26px;margin:0 0 12px;white-space:nowrap;position:relative;z-index:1;width:max-content}
 .hello .hp h2 .kr{display:inline;font-family:"Pretendard",sans-serif;font-size:.91em;font-weight:600;letter-spacing:-.02em}
+
+/* 숙제 완료 알림의 '확인' (한 번 보면 사라져요) */
+#setup #today .hwdone button.ok,#setup #today .hwd1 button.ok{margin-left:auto;background:transparent;border:0;color:var(--sub);font-size:13px;font-weight:400;padding:4px 2px;box-shadow:none}
+#today .hwd1{display:flex;align-items:center;gap:8px;width:100%}
+/* 오늘 할 일 카드: 마지막 줄 아래 여백을 위와 맞춰요 */
+#setup .asg .ai:last-child{padding-bottom:6px}
+/* 다크 모드: 차가운 블랙 + 크림 포인트 */
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]){--bg:#0F1012;--card:#1A1B1E;--line:#2A2C30;--line2:#43464B;--ink:#F2EFEA;--sub:#A2A5AA;--pri:#EBDCCB;--prit:#1A1B1E;--btn:#F1E2D5;--btnt:#1F2023;--glass:rgba(255,255,255,.08);--logo:#8A8D92;--wave:#46494E;--soft:#24262A;--hl:#F1E2D5}
+:root:not([data-theme="light"]),:root:not([data-theme="light"]) .gmt{--gmp:color-mix(in srgb,var(--gmc) 18%,#1A1B1E)}
+:root:not([data-theme="light"]) .gmt.gmck{--gmp:#232428}
+:root:not([data-theme="light"]) #cont,:root:not([data-theme="light"]) .dhero,:root:not([data-theme="light"]) .anscard{background:linear-gradient(135deg,color-mix(in srgb,var(--btn) 17%,var(--card)) 0%,color-mix(in srgb,var(--btn) 7%,var(--card)) 100%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--btn) 22%,transparent);border-color:color-mix(in srgb,var(--btn) 22%,transparent);color:var(--ink)}
+:root:not([data-theme="light"]) #cont:before{opacity:1;background:rgba(241,226,213,.08)}
+:root:not([data-theme="light"]) #cont .ck{color:var(--btn);opacity:.8}
+:root:not([data-theme="light"]) #cont .cb{background:rgba(241,226,213,.14)}
+:root:not([data-theme="light"]) #cont .cb i{background:var(--btn)}
+:root:not([data-theme="light"]) #cont .cp{background:var(--btn);color:var(--btnt)}
+:root:not([data-theme="light"]) #dock{background:#1E1F22;box-shadow:0 0 0 1px #2E3034,0 14px 30px -14px rgba(0,0,0,.8)}
+:root:not([data-theme="light"]) .fbav{background:#2A2B2F}
+:root:not([data-theme="light"]) .avov .s-try{background:#2E2F33;color:var(--btn)}
+:root:not([data-theme="light"]) :is(.set.on,.rate button.on,.week div.on,.badge,.sub.on,.ri button.on,.mark.on,mark){color:var(--btnt)}
+:root:not([data-theme="light"]) .dots i{border-color:#5A5D62}
+:root:not([data-theme="light"]) .think{background:#1E1F22;border-color:#34363A}
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
@@ -1651,7 +1675,6 @@ body{letter-spacing:-.02em}
      if(w.neck==="bowtie")s+='<g transform="translate(0 -2)"><path d="M100 146 L84 137 Q80 146 84 155 Z" fill="#E0413A"/><path d="M100 146 L116 137 Q120 146 116 155 Z" fill="#E0413A"/><rect x="95" y="141" width="10" height="10" rx="3" fill="#C7322C"/></g>';
      if(A.arm){ /* 코코아를 입으로 가져가는 팔 */
        var ak=A.arm[0],ap=A.arm[1],hx=gmMix(160,132,ak),hy2=gmMix(158,140,ak)-ap*1.2,ad="M128 141Q"+gmF(gmMix(149,150,ak))+" "+gmF(gmMix(138,162,ak))+" "+gmF(hx)+" "+gmF(hy2),ac=pd?pd[0]:dr?dr[0]:hn?hn[0]:sc?sc[0]:null,au=kn&&kn[3]?"dk":w.top==="pajama"?"pj":"";
-       if(C==="#FAF6F1"&&!ac)s+=gmL(ad,"#E3D6CE",24);
        s+=gmL(ad,C,21)+(ac&&wide?gmL("M136 150Q"+gmF(gmMix(145,150,ak))+" "+gmF(gmMix(146,161,ak))+" "+gmF(gmMix(152,139,ak))+" "+gmF(gmMix(154,149,ak)),pd?pd[1]:(dr||hn)[1],pd?27:26)+gmL("M136 150Q"+gmF(gmMix(145,150,ak))+" "+gmF(gmMix(146,161,ak))+" "+gmF(gmMix(152,139,ak))+" "+gmF(gmMix(154,149,ak)),ac,24):ac?gmL("M128 141Q"+gmF(gmMix(145,149,ak))+" "+gmF(gmMix(138,160,ak))+" "+gmF(gmMix(152,138,ak))+" "+gmF(gmMix(152,147,ak)),ac,23)+(au?gmL("M128 141Q"+gmF(gmMix(145,149,ak))+" "+gmF(gmMix(138,160,ak))+" "+gmF(gmMix(152,138,ak))+" "+gmF(gmMix(152,147,ak)),"url(#"+au+id+")",23):""):"")
          +'<g transform="translate('+gmF(hx)+' '+gmF(hy2)+') rotate('+gmF(-32*ak-ap*4)+') translate(-163 -160)">'+gmMug(.8*(1-ak))+'<circle cx="163" cy="160" r="9.5" fill="'+C+'"/></g>';}
      if(A.slv)w=Object.assign({},w,{hand:""}); /* 인사할 때는 두 손을 모아야 해서 소품을 잠깐 내려놔요 */
@@ -1662,7 +1685,6 @@ body{letter-spacing:-.02em}
      if(w.hand==="book")s+='<g transform="rotate(-12 160 146)"><rect x="146" y="130" width="28" height="34" rx="3" fill="#6FB38A"/><rect x="149" y="133" width="22" height="28" rx="2" fill="#8CC9A3"/><path d="M153 141h14M153 147h10" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g>'+hand;
      if(w.hand==="balloon")s+='<path d="M163 158 Q172 124 164 98" stroke="#B9A9A2" stroke-width="1.6" fill="none"/><circle cx="164" cy="70" r="27" fill="#FF8FA0"/><path d="M160 96 l4 5 4 -5z" fill="#F27C8F"/><path d="M150 58 q5-9 14-9" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".6"/>'+hand;
      s+='</g>'+(A.sq?'</g>':'')+'</svg>';
-     if(C==="#FAF6F1")s=s.split('fill="#FAF6F1"').join('fill="#FAF6F1" stroke="#E3D6CE" stroke-width="2" paint-order="stroke"'); /* 크림: 흰 화면에서도 보이게 연한 테두리 */
      if(C==="#4E4649")s=s.split('#43302A').join('#FFFFFF').split('#8A5446').join('#F4B6A3').split('#2A1C16').join('#EFE6E1'); /* 차콜: 눈·입·안경을 밝게 */
      return s;
     }
@@ -2232,6 +2254,19 @@ body{letter-spacing:-.02em}
   var ICO={"check": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9.5 20H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v7\"/><path d=\"M13.5 19l2 2 4-4\"/><path d=\"M8.5 8.5h5M8.5 12h3\"/></svg>", "done": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M8.5 12.2l2.3 2.3 4.7-4.8\"/></svg>", "msg": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 19.5l1.2-3.6C3.6 13.4 4 10.2 6.3 8 9.4 5 14.8 5 17.9 8c2.9 2.8 2.7 7.1-.5 9.5-2.6 2-6.5 2.4-9.6 1z\"/></svg>", "note": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7 3.5h10a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H7a1.5 1.5 0 0 1-1.5-1.5v-14A1.5 1.5 0 0 1 7 3.5z\"/><path d=\"M9.5 3.5v17M13 8.5h3M13 12h3\"/></svg>"};
   var NOTE_REVIEW_MIN=10; /* 오답이 이만큼 쌓이면 '오늘 할 일'에 복습을 띄움 */
   /* 첫 화면 '오늘 할 일' 카드 + 바로가기 숫자 */
+  /* 새 숙제 빨간 점: 학생이 한 번 '시작'을 누르면 사라져요 */
+  function hwSeenKey(){return "grow-hw-seen-"+(ME&&ME.id);}
+  function hwSeen(){try{return JSON.parse(localStorage.getItem(hwSeenKey())||"{}")||{};}catch(e){return {};}}
+  function hwMarkSeen(id){var o=hwSeen();if(o[id])return;o[id]=1;var k=Object.keys(o);if(k.length>200)k.slice(0,k.length-200).forEach(function(x){delete o[x];});try{localStorage.setItem(hwSeenKey(),JSON.stringify(o));}catch(e){}}
+  /* '오늘 숙제 완료'는 한 번 보면 사라져요: 확인을 누르거나, 다음에 앱을 열면 안 보여요 */
+  var HWD_SID=String(Date.now())+Math.random();
+  function hwdKey(){return "grow-hwdone-"+(ME&&ME.id);}
+  function hwdShow(today){var v="";try{v=localStorage.getItem(hwdKey())||"";}catch(e){}
+    var p=v.split("|");if(p[0]!==today){try{localStorage.setItem(hwdKey(),today+"|"+HWD_SID);}catch(e){}return true;}
+    return p[1]===HWD_SID;}
+  function hwdHide(today){try{localStorage.setItem(hwdKey(),today+"|x");}catch(e){}renderToday();}
+  function hwdEl(cls,tag,today){var d=document.createElement("div");d.className=cls;d.innerHTML=ICO.done+'<'+tag+'>오늘 숙제 완료</'+tag+'>';
+    var b=document.createElement("button");b.type="button";b.className="ok";b.textContent="확인";b.setAttribute("aria-label","오늘 숙제 완료 알림 닫기");b.onclick=function(){hwdHide(today);};d.appendChild(b);return d;}
   function renderToday(){
     renderCont();
     var box=$("today");box.innerHTML="";box.className="";
@@ -2246,8 +2281,9 @@ body{letter-spacing:-.02em}
       hwLeft++;
       var md=a.mode==="blank"?"빈칸 쓰기":a.mode==="speak"?"말하기":"방식 자유";
       var due=a.due_date?(a.due_date<today?"마감 지남":a.due_date===today?"오늘 마감":a.due_date.slice(5).replace("-","/")+"까지"):"";
+      var isNew=!dn&&!hwSeen()[a.id];
       rows.push(aiRow("숙제: "+a.title,[tot+"문장",md,due,dn?dn+"/"+tot+" 진행":""].filter(Boolean).join(" · "),"시작",false,function(){
-        if(!list.length){alert("숙제 문장을 불러오지 못했어요.");return;}begin(list,"숙제: "+a.title,a.mode==="any"?null:a.mode,a);}));
+        if(!list.length){alert("숙제 문장을 불러오지 못했어요.");return;}hwMarkSeen(a.id);begin(list,"숙제: "+a.title,a.mode==="any"?null:a.mode,a);},isNew));
     });
     var nf=fbNew(),nn=nf.sum.length+nf.sent.length+nf.q.length;
     if(nn){
@@ -2259,13 +2295,14 @@ body{letter-spacing:-.02em}
     }
     var nc=nkeys().length;
     if(nc>=NOTE_REVIEW_MIN)rows.push(aiRow("오답 "+nc+"개 복습하기","틀린 문장이 쌓였어요","복습",true,function(){show("notes");}));
+    var hwdOn=!!(hwN&&!hwLeft)&&hwdShow(today);
     if(rows.length){
       box.className="asg";
       var h=document.createElement("h3");h.innerHTML='<span class="ci s">'+ICO.check+'</span>오늘 할 일';box.appendChild(h);
       rows.forEach(function(r){box.appendChild(r);});
-      if(hwN&&!hwLeft){var dr=document.createElement("div");dr.className="ai hwdone";dr.innerHTML=ICO.done+'<b>오늘 숙제 완료</b>';box.insertBefore(dr,box.children[1]||null);}
-    }else if(hwN&&!hwLeft){
-      box.className="done1";box.innerHTML=ICO.done+'<span>오늘 숙제 완료</span>';
+      if(hwdOn)box.insertBefore(hwdEl("ai hwdone","b",today),box.children[1]||null);
+    }else if(hwdOn){
+      box.className="done1";box.appendChild(hwdEl("hwd1","span",today));
     }else{
       box.className="hide"; /* 숙제가 없으면 아무것도 띄우지 않아요 */
     }
