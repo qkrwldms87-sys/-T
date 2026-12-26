@@ -35,6 +35,29 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:0 0 4px}.fld{margin
 .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.seg button{padding:10px 2px}.seg .on{background:var(--hl);border-color:var(--onb);color:var(--ont);font-weight:700}
 .cred{white-space:pre-line;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0;font-size:14px;line-height:1.7;overflow-wrap:anywhere}
 summary{cursor:pointer}.hide{display:none!important}
+/* 탭, 학생 카드, 숙제 */
+main{max-width:860px}#gate{max-width:480px;margin:0 auto}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}.tabs button{padding:11px;background:var(--card);border:1px solid var(--line);color:var(--sub);font-weight:700}.tabs .on{background:var(--tab);border-color:var(--tab);color:var(--tabt)}
+.fold{width:100%;background:transparent;color:var(--ink);padding:0;display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:16px;text-align:left}
+.fold .chev{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:var(--sub)}.chev::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform .15s}[aria-expanded=true] .chev::after{transform:translateY(2px) rotate(225deg)}
+.foldin{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+.head2{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:18px 4px 10px}
+.cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));margin-bottom:12px}
+.slist{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:12px}.slist>.hint{padding:6px 14px}
+.sc,.sh{display:grid;grid-template-columns:minmax(0,1fr) 58px 96px 52px 52px 58px 108px;gap:0 8px;align-items:center;width:100%;padding:9px 14px;text-align:center;font-size:14px}
+.sh{font-size:12px;color:var(--sub);padding:8px 14px;background:var(--bg)}.sh>:first-child{text-align:left}
+.sc{background:transparent;color:var(--ink);border-radius:0;border-top:1px solid var(--line)}.sc:hover{background:var(--bg)}.sc:focus-visible{outline-offset:-3px}
+.sc .nm{text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sc .nm b{font-size:14px;font-weight:500}.sc .nm i,.sc small{font-style:normal;font-size:12px;color:var(--sub)}.sc .pill{font-size:13px;min-width:48px;padding:1px 4px;text-align:center}.sc .non{color:var(--sub)}
+.sc .xs{font-size:12px;color:var(--sub);white-space:nowrap}.xs.ok{color:var(--ok)!important}.xs.wa{color:var(--wa)!important}.xs.no{color:var(--no)!important}.xs em{display:none;font-style:normal}
+@media (max-width:640px){.sc,.sh{grid-template-columns:minmax(0,1fr) 48px 48px 42px 42px;gap:2px 5px;padding:9px 12px}.sh .xl,.sc small{display:none}.sh{padding:7px 12px}
+  .sc .nm i{display:none}.sc .l2{grid-row:2;text-align:left}.sc .hwc{grid-column:1}.sc .per{grid-column:2/6;text-align:right}.xs em{display:inline}}
+.hs{padding:6px 0!important;font-size:14px}.hs b{font-weight:500}
+.dgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}.dgrid button,.chips button{background:var(--bg);border:1px solid transparent;color:var(--ink);font-size:13px;padding:9px 0}.dgrid .on,.chips .on{background:var(--hl);border-color:var(--onb);color:var(--ont);font-weight:700}
+@media (max-width:560px){.dgrid{grid-template-columns:repeat(7,1fr)}}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{padding:8px 14px}
+.seg.s3{grid-template-columns:repeat(3,1fr)}.seg.s2{grid-template-columns:1fr 1fr}.seg button{line-height:1.35}
+.two{display:grid;gap:0 16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.barw{height:8px;border-radius:4px;background:var(--bg);overflow:hidden;margin:10px 0 4px}.barw i{display:block;height:100%;background:var(--ok);border-radius:4px}
 /* 맑은 주황 버튼 (회화 앱의 이어서 하기 카드 느낌) */
 .primary{background:var(--grad);position:relative;overflow:hidden}
 .primary::before{content:"";display:var(--shine);position:absolute;right:-26px;top:-52px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.16);pointer-events:none}
@@ -51,29 +74,56 @@ summary{cursor:pointer}.hide{display:none!important}
 <div id="app" class="hide">
   <div class="row" style="margin-bottom:14px"><h1>선생님 화면</h1><button class="ghost" id="logout">로그아웃</button></div>
   <div id="home">
+    <div class="tabs" role="tablist"><button id="t1" role="tab">학생</button><button id="t2" role="tab">숙제</button></div>
+    <div id="tab1">
     <section class="card">
-      <div class="row"><h2 id="scount">학생</h2><button class="primary sm" id="addopen">학생 추가</button></div>
-      <div id="addbox" class="hide" style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px">
+      <button class="fold" id="addopen" aria-expanded="false" aria-controls="addbox">학생 등록<span class="chev">펼치기</span></button>
+      <div id="addbox" class="foldin hide">
         <div class="fld"><label class="f" for="nname">이름</label><input id="nname" class="inp" maxlength="20" autocomplete="off"></div>
         <div class="fld"><label class="f" for="nid">아이디 (영어 소문자나 숫자, 3자 이상)</label><input id="nid" class="inp" maxlength="20" placeholder="예: minji01" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off"></div>
         <div class="fld"><label class="f" for="npw">비밀번호 (6자 이상)</label><div class="row"><input id="npw" class="inp" maxlength="40" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off"><button class="ghost" id="genpw" style="flex:none;padding:12px">자동 만들기</button></div></div>
         <div class="fld"><span class="f hint">사용 기간</span><div class="seg" id="nper"><button class="ghost" data-p="3">3일</button><button class="ghost" data-p="7">1주일</button><button class="ghost" data-p="m">1개월</button><button class="ghost" data-p="">무제한</button></div><p class="hint" id="nperh"></p></div>
         <button class="primary" id="addgo">계정 만들기</button><p class="msg" id="addmsg" role="status"></p>
-        <div id="credbox" class="hide" style="margin-top:12px"><p class="hint">아래 내용을 학생에게 보내 주세요. 비밀번호는 다시 볼 수 없어요.</p><div class="cred" id="cred"></div><button class="ghost" id="credcopy" style="width:100%">안내문 복사하기</button></div>
       </div>
-      <ul class="list" id="slist"></ul><p class="msg" id="lmsg" role="status"></p>
+      <div id="credbox" class="foldin hide"><b class="good">계정을 만들었어요</b><p class="hint">학생에게 보내 주세요. 비밀번호는 다시 볼 수 없어요.</p><div class="cred" id="cred"></div><div class="seg s2"><button class="ghost" id="credcopy">안내문 복사</button><button class="ghost" id="credx">닫기</button></div></div>
     </section>
+    <div class="head2"><h2 id="scount">학생</h2><span class="sub">누르면 자세히 보여요</span></div>
+    <p class="msg" id="lmsg" role="status"></p>
+    <div class="slist" id="slist"></div>
     <section class="card hide" id="topbox"><h2>많이 틀린 단어</h2><p class="hint" style="margin-bottom:0">지금 학생들의 오답 노트에 있는 단어예요.</p><ul class="list" id="toplist"></ul></section>
+    </div>
+    <div id="tab2" class="hide">
+    <section class="card">
+      <button class="fold" id="hwopen" aria-expanded="false" aria-controls="hwform">새 숙제 내기<span class="chev">펼치기</span></button>
+      <div id="hwform" class="foldin hide">
+        <div class="fld"><span class="f hint">책</span><div class="seg s3" id="hbook"></div></div>
+        <div class="fld"><div class="row"><span class="hint">Day</span><span class="hint" id="hdayn"></span></div><div class="dgrid" id="hdays"></div></div>
+        <div class="fld"><div class="row"><span class="hint">학생</span><span class="hint" id="hstun"></span></div><div class="chips" id="hstu"></div></div>
+        <div class="two">
+          <div class="fld"><span class="f hint">시험 방식</span><div class="seg s2" id="hmode"><button class="ghost" data-p="meaning">객관식</button><button class="ghost" data-p="spelling">스펠링</button></div></div>
+          <div class="fld"><span class="f hint">완료 기준</span><div class="seg s3" id="hpass"><button class="ghost" data-p="0">끝까지 풀기</button><button class="ghost" data-p="80">80점 이상</button><button class="ghost" data-p="100">100점</button></div></div>
+        </div>
+        <p class="hint" style="margin:-4px 0 12px">틀린 단어는 스펠링까지 맞혀야 완료돼요.</p>
+        <div class="fld"><span class="f hint">마감일</span><div class="seg" id="hdue"><button class="ghost" data-p="1">내일</button><button class="ghost" data-p="3">3일 뒤</button><button class="ghost" data-p="7">1주일 뒤</button><button class="ghost" data-p="">없음</button></div>
+          <input type="date" id="hdate" class="inp" style="margin-top:6px;padding:8px 10px" aria-label="마감일"></div>
+        <button class="primary" id="hgo">숙제 내기</button>
+      </div>
+      <p class="msg" id="hmsg" role="status"></p>
+    </section>
+    <div class="head2"><h2>낸 숙제</h2></div>
+    <div class="cards" id="hlist" style="align-items:start"></div>
+    </div>
   </div>
   <div id="detail" class="hide">
     <section class="card"><div class="row" style="margin-bottom:12px"><h2 id="dname"></h2><button class="ghost" id="dclose">닫기</button></div>
       <div class="g3"><div><b id="dst"></b>연속 학습일</div><div><b id="dav"></b>평균 점수</div><div><b id="dnn"></b>오답 노트</div></div></section>
+    <section class="card"><h2>시험 기록</h2><p class="hint" style="margin-bottom:0">최근 50번까지 보여요. 누르면 틀린 단어가 나와요.</p><ul class="list" id="dres"></ul></section>
+    <section class="card hide" id="dhwbox"><h2>숙제</h2><ul class="list" id="dhw"></ul></section>
+    <section class="card"><h2>오답 노트</h2><ul class="list" id="dnotes"></ul></section>
     <section class="card"><div class="row" style="flex-wrap:wrap"><h2>사용 기간</h2><span id="dper"></span></div>
       <div class="g3" style="margin:12px 0 8px;gap:6px"><button class="ghost" id="p3">3일 추가</button><button class="ghost" id="p7">1주일 추가</button><button class="ghost" id="pm">1개월 추가</button></div>
       <div class="row" style="flex-wrap:wrap;gap:6px"><input type="date" id="pd" class="inp" style="flex:1 1 100%;padding:8px 10px" aria-label="마지막 사용 날짜"><button class="ghost" id="ps" style="flex:1">날짜로 저장</button><button class="ghost" id="pn" style="flex:1">무제한</button></div>
       <p class="msg" id="pmsg" role="status"></p></section>
-    <section class="card"><h2>시험 기록</h2><p class="hint" style="margin-bottom:0">최근 50번까지 보여요. 누르면 틀린 단어가 나와요.</p><ul class="list" id="dres"></ul></section>
-    <section class="card"><h2>오답 노트</h2><ul class="list" id="dnotes"></ul></section>
     <section class="card"><h2 style="margin-bottom:12px">계정 관리</h2><div class="g3" style="gap:6px"><button class="ghost" id="aname">이름 바꾸기</button><button class="ghost" id="apw" style="padding:9px 2px;font-size:13px;white-space:nowrap">비밀번호 바꾸기</button><button class="ghost danger" id="adel">계정 삭제</button></div><div class="msg" id="amsg" role="status" style="white-space:pre-line"></div></section>
   </div>
 </div>
@@ -82,13 +132,16 @@ summary{cursor:pointer}.hide{display:none!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (function(){
-  var $=function(i){return document.getElementById(i)},CFG=window.APP_CONFIG||{},sb=null,ME=null,STU=[],cur=null,per="m";
+  var $=function(i){return document.getElementById(i)},CFG=window.APP_CONFIG||{},sb=null,ME=null,STU=[],cur=null,per="m",HWS=[],HWOK=true,LASTR={},NEWID="";
+  /* 단어 앱 index.html의 책 이름, Day 수와 같아야 해요 */
+  var BOOKS={"워드마스터 수능 2000":50,"워드마스터 하이스트":50,"워드마스터 중등실력":40};
   function el(t,a,c){var e=document.createElement(t);for(var k in a||{}){if(k==="text")e.textContent=a[k];else if(k==="cls")e.className=a[k];else e.setAttribute(k,a[k]);}(c||[]).forEach(function(x){if(x!=null)e.appendChild(typeof x==="string"?document.createTextNode(x):x);});return e;}
   function msg(i,t,c){$(i).textContent=t||"";$(i).className="msg "+(c||"");}
   function chk(r){if(r.error)throw r.error;return r.data;}
   function err(e){var t=String(e&&e.message||e||"");
-    var M={taken:"이미 있는 아이디예요. 다른 아이디로 만들어 주세요.",bad_id:"아이디는 영어 소문자나 숫자로 3자에서 20자까지 만들어 주세요.",short_password:"비밀번호는 6자 이상이어야 해요.",not_teacher:"선생님 계정이 아니에요.",not_my_student:"내 학생 목록에 없는 학생이에요.",no_account:"계정을 만들지 못했어요. 잠시 후 다시 해 주세요."};
+    var M={taken:"이미 있는 아이디예요. 다른 아이디로 만들어 주세요.",bad_id:"아이디는 영어 소문자나 숫자로 3자에서 20자까지 만들어 주세요.",short_password:"비밀번호는 6자 이상이어야 해요.",not_teacher:"선생님 계정이 아니에요.",not_my_student:"내 학생 목록에 없는 학생이에요.",no_students:"학생을 골라 주세요.",no_account:"계정을 만들지 못했어요. 잠시 후 다시 해 주세요."};
     if(M[t])return M[t];
+    if(/homework/.test(t))return "숙제 기능을 쓰려면 voca_homework.sql을 Supabase에서 먼저 실행해 주세요.";
     if(/voca_|schema cache/.test(t))return "서버 설정이 아직 안 됐어요. voca_setup.sql을 Supabase에서 먼저 실행해 주세요.";
     if(/fetch|network/i.test(t))return "인터넷 연결을 확인해 주세요.";
     if(/rate|too many/i.test(t))return "짧은 시간에 너무 많이 시도했어요. 잠시 후 다시 해 주세요.";
@@ -121,21 +174,75 @@ summary{cursor:pointer}.hide{display:none!important}
   $("pw").onkeydown=function(e){if(e.key==="Enter")$("login").click();};
   $("logout").onclick=function(){function g(){location.reload();}sb.auth.signOut({scope:"local"}).then(g,g);};
 
-  function load(){return Promise.all([sb.rpc("voca_summary"),sb.rpc("voca_wrong_top")]).then(function(r){STU=chk(r[0])||[];var top=chk(r[1])||[];msg("lmsg","");draw();
+  function load(){return Promise.all([sb.rpc("voca_summary"),sb.rpc("voca_wrong_top"),
+      sb.from("voca_results").select("user_id,info,mode,score,total,created_at").order("created_at",{ascending:false}).limit(1000),
+      sb.rpc("voca_homework_list")]).then(function(r){STU=chk(r[0])||[];var top=chk(r[1])||[];msg("lmsg","");
+      LASTR={};(chk(r[2])||[]).forEach(function(x){if(!LASTR[x.user_id])LASTR[x.user_id]=x;});
+      HWOK=!r[3].error;HWS=HWOK?r[3].data||[]:[];if(!HWOK)msg("hmsg",err(r[3].error.code==="PGRST202"?"homework":r[3].error),"bad");
+      draw();drawHws();drawForm();
       $("topbox").classList.toggle("hide",!top.length);$("toplist").innerHTML="";
       top.slice(0,10).forEach(function(w){$("toplist").appendChild(el("li",{cls:"row"},[el("span",null,[el("b",{text:w.word})," ",el("span",{cls:"sub",text:w.m})]),el("span",{cls:"pill no",text:w.students+"명"})]));});
     }).catch(function(e){msg("lmsg",err(e),"bad");});}
+  function sPill(v){return v===null?el("span",{cls:"non",text:"없음"}):el("span",{cls:"pill "+rcls(v),text:v+"점"});}
+  function short(t){var d=kday(t),g=gap(today(),d);return g<=0?"오늘":g===1?"어제":(+d.slice(5,7))+"/"+(+d.slice(8,10));}
+  function when(t){var d=kday(t),g=gap(today(),d);return (g<=0?"오늘":g===1?"어제":md(d))+" "+new Date(Date.parse(t)+9*36e5).toISOString().slice(11,16);}
+  function hwOf(id){var o=[];HWS.forEach(function(h){h.students.forEach(function(s){if(s.id===id)o.push({h:h,s:s});});});return o;}
   function draw(){$("scount").textContent="학생 "+STU.length+"명";var ul=$("slist");ul.innerHTML="";
-    if(!STU.length)ul.appendChild(el("li",{cls:"hint",text:"아직 학생이 없어요. 학생 추가를 눌러 계정을 만들어 주세요."}));
-    STU.forEach(function(s){var r=rate(s.score_sum,s.total_sum),st=streak(s.days);
-      var b=el("button",{cls:"stu"},[el("span",{cls:"row"},[el("span",null,[el("b",{text:s.name})," ",el("span",{cls:"sub",text:s.login_id})]),r===null?el("span",{cls:"pill",text:"시험 전"}):el("span",{cls:"pill "+rcls(r),text:"평균 "+r+"%"})]),
-        el("span",{cls:"sub",style:"display:block;margin:2px 0 5px",text:ago(s.last_at)+(st?", "+st+"일 연속":"")+", 오답 노트 "+s.notes_n+"개"}),pill(s.paid_until)]);
-      b.onclick=function(){open(s);};ul.appendChild(el("li",null,[b]));});}
+    if(!STU.length)ul.appendChild(el("p",{cls:"hint",text:"아직 학생이 없어요."}));
+    else ul.appendChild(el("div",{cls:"sh"},["이름","평균","최근 시험","연속","오답"].map(function(x){return el("span",{text:x});}).concat([el("span",{cls:"xl",text:"숙제"}),el("span",{cls:"xl",text:"사용 기간"})])));
+    STU.forEach(function(s){var r=rate(s.score_sum,s.total_sum),L=LASTR[s.id],hw=hwOf(s.id),hd=hw.filter(function(x){return x.s.done_at;}).length,n=s.paid_until?gap(s.paid_until,today()):null;
+      var b=el("button",{cls:"sc"},[el("span",{cls:"nm"},[el("b",{text:s.name})," ",el("i",{text:s.login_id})]),el("span",null,[sPill(r)]),
+        el("span",null,[sPill(L?rate(L.score,L.total):null),L?el("small",{text:" "+short(L.created_at)}):null]),el("span",{text:streak(s.days)+"일"}),el("span",{text:s.notes_n+"개"}),
+        el("span",{cls:"xs l2 hwc "+(hw.length?hd===hw.length?"ok":"wa":"")},[el("em",{text:"숙제 "}),hw.length?hd+"/"+hw.length:"없음"]),
+        el("span",{cls:"xs l2 per "+(n===null?"":n<0?"no":n<=7?"wa":""),text:n===null?"무제한":n<0?"기간 끝남":(+s.paid_until.slice(5,7))+"월 "+(+s.paid_until.slice(8,10))+"일까지"})]);
+      b.onclick=function(){open(s);};ul.appendChild(b);});}
+  function fold(b,x,on){b.setAttribute("aria-expanded",on);b.querySelector(".chev").textContent=on?"접기":"펼치기";$(x).classList.toggle("hide",!on);}
+  function isOpen(b){return b.getAttribute("aria-expanded")==="true";}
+  function tab(n){[1,2].forEach(function(i){$("t"+i).classList.toggle("on",i===n);$("t"+i).setAttribute("aria-selected",i===n);$("tab"+i).classList.toggle("hide",i!==n);});}
+  $("t1").onclick=function(){tab(1);};$("t2").onclick=function(){tab(2);};tab(1);
+
+  /* ---- 숙제 ---- */
+  var F={book:Object.keys(BOOKS)[0],days:{},stu:null,mode:"meaning",pass:"80",due:"7",date:""};
+  function hDays(a){a=a.slice().sort(function(x,y){return x-y;});var o=[];for(var i=0;i<a.length;i++){var j=i;while(a[j+1]===a[j]+1)j++;o.push(j>i+1?a[i]+"~"+a[j]:a.slice(i,j+1).join(", "));i=j;}return "Day "+o.join(", ");}
+  function seg(id,k){Array.prototype.forEach.call($(id).children,function(b){var on=b.getAttribute("data-p")===F[k];b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);});}
+  function picked(){return STU.filter(function(s){return !F.stu||F.stu[s.id];});}
+  function dayList(){return Object.keys(F.days).filter(function(d){return F.days[d];}).map(Number).sort(function(a,b){return a-b;});}
+  function drawForm(){
+    if(HWOK&&/bad/.test($("hmsg").className))msg("hmsg","");
+    var g=$("hbook");g.innerHTML="";Object.keys(BOOKS).forEach(function(k){var b=el("button",{cls:"ghost"+(k===F.book?" on":""),text:k.replace("수능 2000","수능 2000")});b.onclick=function(){F.book=k;F.days={};drawForm();};g.appendChild(b);});
+    g=$("hdays");g.innerHTML="";for(var d=1;d<=BOOKS[F.book];d++)(function(d){var b=el("button",{cls:F.days[d]?"on":"",text:String(d),"aria-label":"Day "+d,"aria-pressed":!!F.days[d]});b.onclick=function(){F.days[d]=!F.days[d];drawForm();};g.appendChild(b);})(d);
+    var n=dayList();$("hdayn").textContent=n.length?hDays(n):"골라 주세요";
+    g=$("hstu");g.innerHTML="";var a=el("button",{cls:F.stu?"":"on",text:"모두"});a.onclick=function(){F.stu=null;drawForm();};g.appendChild(a);
+    STU.forEach(function(s){var on=!!(F.stu&&F.stu[s.id]),b=el("button",{cls:on?"on":"",text:s.name,"aria-pressed":on});b.onclick=function(){F.stu=F.stu||{};F.stu[s.id]=!on;if(!STU.some(function(x){return F.stu[x.id];}))F.stu=null;drawForm();};g.appendChild(b);});
+    $("hstun").textContent=picked().length+"명";
+    seg("hmode","mode");seg("hpass","pass");seg("hdue","due");$("hdate").value=F.due==="date"?F.date:F.due?add(today(),+F.due):"";$("hdate").min=today();
+  }
+  [["hmode","mode"],["hpass","pass"],["hdue","due"]].forEach(function(x){Array.prototype.forEach.call($(x[0]).children,function(b){b.onclick=function(){F[x[1]]=b.getAttribute("data-p");drawForm();};});});
+  $("hdate").onchange=function(){F.date=this.value;F.due=this.value?"date":"";drawForm();};
+  $("hwopen").onclick=function(){var on=!isOpen(this);fold(this,"hwform",on);if(HWOK)msg("hmsg","");if(on)drawForm();};
+  $("hgo").onclick=function(){var d=dayList(),s=picked(),due=$("hdate").value||null;
+    if(!d.length){msg("hmsg","Day를 골라 주세요.","bad");return;}if(!s.length){msg("hmsg",err("no_students"),"bad");return;}
+    if(due&&due<today()){msg("hmsg","마감일은 오늘부터 고를 수 있어요.","bad");return;}
+    $("hgo").disabled=true;msg("hmsg","");
+    sb.rpc("voca_add_homework",{p_book:F.book,p_days:d,p_mode:F.mode,p_pass:+F.pass,p_due:due,p_students:s.map(function(x){return x.id;})}).then(function(r){chk(r);F.days={};F.stu=null;fold($("hwopen"),"hwform",false);return load().then(function(){msg("hmsg",s.length+"명에게 숙제를 냈어요.","good");});
+    }).catch(function(e){msg("hmsg",err(e),"bad");}).then(function(){$("hgo").disabled=false;});};
+  function hState(h,s){if(s.done_at){var late=h.due&&kday(s.done_at)>h.due;return el("span",{cls:"pill "+(late?"wa":"ok"),text:(late?"늦게 완료 ":"완료 ")+s.best+"점"});}
+    var over=h.due&&h.due<today();if(s.left!=null)return el("span",{cls:"pill "+(over?"no":"wa"),text:"스펠링 "+s.left+"개 남음"});return el("span",{cls:"pill "+(over?"no":s.tries?"wa":""),text:s.tries?"최고 "+s.best+"점":over?"안 했어요":"아직"});}
+  function hDue(h){if(!h.due)return "마감 없음";var n=gap(h.due,today());return n<0?md(h.due)+" 마감":n===0?"오늘 마감":md(h.due)+"까지";}
+  /* 어느 방식이든 틀린 단어는 스펠링으로 다시 맞혀야 완료돼요 */
+  function hRule(h){return (h.mode==="spelling"?"스펠링":"객관식")+", "+(h.pass===100?"100점":h.pass?h.pass+"점 이상":"끝까지 풀기");}
+  function drawHws(){var g=$("hlist");g.innerHTML="";if(!HWS.length){g.appendChild(el("p",{cls:"hint",text:"아직 낸 숙제가 없어요."}));return;}
+    HWS.forEach(function(h){var n=h.students.length,d=h.students.filter(function(s){return s.done_at;}).length,bar=el("i");bar.style.width=(n?d/n*100:0)+"%";
+      var del=el("button",{cls:"ghost danger",style:"margin-top:12px;width:100%",text:"숙제 지우기"});del.onclick=function(){if(!confirm(h.book+" "+hDays(h.days)+" 숙제를 지울까요?\n학생의 시험 기록은 그대로 남아요."))return;sb.rpc("voca_delete_homework",{p_id:h.id}).then(function(r){chk(r);return load();}).catch(function(e){msg("hmsg",err(e),"bad");});};
+      var ul=el("ul",{cls:"list"},h.students.slice().sort(function(a,b){return !!a.done_at-!!b.done_at;}).map(function(s){return el("li",{cls:"row hs"},[el("b",{text:s.name}),hState(h,s)]);}));
+      g.appendChild(el("section",{cls:"card",style:"margin:0"},[el("div",{cls:"row",style:"align-items:flex-start"},[el("div",null,[el("b",{text:h.book}),el("b",{style:"display:block",text:hDays(h.days)})]),el("span",{cls:"pill "+(h.due&&h.due<today()?"no":""),text:hDue(h)})]),
+        el("div",{cls:"sub",text:hRule(h)}),el("div",{cls:"barw"},[bar]),el("div",{cls:"sub",text:n+"명 중 "+d+"명 완료"}),ul,del]));});}
 
   function drawPer(){Array.prototype.forEach.call($("nper").children,function(b){var on=b.getAttribute("data-p")===per;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);});var u=until(per,today());$("nperh").textContent=u?md(u)+"까지 쓸 수 있어요.":"기간 제한 없이 쓸 수 있어요.";}
   Array.prototype.forEach.call($("nper").children,function(b){b.onclick=function(){per=b.getAttribute("data-p");drawPer();};});
   $("genpw").onclick=function(){$("npw").value=genPw();};
-  $("addopen").onclick=function(){$("addbox").classList.toggle("hide");$("credbox").classList.add("hide");msg("addmsg","");if(!$("npw").value)$("npw").value=genPw();drawPer();if(!$("addbox").classList.contains("hide"))$("nname").focus();};
+  $("addopen").onclick=function(){var on=!isOpen(this);fold(this,"addbox",on);$("credbox").classList.add("hide");msg("addmsg","");if(!$("npw").value)$("npw").value=genPw();drawPer();if(on)$("nname").focus();};
+  $("credx").onclick=function(){$("credbox").classList.add("hide");$("cred").textContent="";};
   $("addgo").onclick=function(){
     var name=$("nname").value.trim(),id=$("nid").value.trim().toLowerCase(),pw=$("npw").value,u=until(per,today());
     if(!name){msg("addmsg","이름을 입력해 주세요.","bad");return;}
@@ -148,15 +255,16 @@ summary{cursor:pointer}.hide{display:none!important}
     tmp.auth.signUp({email:String(CFG.ID_EMAIL||"").replace("{id}","voca_app."+id),password:pw}).then(function(r){se=r.error;
       return sb.rpc("voca_add_student",{p_login:id,p_name:name,p_password:pw,p_until:u});
     }).then(function(r){if(r.error)throw r.error.message==="no_account"&&se?se:r.error;
-      msg("addmsg","만들었어요!","good");$("cred").textContent="GROW voca\n주소: "+base()+"\n아이디: "+id+"\n비밀번호: "+pw+"\n사용 기간: "+(u?md(u)+"까지":"무제한");$("credbox").classList.remove("hide");
+      msg("addmsg","");fold($("addopen"),"addbox",false);$("cred").textContent="GROW voca\n주소: "+base()+"\n아이디: "+id+"\n비밀번호: "+pw+"\n사용 기간: "+(u?md(u)+"까지":"무제한");$("credbox").classList.remove("hide");
       $("nname").value="";$("nid").value="";$("npw").value=genPw();return load();
     }).catch(function(e){msg("addmsg",err(e),"bad");}).then(function(){$("addgo").disabled=false;});
   };
   $("credcopy").onclick=function(){copy($("cred").textContent,$("credcopy"));};
 
   function head(){var s=cur,r=rate(s.score_sum,s.total_sum);$("dname").textContent="";$("dname").appendChild(document.createTextNode(s.name+" "));$("dname").appendChild(el("span",{cls:"sub",text:s.login_id}));
-    $("dst").textContent=streak(s.days);$("dav").textContent=r===null?"없음":r+"%";$("dnn").textContent=s.notes_n;$("dper").innerHTML="";$("dper").appendChild(pill(s.paid_until));$("pd").value=s.paid_until||"";}
-  function open(s){cur=s;head();["pmsg","amsg"].forEach(function(i){msg(i,"");});$("home").classList.add("hide");$("detail").classList.remove("hide");window.scrollTo(0,0);
+    $("dst").textContent=streak(s.days);$("dav").textContent=r===null?"없음":r+"점";$("dnn").textContent=s.notes_n;$("dper").innerHTML="";$("dper").appendChild(pill(s.paid_until));$("pd").value=s.paid_until||"";}
+  function open(s){cur=s;head();var hh=hwOf(s.id);$("dhwbox").classList.toggle("hide",!hh.length);$("dhw").innerHTML="";
+    hh.forEach(function(x){$("dhw").appendChild(el("li",{cls:"row"},[el("span",null,[x.h.book+" "+hDays(x.h.days),el("span",{cls:"sub",style:"display:block",text:hDue(x.h)+", "+hRule(x.h)})]),hState(x.h,x.s)]));});["pmsg","amsg"].forEach(function(i){msg(i,"");});$("home").classList.add("hide");$("detail").classList.remove("hide");window.scrollTo(0,0);
     $("dres").innerHTML=$("dnotes").innerHTML="";$("dres").appendChild(el("li",{cls:"hint",text:"불러오는 중이에요."}));
     Promise.all([sb.from("voca_results").select("*").eq("user_id",s.id).order("created_at",{ascending:false}).limit(50),sb.from("voca_notes").select("word,m,n,mine").eq("user_id",s.id).order("n",{ascending:false}).order("word").limit(300)]).then(function(q){
       if(cur!==s)return;var rs=chk(q[0]),ns=chk(q[1]);$("dres").innerHTML="";
