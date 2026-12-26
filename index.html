@@ -255,25 +255,24 @@ h1{font-size:15px;font-weight:700;letter-spacing:.12em;color:var(--sub);line-hei
   function hwDays(a){a=a.slice().sort(function(x,y){return x-y;});var o=[];for(var i=0;i<a.length;i++){var j=i;while(a[j+1]===a[j]+1)j++;o.push(j>i+1?a[i]+"~"+a[j]:a.slice(i,j+1).join(", "));i=j;}return "Day "+o.join(", ");}
   function hwDue(x){if(!x.due)return ["마감 없음",false];var n=Math.round((Date.parse(x.due)-Date.parse(kToday()))/864e5);return n<0?["마감 지남",true]:n===0?["오늘까지",true]:n===1?["내일까지",false]:[md(x.due)+"까지",false];}
   function drawHw(){
-    /* 못 끝낸 숙제는 계속, 끝낸 숙제는 마감일까지(마감이 없으면 일주일) 보여요 */
-    var t=kToday(),wk=new Date(Date.now()-7*864e5).toISOString(),l=hwAll().map(function(x){return {x:x,d:hwDone(x)};}).filter(function(o){return !o.d.ok||(o.x.due?o.x.due>=t:o.x.created_at>wk);});
-    l.sort(function(a,b){return (a.d.ok-b.d.ok)||String(a.x.due||"9").localeCompare(String(b.x.due||"9"));});
-    var left=l.filter(function(o){return !o.d.ok;}).length,bx=$("hwlist");bx.innerHTML="";
-    $("hwbox").classList.toggle("hide",!l.length);$("hwn").textContent=left?left+"개 남음":"모두 끝냈어요";
+    /* 못 끝낸 숙제만 보여요. 끝낸 숙제는 완료 화면에서 한 번 보여 주고 그 뒤에는 안 보여요 */
+    var l=hwAll().map(function(x){return {x:x,d:hwDone(x)};}).filter(function(o){return !o.d.ok;});
+    l.sort(function(a,b){return String(a.x.due||"9").localeCompare(String(b.x.due||"9"));});
+    var bx=$("hwlist");bx.innerHTML="";
+    $("hwbox").classList.toggle("hide",!l.length);$("hwn").textContent=l.length+"개 남음";
     l.forEach(function(o){var x=o.x,due=hwDue(x),r=document.createElement("div"),d=document.createElement("div"),b=document.createElement("b"),s=document.createElement("span"),e;r.className="hw";
-      b.textContent=x.book+" "+hwDays(x.days);var du=document.createElement("span");du.textContent=due[0];if(due[1]&&!o.d.ok)du.className="late";
-      s.appendChild(du);s.appendChild(document.createTextNode(", "+(x.mode==="spelling"?"스펠링":"객관식")+(x.pass?", "+x.pass+"점 이상":"")+(o.d.best>=0?", 최고 "+o.d.best+"점":"")));
+      b.textContent=x.book+" "+hwDays(x.days);var du=document.createElement("span");du.textContent=due[0];if(due[1])du.className="late";
+      s.appendChild(du);s.appendChild(document.createTextNode(", "+(x.mode==="mixed"?"객관식과 스펠링":x.mode==="spelling"?"스펠링":"객관식")+(x.pass?", "+x.pass+"점 이상":"")+(o.d.best>=0?", 최고 "+o.d.best+"점":"")));
       if(o.d.sp){s.innerHTML="";s.className="spl";s.textContent="스펠링 "+o.d.sp.todo.length+"개 남음";if(x.due)s.textContent+=", "+due[0];}
       d.appendChild(b);d.appendChild(s);r.appendChild(d);
-      if(o.d.ok){e=document.createElement("span");e.className="hwok";e.textContent="✓ 완료";}
-      else{e=document.createElement("button");e.className="primary";e.textContent=o.d.sp?"이어서":o.d.best>=0?"다시":"시작";e.onclick=function(){if(o.d.sp)startSp(x,o.d.sp);else startHw(x);};}
+      e=document.createElement("button");e.className="primary";e.textContent=o.d.sp?"이어서":o.d.best>=0?"다시":"시작";e.onclick=function(){if(o.d.sp)startSp(x,o.d.sp);else startHw(x);};
       r.appendChild(e);bx.appendChild(r);});
   }
   function startHw(x){var l=hwWords(x);if(l.length<4){alert("숙제 단어를 찾을 수 없어요. 앱을 새로 열어 보세요.");return;}
-    fromNotes=false;HW=x;SP=null;info=x.book+" "+hwDays(x.days);spell=x.mode==="spelling";words=l;extra=[];order=shuffle(l);idx=0;score=0;wrong=[];show("quiz");next();}
+    fromNotes=false;HW=x;SP=null;LN=null;info=x.book+" "+hwDays(x.days);spell=x.mode==="spelling";words=l;extra=[];order=shuffle(l);MIX=x.mode==="mixed"?half(order):null;idx=0;score=0;wrong=[];show("quiz");next();}
   /* 틀린 단어 스펠링: 맞힌 단어는 바로 저장해서, 닫았다 열어도 남은 것부터 이어서 해요 */
   function startSp(x,q){if(!q.todo.length){hwPut(Object.assign({},q,{done_at:new Date().toISOString()}));show("setup");return;}
-    fromNotes=false;HW=x;SP=q;info=x.book+" "+hwDays(x.days);spell=true;words=q.todo.slice();extra=[];order=shuffle(q.todo);idx=0;score=0;wrong=[];show("quiz");next();}
+    fromNotes=false;HW=x;SP=q;LN=null;MIX=null;info=x.book+" "+hwDays(x.days);spell=true;words=q.todo.slice();extra=[];order=shuffle(q.todo);idx=0;score=0;wrong=[];show("quiz");next();}
   function spOk(c){var t=SP.todo.slice(),i=t.findIndex(function(a){return a.w===c.w&&a.m===c.m;});if(i>=0)t.splice(i,1);
     SP=Object.assign({},SP,{todo:t,done_at:t.length?null:new Date().toISOString()});hwPut(SP);}
   /* 숙제 스펠링은 기호(~, 괄호, 둥근 따옴표)를 다르게 쳐도 맞게 봐요 */
@@ -751,6 +750,9 @@ h1{font-size:15px;font-weight:700;letter-spacing:.12em;color:var(--sub);line-hei
   /* ---- 단어 학습: 뜻과 스펠링을 보고 따라 쓰며 발음을 들어요. 다 쓰면 저절로 넘어가요 ---- */
   /* LN 단어 학습 중, EASY 첫 글자가 보이는 스펠링, MIX 섞기에서 문제마다 스펠링인지 */
   var LN=null,EASY=false,MIX=null;
+  /* 섞기: 객관식과 스펠링을 반반씩, 순서는 섞어서 */
+  function half(o){return shuffle(o.map(function(_,i){return i%2===1;}));}
+  function mixOn(){return !!MIX&&!SP&&!fromNotes;}
   function pickOrder(l){var o=$("shuf").checked?shuffle(l):l.slice(),c=+$("cnt").value;return c&&c<o.length?o.slice(0,c):o;}
   function startLearn(l){HW=null;SP=null;MIX=null;fromNotes=false;words=l;extra=[];order=pickOrder(l);idx=0;score=0;wrong=[];
     var bx=$("opts"),inp=document.createElement("input");bx.innerHTML="";
@@ -778,7 +780,7 @@ h1{font-size:15px;font-weight:700;letter-spacing:.12em;color:var(--sub);line-hei
 
   function next(){
     $("quiz").classList.remove("learn");$("lmean").classList.add("hide");
-    if(MIX&&!HW&&!fromNotes&&idx<order.length)spell=MIX[idx];
+    if(mixOn()&&idx<order.length)spell=MIX[idx];
     if(idx>=order.length){return finish();}
     locked=false;
     var cur=order[idx];
@@ -810,7 +812,7 @@ h1{font-size:15px;font-weight:700;letter-spacing:.12em;color:var(--sub);line-hei
   }
 
   function spellQ(cur){
-    $("prog").textContent=SP?"스펠링 "+SP.todo.length+"개 남음":(MIX&&!HW&&!fromNotes?"":"스펠링 ")+(idx+1)+" / "+order.length;
+    $("prog").textContent=SP?"스펠링 "+SP.todo.length+"개 남음":(mixOn()?"":"스펠링 ")+(idx+1)+" / "+order.length;
     $("barfill").style.width=(SP?(words.length-SP.todo.length)/words.length*100:idx/order.length*100)+"%";
     $("q").style.fontSize="28px";
     $("q").textContent=cur.m;updMark(cur);
@@ -836,7 +838,7 @@ h1{font-size:15px;font-weight:700;letter-spacing:.12em;color:var(--sub);line-hei
   function uuid(){if(crypto.randomUUID)return crypto.randomUUID();var b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;var s=Array.prototype.map.call(b,function(x){return("0"+x.toString(16)).slice(-2);}).join("");return s.slice(0,8)+"-"+s.slice(8,12)+"-"+s.slice(12,16)+"-"+s.slice(16,20)+"-"+s.slice(20);}
   function hwShow(t,ok){var e=$("hwres");e.textContent=t;e.className=ok===null?"go":ok?"ok":"no";}
   function spEnd(on){["score","rcard","copy"].forEach(function(i){$(i).classList.toggle("hide",on);});}
-  function finish(){$("ldone").classList.add("hide");var mix=!!MIX&&!HW&&!fromNotes;spEnd(!!(SP&&HW&&spell&&SP.done_at));
+  function finish(){$("ldone").classList.add("hide");var mix=mixOn();spEnd(!!(SP&&HW&&spell&&SP.done_at));
     if(SP){$("barfill").style.width="100%";markToday();$("rstreak").textContent="🔥 "+dstats().streak+"일 연속 학습 중이에요!";$("wrongbox").classList.add("hide");hwShow("숙제 완료!",true);SP=null;HW=null;syncSoon();show("result");return;}
     $("barfill").style.width="100%";
     $("score").textContent=score+" / "+order.length;
@@ -881,8 +883,7 @@ h1{font-size:15px;font-weight:700;letter-spacing:.12em;color:var(--sub);line-hei
     if(m==="l"){startLearn(l);return;}
     if(m==="m"){EASY=false;begin(l);return;}
     HW=null;SP=null;LN=null;EASY=true;words=l;extra=[];order=pickOrder(l);idx=0;score=0;wrong=[];spell=true;
-    /* 섞기: 객관식과 스펠링을 반반씩, 순서는 섞어서 */
-    MIX=m==="x"?shuffle(order.map(function(_,i){return i%2===1;})):null;
+    MIX=m==="x"?half(order):null;
     show("quiz");next();
   };
   $("say").onclick=function(){speak(order[idx].w)};
