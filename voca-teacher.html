@@ -270,7 +270,7 @@ main{max-width:860px}#gate{max-width:480px;margin:0 auto}
       if(cur!==s)return;var rs=chk(q[0]),ns=chk(q[1]);$("dres").innerHTML="";
       if(!rs.length)$("dres").appendChild(el("li",{cls:"hint",text:"아직 시험 기록이 없어요."}));
       rs.forEach(function(x){var t=new Date(Date.parse(x.created_at)+9*36e5).toISOString(),d=t.slice(0,10),r=rate(x.score,x.total),g=gap(today(),d);
-        var top=el("span",{cls:"row"},[el("span",null,[x.info||"시험",el("span",{cls:"sub",style:"display:block",text:(g===0?"오늘":g===1?"어제":md(d))+" "+t.slice(11,16)+", "+(x.mode==="spelling"?"스펠링":"객관식")})]),el("span",{cls:"pill "+rcls(r),text:x.score+" / "+x.total})]);
+        var top=el("span",{cls:"row"},[el("span",null,[(x.info||"시험").replace(/ 섞기$/,""),el("span",{cls:"sub",style:"display:block",text:(g===0?"오늘":g===1?"어제":md(d))+" "+t.slice(11,16)+", "+(/ 섞기$/.test(x.info||"")?"객관식과 스펠링":x.mode==="spelling"?"스펠링":"객관식")})]),el("span",{cls:"pill "+rcls(r),text:x.score+" / "+x.total})]);
         $("dres").appendChild(el("li",null,[el("details",null,[el("summary",{style:"list-style:none"},[top]),el("p",{cls:"hint",text:x.wrong.length?"틀린 단어: "+x.wrong.map(function(w){return w.w;}).join(", "):"틀린 단어가 없어요."})])]));});
       if(!ns.length)$("dnotes").appendChild(el("li",{cls:"hint",text:"오답 노트가 비어 있어요."}));
       ns.forEach(function(n){$("dnotes").appendChild(el("li",{cls:"row"},[el("span",null,[el("b",{text:n.word})," ",el("span",{cls:"sub",text:n.m})]),el("span",{cls:"sub",style:"flex:none",text:n.n?"틀림 "+n.n+"회":"직접 저장"})]));});
