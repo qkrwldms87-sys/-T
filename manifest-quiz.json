@@ -1,14 +1,14 @@
 {
- "name": "단어 퀴즈",
- "short_name": "단어 퀴즈",
+ "name": "GROW voca",
+ "short_name": "GROW voca",
  "id": "./index.html",
  "start_url": "./index.html",
  "scope": "./index.html",
  "display": "standalone",
  "orientation": "portrait",
  "lang": "ko",
- "background_color": "#F7EFE7",
- "theme_color": "#BC5B46",
+ "background_color": "#F8F0EA",
+ "theme_color": "#F8F0EA",
  "icons": [
   {
    "src": "icon-quiz-192.png",
@@ -21,6 +21,12 @@
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "any"
+  },
+  {
+   "src": "icon-quiz-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
   }
  ]
 }
