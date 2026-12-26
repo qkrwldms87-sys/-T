@@ -12,8 +12,8 @@
 <meta name="apple-mobile-web-app-title" content="voca 선생님">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:#F8F0EA;--card:#FFFDFB;--ink:#332A29;--sub:#80706B;--line:#EBDDD5;--pri:#D2603F;--prit:#FFFFFF;--hl:#FBE3D8;--onb:#F0C4B1;--ont:#A8432A;--tab:#332A29;--tabt:#F8F0EA;--ok:#1F7A51;--okbg:#DFF3E9;--no:#B02A47;--nobg:#F9E1E6;--wa:#805300;--wabg:#FBEFD3}
-@media (prefers-color-scheme:dark){:root{--bg:#0F1012;--card:#1A1B1E;--ink:#F2EFEA;--sub:#A2A5AA;--line:#2A2C30;--pri:#F1E2D5;--prit:#1F2023;--hl:#F1E2D5;--onb:#F1E2D5;--ont:#1F2023;--tab:#F1E2D5;--tabt:#1F2023;--ok:#5FD39B;--okbg:#17382B;--no:#F27A93;--nobg:#3E1E26;--wa:#F2C879;--wabg:#40331A}}
+:root{color-scheme:light dark;--bg:#F8F0EA;--card:#FFFDFB;--ink:#332A29;--sub:#80706B;--line:#EBDDD5;--pri:#D2603F;--prit:#FFFFFF;--hl:#FBE3D8;--onb:#F0C4B1;--ont:#A8432A;--tab:#E07A55;--tabt:#FFFFFF;--grad:linear-gradient(135deg,#D2603F 0%,#E07A55 55%,#EC9A72 100%);--shine:block;--sal:left;--spd:16px 54px 16px 18px;--ok:#1F7A51;--okbg:#DFF3E9;--no:#B02A47;--nobg:#F9E1E6;--wa:#805300;--wabg:#FBEFD3}
+@media (prefers-color-scheme:dark){:root{--bg:#0F1012;--card:#1A1B1E;--ink:#F2EFEA;--sub:#A2A5AA;--line:#2A2C30;--pri:#F1E2D5;--prit:#1F2023;--hl:#F1E2D5;--onb:#F1E2D5;--ont:#1F2023;--tab:#F1E2D5;--tabt:#1F2023;--grad:var(--pri);--shine:none;--sal:center;--spd:14px;--ok:#5FD39B;--okbg:#17382B;--no:#F27A93;--nobg:#3E1E26;--wa:#F2C879;--wabg:#40331A}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.5;word-break:keep-all;overflow-wrap:break-word}
 main{max-width:640px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top,0px)) 16px calc(40px + env(safe-area-inset-bottom,0px))}
@@ -35,6 +35,9 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:0 0 4px}.fld{margin
 .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.seg button{padding:10px 2px}.seg .on{background:var(--hl);border-color:var(--onb);color:var(--ont);font-weight:700}
 .cred{white-space:pre-line;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0;font-size:14px;line-height:1.7;overflow-wrap:anywhere}
 summary{cursor:pointer}.hide{display:none!important}
+/* 맑은 주황 버튼 (회화 앱의 이어서 하기 카드 느낌) */
+.primary{background:var(--grad);position:relative;overflow:hidden}
+.primary::before{content:"";display:var(--shine);position:absolute;right:-26px;top:-52px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.16);pointer-events:none}
 </style>
 </head>
 <body><main>

@@ -15,9 +15,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#F8F0EA;--card:#FFFDFB;--ink:#332A29;--sub:#80706B;--line:#EBDDD5;--pri:#D2603F;--prit:#FFFFFF;--hl:#FBE3D8;--onb:#F0C4B1;--ont:#A8432A;--tab:#332A29;--tabt:#F8F0EA;--ok:#1F8A5B;--okbg:#DFF3E9;--no:#B02A47;--nobg:#F9E1E6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1012;--card:#1A1B1E;--ink:#F2EFEA;--sub:#A2A5AA;--line:#2A2C30;--pri:#F1E2D5;--prit:#1F2023;--hl:#F1E2D5;--onb:#F1E2D5;--ont:#1F2023;--tab:#F1E2D5;--tabt:#1F2023;--ok:#5FD39B;--okbg:#17382B;--no:#F27A93;--nobg:#3E1E26}}
-:root[data-theme="dark"]{--bg:#0F1012;--card:#1A1B1E;--ink:#F2EFEA;--sub:#A2A5AA;--line:#2A2C30;--pri:#F1E2D5;--prit:#1F2023;--hl:#F1E2D5;--onb:#F1E2D5;--ont:#1F2023;--tab:#F1E2D5;--tabt:#1F2023;--ok:#5FD39B;--okbg:#17382B;--no:#F27A93;--nobg:#3E1E26}
+:root{--bg:#F8F0EA;--card:#FFFDFB;--ink:#332A29;--sub:#80706B;--line:#EBDDD5;--pri:#D2603F;--prit:#FFFFFF;--hl:#FBE3D8;--onb:#F0C4B1;--ont:#A8432A;--tab:#E07A55;--tabt:#FFFFFF;--grad:linear-gradient(135deg,#D2603F 0%,#E07A55 55%,#EC9A72 100%);--shine:block;--sal:left;--spd:16px 54px 16px 18px;--ok:#1F8A5B;--okbg:#DFF3E9;--no:#B02A47;--nobg:#F9E1E6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1012;--card:#1A1B1E;--ink:#F2EFEA;--sub:#A2A5AA;--line:#2A2C30;--pri:#F1E2D5;--prit:#1F2023;--hl:#F1E2D5;--onb:#F1E2D5;--ont:#1F2023;--tab:#F1E2D5;--tabt:#1F2023;--grad:var(--pri);--shine:none;--sal:center;--spd:14px;--ok:#5FD39B;--okbg:#17382B;--no:#F27A93;--nobg:#3E1E26}}
+:root[data-theme="dark"]{--bg:#0F1012;--card:#1A1B1E;--ink:#F2EFEA;--sub:#A2A5AA;--line:#2A2C30;--pri:#F1E2D5;--prit:#1F2023;--hl:#F1E2D5;--onb:#F1E2D5;--ont:#1F2023;--tab:#F1E2D5;--tabt:#1F2023;--grad:var(--pri);--shine:none;--sal:center;--spd:14px;--ok:#5FD39B;--okbg:#17382B;--no:#F27A93;--nobg:#3E1E26}
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.5}
@@ -63,6 +63,16 @@ input[type=checkbox],input[type=radio]{margin:0;flex:none;width:16px;height:16px
 .wrong{margin:0 0 16px;padding:0;list-style:none}
 .nlist .nw b{display:flex;align-items:center;flex-wrap:wrap;gap:2px 6px}.nlist .tag{margin-left:0}.nlist button{flex:none;width:40px;height:40px;padding:0;display:flex;align-items:center;justify-content:center}
 .hide{display:none!important}
+/* 맑은 주황 버튼 (회화 앱의 이어서 하기 카드 느낌) */
+.primary{background:var(--grad);position:relative;overflow:hidden}
+.primary::before{content:"";display:var(--shine);position:absolute;right:-26px;top:-52px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.16);pointer-events:none}
+#start,#nstart,#retry{text-align:var(--sal);padding:var(--spd)}
+#start::after,#nstart::after,#retry::after{content:"";display:var(--shine);position:absolute;right:12px;top:50%;width:32px;height:32px;margin-top:-16px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9.2 7.2v9.6c0 .6.7 1 1.2.7l7.3-4.8c.5-.3.5-1 0-1.3l-7.3-4.8c-.5-.4-1.2 0-1.2.6z' fill='%23D2603F'/%3E%3C/svg%3E") center/24px no-repeat;pointer-events:none}
+#lmsg:empty{margin:0 0 10px}
+/* 맨 위 이름과 Day 칸 */
+h1{font-size:15px;font-weight:700;letter-spacing:.12em;color:var(--sub);line-height:1.3;margin:8px 0 16px 19px}
+#days{gap:7px 6px}#days .day{border-color:transparent;border-radius:12px;padding:9px 0;white-space:nowrap}#days .day.on{border-color:var(--onb)}
+@media (max-width:340px){#days{grid-template-columns:repeat(5,minmax(0,1fr))}#days .day{font-size:12px}}
 </style>
 </head>
 <body>
@@ -75,7 +85,7 @@ input[type=checkbox],input[type=radio]{margin:0;flex:none;width:16px;height:16px
     <input id="lid" class="spell" placeholder="아이디" aria-label="아이디" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="20">
     <input id="lpw" type="password" class="spell" placeholder="비밀번호" aria-label="비밀번호" autocomplete="current-password">
     <button class="primary" id="lgo">로그인</button>
-    <p class="hint" id="lmsg" role="status">아이디와 비밀번호는 선생님께 받아요.</p>
+    <p class="hint" id="lmsg" role="status"></p>
   </div>
   <button class="ghost hide" id="oldopen" style="width:100%">공통 비밀번호로 들어가기</button>
   <div id="oldbox" class="hide" style="margin-top:12px">
@@ -98,7 +108,6 @@ input[type=checkbox],input[type=radio]{margin:0;flex:none;width:16px;height:16px
 </section>
 <section id="setup" class="card hide">
   <div class="stat" id="stat"></div>
-  <button class="ghost hide" id="toid" style="width:100%;margin:-4px 0 12px;padding:9px 12px">선생님께 받은 아이디로 로그인하기</button>
   <button class="ghost nbi" id="opennotes" style="width:100%;margin:-4px 0 12px;padding:9px 12px">내 오답 노트 0</button>
   <div id="books" class="row" style="justify-content:flex-start"></div>
   <div class="pair"><button class="ghost" id="all">전체 선택</button><button class="ghost" id="none">선택 해제</button></div>
@@ -141,6 +150,7 @@ input[type=checkbox],input[type=radio]{margin:0;flex:none;width:16px;height:16px
   <div class="stat" id="nickbox"></div>
   <div class="sumrow"><div><b id="msd">0</b>연속 학습일</div><div><b id="msx">0</b>총 학습일</div><div id="msnbox" class="hide"><b id="msn">0</b>오답 노트</div></div>
   <p class="hint" id="wherehint" style="text-align:center">기록은 지금 쓰는 기기에만 저장돼요. 휴대폰과 컴퓨터는 따로 쌓여요.</p>
+  <button class="ghost hide" id="toid" style="width:100%">아이디로 로그인</button>
   <div id="accbox" class="hide"><div class="rc" id="accinfo"></div><p style="margin:16px 0 0"><b>최근 시험 점수</b></p><ul class="nlist" id="myres"></ul><button class="ghost" id="logout" style="width:100%">로그아웃</button></div>
   <details id="mv" style="margin-top:14px"><summary class="hint" style="cursor:pointer">🔁 다른 기기로 기록 옮기기</summary>
     <p class="hint">① 기존 기기에서 코드를 만들어 복사해요. ② 새 기기에서 코드를 붙여넣고 가져오기를 눌러요.</p>
@@ -261,7 +271,7 @@ input[type=checkbox],input[type=radio]{margin:0;flex:none;width:16px;height:16px
   }
   function toGate(m){
     ["setup","quiz","result","notes","mylog","move","ended"].forEach(function(s){$(s).classList.add("hide");});
-    $("gate").classList.remove("hide");$("lmsg").textContent=m||"아이디와 비밀번호는 선생님께 받아요.";
+    $("gate").classList.remove("hide");$("lmsg").textContent=m||"";
   }
   function enter(m){
     ACC=m;jset("voca-me",m);Q=jget(K("q"),{});Q={n:Q.n||{},d:Q.d||{},r:Array.isArray(Q.r)?Q.r:[]};
